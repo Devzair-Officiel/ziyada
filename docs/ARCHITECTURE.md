@@ -4,7 +4,7 @@
 
 ## 1. Vue d'ensemble
 
-Application Symfony 8 monolithique (PHP 8.4) : le storefront en Twig, l'administration en EasyAdmin, quelques endpoints JSON pour le panier, le paiement, les adresses et la recherche. Les tâches lentes (e-mails, alertes) passent par Messenger. Tout tourne dans Docker avec FrankenPHP (serveur Caddy intégré).
+Application Symfony 7.4 LTS monolithique (PHP 8.4) : le storefront en Twig, l'administration en EasyAdmin, quelques endpoints JSON pour le panier, le paiement, les adresses et la recherche. Les tâches lentes (e-mails, alertes) passent par Messenger. Tout tourne dans Docker avec FrankenPHP (serveur Caddy intégré).
 
 ```
 Navigateur ──HTTPS──> FrankenPHP/Caddy ──> Symfony (php)
@@ -101,7 +101,7 @@ Colissimo (`Service/Carrier/ColissimoClient`) : génération d'étiquettes (domi
 
 - `compose.yaml` : `php` (FrankenPHP), `messenger-worker`, `database` (PostgreSQL 16 Alpine). `compose.override.yaml` (dev) ajoute Mailpit et des cibles de développement ; `compose.prod.yaml` (prod) ajoute Netdata et les volumes d'uploads. Dockerfile en plusieurs cibles (`frankenphp_dev`, `frankenphp_prod`).
 - Configuration par variables d'environnement (`.env` ne contient aucun secret). Sauvegardes vers un stockage objet via rclone (`scripts/backup.sh`, `docs/backup-strategy.md`).
-- CI : `.github/workflows/ci.yaml` (PHPUnit + PHPStan sous PHP 8.4 ; un job Docker de démarrage dont certaines étapes sont désactivées).
+- CI : `.github/workflows/ci.yaml` (PHPUnit + PHPStan sous PHP 8.4 ; un job Docker réduit à la construction des images).
 - Tâches planifiées : `docs/cron-tasks.md`. Mise en production : `docs/mise-en-production.md`. Supervision : `docs/monitoring.md`.
 
 ## 10. Tests

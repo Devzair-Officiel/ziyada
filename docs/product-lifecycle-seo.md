@@ -31,8 +31,8 @@ Les colonnes déterminent le comportement des composants SEO :
 - **`meta robots`** — passe à `noindex,follow` quand `isSeoNoindex = true`
   (via `IndexabilityPolicy::resolveRobots`).
 - **JSON-LD `availability`** — `InStock` si `isAvailable && stock > 0`,
-  sinon `OutOfStock` (voir
-  [SeoResolver.php:329](../src/Seo/SeoResolver.php#L329)).
+  sinon `OutOfStock` (voir `SeoResolver::productJsonLd()` dans
+  [SeoResolver.php](../src/Seo/SeoResolver.php)).
 - **Route front `app_product_by_slug`** — répond 200 tant que la ligne
   existe en base ; 404 réel si `findOneBySlugWithRelations()` renvoie
   `null` (voir [ProductController.php:51-55](../src/Controller/ProductController.php#L51-L55)).
