@@ -12,7 +12,7 @@
 
 ## 2. Stack (vérifiée dans le dépôt)
 
-- PHP 8.4 (`>=8.4.28`), Symfony 8.0, Doctrine ORM 3, PostgreSQL 16, FrankenPHP (Caddy).
+- PHP 8.4 (`>=8.4.28`), Symfony 7.4 LTS, Doctrine ORM 3, PostgreSQL 16, FrankenPHP (Caddy).
 - Front : Twig, Bootstrap 5, JavaScript « vanilla » + jQuery, assets servis depuis `public/assets/`. Appels asynchrones en `fetch`/AJAX.
 - Admin : EasyAdmin 4 (`/admin`, rôles `ROLE_OPERATOR` < `ROLE_ADMIN` < `ROLE_SUPER_ADMIN`).
 - Paiement : Stripe (PaymentIntents + webhooks). Livraison : Colissimo (étiquettes, points relais, suivi).
