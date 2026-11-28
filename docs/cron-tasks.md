@@ -1,5 +1,7 @@
 # Tâches cron — Configuration serveur
 
+> ⚠️ **Document hérité de my-commerce/Nidemiel, pas encore adapté à Ziyada** : ne pas s'y fier pour les chemins du serveur (`/var/www/my-commerce`, `/etc/cron.d/my-commerce`) ni pour l'exhaustivité de la liste (`app:stock:release-expired-reservations` absente) ; noms à reprendre en phase 0.4, à réécrire en phase 7.
+
 Ce document répertorie toutes les commandes Symfony à planifier sur le serveur en production.
 
 ---

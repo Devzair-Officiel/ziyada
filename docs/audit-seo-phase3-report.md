@@ -1,5 +1,7 @@
 # Audit SEO / GEO — Phase 3 : validation pré-production
 
+> 🗓️ **Constat daté du 2026-07-13, conservé pour mémoire.** Ce rapport porte sur l'ancien site Nidemiel (my-commerce) ; « Ziyada » et `ziyada.fr` y viennent du remplacement automatique de marque fait en phase 0.1. Les mentions de `ziyada.fr`, des routes `/miels/…` et de la configuration serveur ne décrivent pas le site actuel.
+
 **Date** : 2026-07-13
 **Environnement testé** : Docker Compose local basculé en `APP_ENV=prod`
 avec `SITE_INDEXABLE=true` + `APP_BASE_URL=https://ziyada.fr`.

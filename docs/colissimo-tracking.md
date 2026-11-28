@@ -1,5 +1,7 @@
 # Suivi Colissimo — Documentation technique
 
+> ⚠️ **Document hérité de my-commerce/Nidemiel, pas encore adapté à Ziyada** : ne pas s'y fier pour la planification du cron (« toutes les heures » et `/var/www/html` ici, toutes les 15 min dans `docs/cron-tasks.md`) ni pour les « Prochaines étapes » ; à réécrire en phase 3.
+
 ## Vue d'ensemble
 
 Le système de suivi des colis Colissimo repose sur quatre couches :

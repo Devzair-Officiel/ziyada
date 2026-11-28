@@ -1,5 +1,7 @@
 # Audit SEO / GEO — Phase 3.1 : corrections ciblées
 
+> 🗓️ **Constat daté du 2026-07-14, conservé pour mémoire.** Ce rapport porte sur l'ancien site Nidemiel (my-commerce) ; « Ziyada » et `ziyada.fr` y viennent du remplacement automatique de marque fait en phase 0.1. Les mentions de `ziyada.fr`, des routes `/miels/…` et de la configuration serveur ne décrivent pas le site actuel. Le § 2 (politique des robots d'IA) est une base de réflexion à revalider en phase 5, pas la configuration actuelle.
+
 **Date** : 2026-07-14
 **Continuation de** : [audit-seo-phase3-report.md](audit-seo-phase3-report.md)
 **Portée** : corrections des défauts identifiés après la Phase 3 initiale

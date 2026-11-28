@@ -1,5 +1,7 @@
 # Mise en production — Guide complet
 
+> ⚠️ **Document hérité de my-commerce/Nidemiel, pas encore adapté à Ziyada** : ne pas s'y fier pour les chemins, le dépôt, la base et les volumes (`my-commerce`), l'URL de supervision (`/boutique`, route inexistante), la ligne « migrations exécutées automatiquement au démarrage » (cassée jusqu'à la phase 0.4) ni l'hébergeur OVH supposé ; à réécrire en phase 7 (noms `my-commerce` en phase 0.4).
+
 ## Prérequis serveur
 
 - VPS Linux (Ubuntu 22.04+ recommandé)

@@ -1,5 +1,7 @@
 # Cycle de vie d'un produit — implications SEO
 
+> ⚠️ **Document hérité de my-commerce/Nidemiel, pas encore adapté à Ziyada** : « Ziyada » y vient du remplacement automatique de marque fait en phase 0.1. Ne pas s'y fier pour les URL (`/miels/…`) ni pour les renvois au guide sensoriel (retiré en phase 0.3) ; à réécrire en phase 4 (URL en phase 0.4).
+
 Ce document décrit les états possibles d'un produit dans Ziyada, les
 répercussions sur l'expérience client et sur le SEO (sitemap, JSON-LD,
 `meta robots`, statut HTTP), ainsi que les procédures recommandées côté

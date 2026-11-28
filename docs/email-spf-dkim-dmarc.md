@@ -1,5 +1,7 @@
 # Délivrabilité des emails — SPF, DKIM, DMARC
 
+> ⚠️ **Document hérité de my-commerce/Nidemiel, pas encore adapté à Ziyada** : ne pas s'y fier pour l'hébergeur (OVH supposé, non choisi) ni pour le format de `MAILER_DSN` (`@` brut ici, `%40` dans `docs/mise-en-production.md`) ; à réécrire en phase 7.
+
 ## Pourquoi c'est important ?
 
 Quand ton site envoie un email (confirmation de commande, livraison, facture…),

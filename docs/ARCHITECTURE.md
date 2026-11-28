@@ -1,5 +1,7 @@
 # Architecture — Ziyada
 
+> ⚠️ **Document en partie hérité de my-commerce/Nidemiel** : ne pas s'y fier pour les modules grossiste et « miel » ni pour le modèle produit, décrits tels qu'hérités ; à mettre à jour en phases 0.2 à 0.4, puis 1 (modèle produit).
+
 > Référence technique, relevée dans le code. Ne décrit que ce qui existe ; ce qui est prévu est dans `docs/PLAN.md`. Les éléments marqués **(à supprimer)** viennent de `my-commerce` et sont retirés en phase 0.
 
 ## 1. Vue d'ensemble
