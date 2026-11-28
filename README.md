@@ -113,6 +113,8 @@ docker compose run --rm --no-deps --entrypoint= php composer analyse
 
 > ⚠️ **Limite actuelle, jusqu'à la phase 0.4** : la stack complète (`docker compose up -d`) ne démarre pas sur une base neuve. L'entrypoint lance les migrations héritées, qui échouent (`column "is_wholesale" of relation "faq" already exists`), et le conteneur `php` redémarre en boucle : les commandes `docker compose exec php …` ci-dessous ne sont alors pas fiables. Une migration initiale propre est prévue en 0.4 (voir [`docs/PLAN.md`](docs/PLAN.md)) ; `exec` redeviendra alors la voie normale.
 
+> ⚠️ Les commandes qui suivent sont génériques, héritées de my-commerce, et ne sont pas toutes vérifiées pour Ziyada. Pour les tests et l'analyse, suivre « Démarrer en local » ci-dessus.
+
 ### Autres commandes
 
 > Les commandes ci-dessous supposent une stack `docker compose` et un service PHP nommé `php`.

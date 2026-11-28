@@ -1,5 +1,7 @@
 # Audit SEO Ziyada — Phase 2 : corrections vérifiées
 
+> 🗓️ **Constat daté du 2026-07-12, conservé pour mémoire.** Ce rapport porte sur l'ancien site Nidemiel (my-commerce) ; « Ziyada » et `ziyada.fr` y viennent du remplacement automatique de marque fait en phase 0.1. Les mentions de `ziyada.fr`, des routes `/miels/…` et de la configuration serveur ne décrivent pas le site actuel.
+
 **Date :** 2026-07-12 · **Branche :** main · **APP_ENV :** dev (container `my-commerce-php-1` sur ports 80/443)
 
 Toutes les vérifications HTTP ont été menées via `curl -sk https://localhost/…` sur le container FrankenPHP en cours d’exécution, dans les deux configurations `SITE_INDEXABLE=false` (défaut) et `SITE_INDEXABLE=true` (surcharge `.env.local`).

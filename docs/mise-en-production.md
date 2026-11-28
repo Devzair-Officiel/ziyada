@@ -1,5 +1,7 @@
 # Mise en production — Guide complet
 
+> ⚠️ **Document hérité de my-commerce/Nidemiel, pas encore adapté à Ziyada** : ne pas s'y fier pour les chemins, le dépôt, la base et les volumes (`my-commerce`), l'URL de supervision (`/boutique`, route inexistante), la ligne « migrations exécutées automatiquement au démarrage » (cassée jusqu'à la phase 0.4) ni l'hébergeur OVH supposé ; à réécrire en phase 7 (noms `my-commerce` en phase 0.4).
+
 ## Prérequis serveur
 
 - VPS Linux (Ubuntu 22.04+ recommandé)
@@ -269,7 +271,7 @@ docker compose -f compose.yaml -f compose.prod.yaml exec php bin/console <comman
 
 # Exemples
 docker compose -f compose.yaml -f compose.prod.yaml exec php bin/console cache:clear
-docker compose -f compose.yaml -f compose.prod.yaml exec php bin/console app:create-admin
+docker compose -f compose.yaml -f compose.prod.yaml exec php bin/console app:create-user
 ```
 
 ### Modifier une variable d'environnement
@@ -376,7 +378,10 @@ sudo fail2ban-client status sshd
 | Rôle | Accès |
 |------|-------|
 | `ROLE_USER` | Espace client (commandes, adresses, compte) |
+| `ROLE_OPERATOR` | Inclut `ROLE_USER` ; inclus dans `ROLE_ADMIN` (voir la hiérarchie ci-dessous) |
 | `ROLE_ADMIN` | Tout l'espace admin sauf utilisateurs et paramètres |
 | `ROLE_SUPER_ADMIN` | Accès complet (utilisateurs, paramètres, tout) |
+
+Hiérarchie (`config/packages/security.yaml`, `role_hierarchy`) : `ROLE_OPERATOR` inclut `ROLE_USER`, `ROLE_ADMIN` inclut `ROLE_OPERATOR`, `ROLE_SUPER_ADMIN` inclut `ROLE_ADMIN`.
 
 Créer les comptes admin avec : `docker compose exec php bin/console app:create-user`

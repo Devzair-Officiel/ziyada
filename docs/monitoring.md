@@ -1,5 +1,7 @@
 # Monitoring — Sentry + UptimeRobot
 
+> ⚠️ **Document hérité de my-commerce/Nidemiel, pas encore adapté à Ziyada** : ne pas s'y fier pour l'URL surveillée (`/boutique`, route inexistante) ni pour la liste des outils (Netdata, présent en production, n'y est pas décrit) ; à réécrire en phase 7.
+
 ## Vue d'ensemble
 
 | Outil | Surveille | Alerte si |

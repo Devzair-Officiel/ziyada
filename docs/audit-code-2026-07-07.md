@@ -1,5 +1,7 @@
 # Audit complet du code — 7 juillet 2026
 
+> 🗓️ **Constat daté du 2026-07-07, conservé pour mémoire.** Audit du code de my-commerce (site Nidemiel) avant sa copie dans Ziyada : versions (Symfony 8.0), CI, configurations PHPUnit et Caddyfile ne sont plus ceux du dépôt. Vérifier dans le code avant de reprendre une recommandation.
+
 Périmètre : sécurité, robustesse, performance, structure/qualité. ~21 500 lignes PHP, Symfony 8.0 / PHP 8.4, PostgreSQL 16, FrankenPHP.
 
 Chaque point est noté ✅ corrigé dans cette passe, 📋 recommandé (non appliqué), ℹ️ information.

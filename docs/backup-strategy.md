@@ -1,5 +1,7 @@
 # Stratégie de backup — my-commerce
 
+> ⚠️ **Document hérité de my-commerce/Nidemiel, pas encore adapté à Ziyada** : ne pas s'y fier pour les chemins, les noms de base et de volumes (`my-commerce`) ni pour le dossier des médias (`public/uploads/`) ; `scripts/backup.sh` porte les mêmes noms hérités. Noms à reprendre en phase 0.4, à réécrire en phase 7.
+
 ## Ce qui est sauvegardé
 
 | Données | Criticité | Description |

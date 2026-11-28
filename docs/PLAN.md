@@ -61,12 +61,13 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 - ✅ `.clinerules` remplacé par un renvoi vers `CLAUDE.md`, `STRUCTURE.md` (fichier vide) supprimé (2026-11-19)
 - ✅ Méthode de travail documentée dans `CLAUDE.md` (rôles, branche + PR, jamais de commit direct sur `main`) (2026-11-19)
 
-### 0.1 Socle de vérification
+### 0.1 Socle de vérification — ✅ terminée (2026-11-28)
 
 - ✅ Lancer la suite de tests et PHPStan sous PHP 8.4 (Docker ou CI) et corriger ce qui casse après le renommage (2026-11-26)
 - ✅ Nettoyer la CI : le job Docker `tests` contient des étapes désactivées (`if: false`) héritées du squelette Symfony ; les activer (base de test, migrations, PHPUnit) ou les retirer (2026-11-26)
   - Démarrage de la stack Docker en CI reporté en 0.4 (migration initiale propre).
 - ✅ Documenter le démarrage local (README, section « Démarrer en local ») et supprimer `phpunit.xml.dist`, non utilisé (2026-11-28)
+- ✅ Audit de la documentation héritée de my-commerce / Nidemiel : bandeaux d'avertissement en tête des documents hérités et des rapports datés, corrections factuelles ciblées, colonne « Statut » dans `CLAUDE.md` § 9 (2026-11-28)
 
 **Sécurité des dépendances**
 - ✅ E1 — Mises à jour de sécurité sans changement majeur ni Symfony : Twig, Guzzle (+ promises), polyfill-intl-idn (2026-11-28)
@@ -101,6 +102,10 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 - ⬜ Dompdf 2 → 3 avec recette des factures
 - ⬜ `composer audit` en CI, après EasyAdmin et Dompdf, avec des exceptions documentées
 
+**Fin de 0.4**
+- ⬜ Renommer `my-commerce` dans `scripts/backup.sh` (`POSTGRES_DB` par défaut, objet de l'e-mail, noms de volumes) et dans les docs (chemins, noms de volumes, base)
+- ⬜ Parcours manuel de validation (storefront, admin, e-mails) une fois la stack démarrable, pour valider les mises à jour E1 à E3, faites sans parcours navigateur
+
 ## Phase 1 — Catalogue et modèle produit bien-être
 
 - ⬜ Valider l'arborescence des catégories (proposition dans `docs/PRODUIT-ET-THEME.md` : Huiles, Gélules et capsules, Gummies, Savons, Résines, Déodorants)
@@ -117,6 +122,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 - ⬜ Définir les **variables de design** (couleurs, typographie, espacements, rayons) et les centraliser en CSS
 - ⬜ Audit du CSS/JS hérité (`style.css` ≈ 146 Ko, `style.refactor.css` ≈ 384 Ko, jQuery UI ≈ 520 Ko) : supprimer l'inutile, viser un budget de poids
 - ⬜ Refaire par ordre de priorité : base + en-tête/pied de page → accueil → catégorie → **fiche produit** → panier → checkout → compte client → pages de contenu (FAQ, blog, contact, légales) → pages d'erreur
+- ⬜ Corriger les 17 dépréciations Twig (précédence de `??`, caractère `u` échappé, macro hors racine d'EasyAdmin) dans les templates refaits
 - ⬜ Refaire les **e-mails transactionnels** (`templates/emails/`) et la **facture PDF** (`templates/invoice/pdf.html.twig`) aux couleurs de Ziyada
 - ⬜ Accessibilité (cible WCAG 2.1 AA : contrastes, focus, labels, navigation clavier) et **mobile d'abord**
 - ⬜ Favicons et manifeste (`public/favicon/`) avec le nouveau logo
@@ -189,6 +195,14 @@ Socle déjà présent hérité : `SeoResolver` (JSON-LD Product, Organization, W
 ## Phase 7 — Mise en production
 
 Guide détaillé : `docs/mise-en-production.md`.
+- ⬜ Réconcilier la doc de déploiement avec le code. Écarts constatés à l'audit de la doc héritée (2026-11-28) :
+  - URL de supervision : la route `/boutique` n'existe pas (`mise-en-production.md`, `monitoring.md`) ;
+  - fréquence du cron Colissimo : 15 min (`cron-tasks.md`) contre 1 h (`colissimo-tracking.md`) ;
+  - encodage de `MAILER_DSN` : `@` brut (`email-spf-dkim-dmarc.md`) contre `%40` (`mise-en-production.md`) ;
+  - cron `app:stock:release-expired-reservations` absent de `cron-tasks.md` ;
+  - liste des événements Stripe du webhook (3 dans `mise-en-production.md`, davantage dans `ARCHITECTURE.md`) ;
+  - hébergeur supposé OVH ;
+  - à vérifier dans le code : e-mail « livré » (`ARCHITECTURE.md`, § 5, étape 9) et clé de cache `storefront.globals.v3.scalars` (README, « Performance & cache »).
 - ⬜ Serveur et Docker en production (hébergement à confirmer)
 - ⬜ DNS `ziyada.fr`, HTTPS, redirection `www` → domaine canonique (`CANONICAL_HOST`, `TRUSTED_HOSTS`, `APP_BASE_URL`)
 - ⬜ E-mail : boîte `contact@ziyada.fr`, SPF / DKIM / DMARC (`docs/email-spf-dkim-dmarc.md`), `MAILER_DSN`
@@ -263,3 +277,4 @@ Un tag exact n'est pas immuable : l'éditeur peut le republier (correctifs de la
 | 2026-11-28 | 0.1, E1 : mises à jour de sécurité sans changement majeur ni Symfony — twig/twig 3.22.2 → 3.31.1, twig/html-extra 3.22.1 → 3.31.1, twig/intl-extra 3.22.1 → 3.31.0, guzzlehttp/guzzle 7.10.0 → 7.17.0, guzzlehttp/promises 2.3.0 → 2.6.2, guzzlehttp/psr7 2.9.0 → 2.13.6, symfony/polyfill-intl-idn 1.33.0 → 1.43.0 ; contraintes `composer.json` remontées (`bump-after-update`). `composer audit` : 134 → 95 avis, restent Symfony 8.0, EasyAdmin et Dompdf. Tests (115), PHPStan, `lint:twig` et `lint:container` verts. Décision : Symfony 7.4 LTS (E3, avant 0.2), puis 8.4 LTS en phase 8. Plan : volet « Sécurité des dépendances » (E1–E3) en 0.1, EasyAdmin, Dompdf et `composer audit` en CI en fin de 0.4, section « Veille sécurité ». |
 | 2026-11-28 | 0.1, E2 : images épinglées — `dunglas/frankenphp:1-php8.4` → `1.14.0-php8.4.28-trixie` (même digest que le tag flottant), `postgres:16-alpine` → `16.16-alpine`, `netdata/netdata:stable` → `v2.13.0` ; Mailpit et `docker/dockerfile:1` restent flottants. Contrainte `php` `>=8.4.16` → `>=8.4.28` (`composer.lock` : `content-hash` et `platform` seulement), `CLAUDE.md` mis à jour. Vérifié : `docker compose build --pull` (PHP 8.4.28, FrankenPHP 1.14.0, Caddy 2.11.9 ; PostgreSQL 16.16), `composer validate`, 115 tests, PHPStan sans erreur. Veille sécurité : procédure de mise à jour d'un tag épinglé. |
 | 2026-11-28 | 0.1, E3 : Symfony 8.0 → 7.4 LTS — les 54 paquets `symfony/*` en 8.0 descendus sans `-W` vers la dernière 7.4.x de chacun (7.4.17 à 7.4.25, `about` : v7.4.25, fin de maintenance 11/2028, fin de vie 11/2029), aucun autre paquet modifié ; `composer.json` : 27 contraintes `8.0.*` → `7.4.*` (dont `extra.symfony.require`) ; `config/reference.php` régénéré par `cache:clear` (commit séparé) ; `symfony.lock` inchangé. `composer audit` : 95 → 25 avis, restent EasyAdmin (19) et Dompdf (6), plus aucun avis `symfony/*`. Vérifié : `composer validate`, 115 tests, PHPStan sans erreur, `lint:container`, `lint:twig`, `lint:yaml`, `cache:warmup` prod et `debug:router` sans base ; 17 dépréciations au conteneur, toutes Twig, aucune Symfony. Non vérifié : dépréciations à l'exécution, parcours navigateur, démarrage avec base. Exception `symfony/process` retirée du plan. `CLAUDE.md` et README : « Symfony 7.4 LTS ». |
+| 2026-11-28 | 0.1 : audit de la documentation héritée (README, `CLAUDE.md` § 9 et les 16 fichiers de `docs/`). Constat principal : le remplacement automatique de marque a fait des audits SEO et de code de l'ancien site Nidemiel (juillet 2026) des documents apparemment « Ziyada ». Bandeaux ajoutés en tête des 9 documents hérités (« ne pas s'y fier pour… », phase de réécriture) et des 5 rapports datés (« constat daté, conservé pour mémoire ») ; note au-dessus des commandes génériques du README ; aucun contenu réécrit. Corrections factuelles : `ARCHITECTURE.md` (Symfony 7.4 LTS, job CI Docker), `mise-en-production.md` (`app:create-user`, `ROLE_OPERATOR` et hiérarchie des rôles), `product-lifecycle-seo.md` (renvoi à `SeoResolver::productJsonLd()`). `CLAUDE.md` : colonne « Statut » au § 9, `seo-guide.md` limité aux principes au § 4. Plan : dépréciations Twig en phase 2, renommage `my-commerce` et parcours manuel de validation en fin de 0.4, réconciliation de la doc de déploiement en phase 7. **Sous-phase 0.1 terminée.** |

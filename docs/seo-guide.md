@@ -1,5 +1,7 @@
 # Guide SEO — Règles & Checklist pour tout projet web
 
+> ⚠️ **Document hérité de my-commerce/Nidemiel, pas encore adapté à Ziyada** : seuls les principes généraux sont utilisables en attendant sa réécriture en phase 4. Les exemples (miel, allégations de santé « bienfaits », « propriétés antibactériennes », logo, réseaux sociaux fictifs, `robots.txt`) ne sont pas à reprendre ; les allégations de santé y sont contraires à `CLAUDE.md` § 4.
+
 > Document de référence applicable à tout projet e-commerce ou site vitrine.
 > Rédigé à partir des bonnes pratiques Google, des Core Web Vitals et de l'expérience terrain.
 

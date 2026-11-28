@@ -1,5 +1,7 @@
 # Cycle de vie d'un produit — implications SEO
 
+> ⚠️ **Document hérité de my-commerce/Nidemiel, pas encore adapté à Ziyada** : « Ziyada » y vient du remplacement automatique de marque fait en phase 0.1. Ne pas s'y fier pour les URL (`/miels/…`) ni pour les renvois au guide sensoriel (retiré en phase 0.3) ; à réécrire en phase 4 (URL en phase 0.4).
+
 Ce document décrit les états possibles d'un produit dans Ziyada, les
 répercussions sur l'expérience client et sur le SEO (sitemap, JSON-LD,
 `meta robots`, statut HTTP), ainsi que les procédures recommandées côté
@@ -31,8 +33,8 @@ Les colonnes déterminent le comportement des composants SEO :
 - **`meta robots`** — passe à `noindex,follow` quand `isSeoNoindex = true`
   (via `IndexabilityPolicy::resolveRobots`).
 - **JSON-LD `availability`** — `InStock` si `isAvailable && stock > 0`,
-  sinon `OutOfStock` (voir
-  [SeoResolver.php:329](../src/Seo/SeoResolver.php#L329)).
+  sinon `OutOfStock` (voir `SeoResolver::productJsonLd()` dans
+  [SeoResolver.php](../src/Seo/SeoResolver.php)).
 - **Route front `app_product_by_slug`** — répond 200 tant que la ligne
   existe en base ; 404 réel si `findOneBySlugWithRelations()` renvoie
   `null` (voir [ProductController.php:51-55](../src/Controller/ProductController.php#L51-L55)).
