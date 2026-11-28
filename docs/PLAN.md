@@ -69,7 +69,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 
 **Sécurité des dépendances**
 - ✅ E1 — Mises à jour de sécurité sans changement majeur ni Symfony : Twig, Guzzle (+ promises), polyfill-intl-idn (2026-11-28)
-- ⬜ E2 — Épingler les images Docker (FrankenPHP, Postgres 16.16) et remonter la contrainte PHP à `>=8.4.28`
+- ✅ E2 — Épingler les images Docker (FrankenPHP, Postgres 16.16) et remonter la contrainte PHP à `>=8.4.28` (2026-11-28)
 - ⬜ E3 — Symfony 8.0 → 7.4 LTS, à faire avant la phase 0.2
 
 ### 0.2 Retrait du grossiste
@@ -171,7 +171,7 @@ Socle déjà présent hérité : `SeoResolver` (JSON-LD Product, Organization, W
 - ⬜ Mettre en place une **Content-Security-Policy** (aujourd'hui commentée dans le Caddyfile) après inventaire des domaines tiers (Stripe, Colissimo, Google…)
 - ⬜ Retirer l'en-tête obsolète `X-XSS-Protection` (recommandation de l'audit de code)
 - ⬜ Étendre le **rate limiting** : existant sur webhook Stripe, contact, login, recherche ; à ajouter notamment sur alertes retour en stock, inscription, réinitialisation de mot de passe, création de PaymentIntent
-- ⬜ Mises à jour de dépendances automatisées (Dependabot ou équivalent) ; `composer audit` en CI avancé en fin de 0.4
+- ⬜ Mises à jour de dépendances automatisées (Dependabot ou équivalent), y compris images Docker ; `composer audit` en CI avancé en fin de 0.4
 - ⬜ Relecture sécurité complète avant ouverture (droits d'accès, CSRF, uploads, sanitisation HTML, en-têtes, cookies)
 
 **Qualité du code et tests**
@@ -215,6 +215,27 @@ Guide détaillé : `docs/mise-en-production.md`.
   - reconstruction de l'image avec `--pull` (`docker compose build --pull`) pour récupérer les correctifs de l'image de base.
 - **Versions en place** dans l'image : `docker compose run --rm --no-deps --entrypoint= php sh -c 'php -v; frankenphp version'` (affiche PHP, FrankenPHP et Caddy).
 
+### Images épinglées
+
+| Image | Tag | Où |
+|---|---|---|
+| `dunglas/frankenphp` | `1.14.0-php8.4.28-trixie` | `Dockerfile` (`FROM … AS frankenphp_upstream`) |
+| `postgres` | `16.16-alpine` | `.env` (`POSTGRES_VERSION`) et valeur par défaut de `compose.yaml` |
+| `netdata/netdata` (prod) | `v2.13.0` | `compose.prod.yaml` |
+
+Restent flottants, volontairement : `axllent/mailpit` (dev uniquement) et le frontend `#syntax=docker/dockerfile:1` (valeur recommandée par Docker). La contrainte `php` de `composer.json` (`>=8.4.28`) suit la version de PHP de l'image FrankenPHP.
+
+Un tag exact n'est pas immuable : l'éditeur peut le republier (correctifs de la distribution de base), et `--pull` récupère alors la nouvelle image. Seul un digest (`@sha256:…`) fige l'image.
+
+**Mettre à jour un tag épinglé** (sur une branche dédiée) :
+1. Vérifier que le nouveau tag existe et relever son digest : `docker buildx imagetools inspect dunglas/frankenphp:<tag>` (ou la page Docker Hub de l'image).
+2. Mettre à jour le tag aux endroits ci-dessus.
+3. Reconstruire et récupérer les images : `docker compose build --pull`, puis `docker compose pull database`.
+4. Afficher les versions obtenues (commande « Versions en place » ci-dessus ; Postgres : `docker compose run --rm --no-deps --entrypoint= database postgres --version`).
+5. Lancer `composer test` et `composer analyse` en conteneur ponctuel (voir le README).
+6. Si la version de PHP change : remonter la contrainte `php` de `composer.json`, puis `composer update --lock` (seuls `content-hash` et `platform` doivent changer) et les mentions de `CLAUDE.md`.
+7. Mettre à jour ce tableau, puis commit et PR.
+
 ---
 
 ## 4. Questions ouvertes
@@ -239,3 +260,4 @@ Guide détaillé : `docs/mise-en-production.md`.
 | 2026-11-26 | 0.1 : job CI « Lint » (super-linter) retiré, ainsi que `.github/linters/` (`actionlint.yaml`, `zizmor.yaml`), utilisé uniquement par super-linter. La CI ne compte plus que « PHPUnit & PHPStan » et « Tests » (construction des images). À reprendre si zizmor est ajouté en phase 6 : l'ancien réglage acceptait les actions épinglées par tag (`unpinned-uses: ref-pin`). |
 | 2026-11-28 | 0.1 : démarrage local documenté dans le README (`IMAGES_PREFIX`, `.env.dev.local` avec exemple factice, `init-perms`, tests et analyse en conteneur ponctuel `run --rm --no-deps --entrypoint=`), séquence vérifiée de bout en bout sur un clone neuf (115 tests, PHPStan sans erreur). Limite constatée à nouveau : sur base neuve, `php` redémarre en boucle sur la migration `is_wholesale` (0.4). `phpunit.xml.dist` supprimé (PHPUnit charge `phpunit.dist.xml`). README : ligne « 24 tests » corrigée. |
 | 2026-11-28 | 0.1, E1 : mises à jour de sécurité sans changement majeur ni Symfony — twig/twig 3.22.2 → 3.31.1, twig/html-extra 3.22.1 → 3.31.1, twig/intl-extra 3.22.1 → 3.31.0, guzzlehttp/guzzle 7.10.0 → 7.17.0, guzzlehttp/promises 2.3.0 → 2.6.2, guzzlehttp/psr7 2.9.0 → 2.13.6, symfony/polyfill-intl-idn 1.33.0 → 1.43.0 ; contraintes `composer.json` remontées (`bump-after-update`). `composer audit` : 134 → 95 avis, restent Symfony 8.0, EasyAdmin et Dompdf. Tests (115), PHPStan, `lint:twig` et `lint:container` verts. Décision : Symfony 7.4 LTS (E3, avant 0.2), puis 8.4 LTS en phase 8. Plan : volet « Sécurité des dépendances » (E1–E3) en 0.1, EasyAdmin, Dompdf et `composer audit` en CI en fin de 0.4, section « Veille sécurité ». |
+| 2026-11-28 | 0.1, E2 : images épinglées — `dunglas/frankenphp:1-php8.4` → `1.14.0-php8.4.28-trixie` (même digest que le tag flottant), `postgres:16-alpine` → `16.16-alpine`, `netdata/netdata:stable` → `v2.13.0` ; Mailpit et `docker/dockerfile:1` restent flottants. Contrainte `php` `>=8.4.16` → `>=8.4.28` (`composer.lock` : `content-hash` et `platform` seulement), `CLAUDE.md` mis à jour. Vérifié : `docker compose build --pull` (PHP 8.4.28, FrankenPHP 1.14.0, Caddy 2.11.9 ; PostgreSQL 16.16), `composer validate`, 115 tests, PHPStan sans erreur. Veille sécurité : procédure de mise à jour d'un tag épinglé. |
