@@ -33,6 +33,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 | 2026-11-26 | **Job CI Docker réduit à la construction de l'image** jusqu'à la migration initiale propre (0.4) : les 86 migrations héritées échouent sur base neuve (`Version20260425170426` ajoute `is_wholesale`, déjà ajoutée par `Version20260425120000`). |
 | 2026-11-28 | **Symfony** : cible 7.4 LTS (support sécurité jusqu'en novembre 2029) ; migration vers la 8.4 LTS prévue à sa sortie (novembre 2027). Symfony 8.0 n'est plus maintenu. |
 | 2026-11-28 | **`composer audit` en CI** avancé de la phase 6 à la fin de 0.4, après EasyAdmin et Dompdf, avec des exceptions documentées (dont `symfony/process` CVE-2026-24739, spécifique à Windows). |
+| 2026-11-28 | **`composer audit` en CI** : l'exception `symfony/process` CVE-2026-24739 est retirée, `symfony/process` 7.4.24 (E3) n'étant pas concerné. |
 
 ## 3. Vue d'ensemble des phases
 
@@ -70,7 +71,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 **Sécurité des dépendances**
 - ✅ E1 — Mises à jour de sécurité sans changement majeur ni Symfony : Twig, Guzzle (+ promises), polyfill-intl-idn (2026-11-28)
 - ✅ E2 — Épingler les images Docker (FrankenPHP, Postgres 16.16) et remonter la contrainte PHP à `>=8.4.28` (2026-11-28)
-- ⬜ E3 — Symfony 8.0 → 7.4 LTS, à faire avant la phase 0.2
+- ✅ E3 — Symfony 8.0 → 7.4 LTS, à faire avant la phase 0.2 (2026-11-28)
 
 ### 0.2 Retrait du grossiste
 
@@ -98,7 +99,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 **Dépendances (après 0.3, avant la phase 1 qui refond le modèle produit et ses écrans d'admin)**
 - ⬜ EasyAdmin 4.27 → 4.29 avec recette des rôles OPERATOR et ADMIN
 - ⬜ Dompdf 2 → 3 avec recette des factures
-- ⬜ `composer audit` en CI, après EasyAdmin et Dompdf, avec des exceptions documentées (dont `symfony/process` CVE-2026-24739, spécifique à Windows)
+- ⬜ `composer audit` en CI, après EasyAdmin et Dompdf, avec des exceptions documentées
 
 ## Phase 1 — Catalogue et modèle produit bien-être
 
@@ -261,3 +262,4 @@ Un tag exact n'est pas immuable : l'éditeur peut le republier (correctifs de la
 | 2026-11-28 | 0.1 : démarrage local documenté dans le README (`IMAGES_PREFIX`, `.env.dev.local` avec exemple factice, `init-perms`, tests et analyse en conteneur ponctuel `run --rm --no-deps --entrypoint=`), séquence vérifiée de bout en bout sur un clone neuf (115 tests, PHPStan sans erreur). Limite constatée à nouveau : sur base neuve, `php` redémarre en boucle sur la migration `is_wholesale` (0.4). `phpunit.xml.dist` supprimé (PHPUnit charge `phpunit.dist.xml`). README : ligne « 24 tests » corrigée. |
 | 2026-11-28 | 0.1, E1 : mises à jour de sécurité sans changement majeur ni Symfony — twig/twig 3.22.2 → 3.31.1, twig/html-extra 3.22.1 → 3.31.1, twig/intl-extra 3.22.1 → 3.31.0, guzzlehttp/guzzle 7.10.0 → 7.17.0, guzzlehttp/promises 2.3.0 → 2.6.2, guzzlehttp/psr7 2.9.0 → 2.13.6, symfony/polyfill-intl-idn 1.33.0 → 1.43.0 ; contraintes `composer.json` remontées (`bump-after-update`). `composer audit` : 134 → 95 avis, restent Symfony 8.0, EasyAdmin et Dompdf. Tests (115), PHPStan, `lint:twig` et `lint:container` verts. Décision : Symfony 7.4 LTS (E3, avant 0.2), puis 8.4 LTS en phase 8. Plan : volet « Sécurité des dépendances » (E1–E3) en 0.1, EasyAdmin, Dompdf et `composer audit` en CI en fin de 0.4, section « Veille sécurité ». |
 | 2026-11-28 | 0.1, E2 : images épinglées — `dunglas/frankenphp:1-php8.4` → `1.14.0-php8.4.28-trixie` (même digest que le tag flottant), `postgres:16-alpine` → `16.16-alpine`, `netdata/netdata:stable` → `v2.13.0` ; Mailpit et `docker/dockerfile:1` restent flottants. Contrainte `php` `>=8.4.16` → `>=8.4.28` (`composer.lock` : `content-hash` et `platform` seulement), `CLAUDE.md` mis à jour. Vérifié : `docker compose build --pull` (PHP 8.4.28, FrankenPHP 1.14.0, Caddy 2.11.9 ; PostgreSQL 16.16), `composer validate`, 115 tests, PHPStan sans erreur. Veille sécurité : procédure de mise à jour d'un tag épinglé. |
+| 2026-11-28 | 0.1, E3 : Symfony 8.0 → 7.4 LTS — les 54 paquets `symfony/*` en 8.0 descendus sans `-W` vers la dernière 7.4.x de chacun (7.4.17 à 7.4.25, `about` : v7.4.25, fin de maintenance 11/2028, fin de vie 11/2029), aucun autre paquet modifié ; `composer.json` : 27 contraintes `8.0.*` → `7.4.*` (dont `extra.symfony.require`) ; `config/reference.php` régénéré par `cache:clear` (commit séparé) ; `symfony.lock` inchangé. `composer audit` : 95 → 25 avis, restent EasyAdmin (19) et Dompdf (6), plus aucun avis `symfony/*`. Vérifié : `composer validate`, 115 tests, PHPStan sans erreur, `lint:container`, `lint:twig`, `lint:yaml`, `cache:warmup` prod et `debug:router` sans base ; 17 dépréciations au conteneur, toutes Twig, aucune Symfony. Non vérifié : dépréciations à l'exécution, parcours navigateur, démarrage avec base. Exception `symfony/process` retirée du plan. `CLAUDE.md` et README : « Symfony 7.4 LTS ». |

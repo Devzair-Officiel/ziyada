@@ -13,7 +13,7 @@ Boutique en ligne **B2C** de produits bien-être naturels (huile de nigelle, gé
 
 ## 🧱 Stack technique
 
-- **Backend** : Symfony (version stable)
+- **Backend** : Symfony 7.4 LTS
 - **ORM** : Doctrine
 - **Base de données** : PostgreSQL
 - **Templates** : Twig
