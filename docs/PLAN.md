@@ -1,6 +1,6 @@
 # Plan du projet Ziyada — avancement
 
-> **Dernière mise à jour : 2026-11-26.** Ce document est la référence de l'avancement. Il se met à jour **à chaque tâche terminée** (case cochée + ligne dans le [journal](#journal-davancement)).
+> **Dernière mise à jour : 2026-11-28.** Ce document est la référence de l'avancement. Il se met à jour **à chaque tâche terminée** (case cochée + ligne dans le [journal](#journal-davancement)).
 > Légende : ✅ fait · 🟡 en cours · ⬜ à faire · ❓ à décider
 
 ## 1. Vision et objectifs
@@ -31,6 +31,8 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 | 2026-11-26 | **Mercure** : étape CI retirée (inutilisé), sous réserve de vérification. |
 | 2026-11-26 | **super-linter** supprimé ; PHP-CS-Fixer et `composer audit` seront ajoutés en phase 6. |
 | 2026-11-26 | **Job CI Docker réduit à la construction de l'image** jusqu'à la migration initiale propre (0.4) : les 86 migrations héritées échouent sur base neuve (`Version20260425170426` ajoute `is_wholesale`, déjà ajoutée par `Version20260425120000`). |
+| 2026-11-28 | **Symfony** : cible 7.4 LTS (support sécurité jusqu'en novembre 2029) ; migration vers la 8.4 LTS prévue à sa sortie (novembre 2027). Symfony 8.0 n'est plus maintenu. |
+| 2026-11-28 | **`composer audit` en CI** avancé de la phase 6 à la fin de 0.4, après EasyAdmin et Dompdf, avec des exceptions documentées (dont `symfony/process` CVE-2026-24739, spécifique à Windows). |
 
 ## 3. Vue d'ensemble des phases
 
@@ -65,6 +67,11 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
   - Démarrage de la stack Docker en CI reporté en 0.4 (migration initiale propre).
 - ✅ Documenter le démarrage local (README, section « Démarrer en local ») et supprimer `phpunit.xml.dist`, non utilisé (2026-11-28)
 
+**Sécurité des dépendances**
+- ✅ E1 — Mises à jour de sécurité sans changement majeur ni Symfony : Twig, Guzzle (+ promises), polyfill-intl-idn (2026-11-28)
+- ⬜ E2 — Épingler les images Docker (FrankenPHP, Postgres 16.16) et remonter la contrainte PHP à `>=8.4.28`
+- ⬜ E3 — Symfony 8.0 → 7.4 LTS, à faire avant la phase 0.2
+
 ### 0.2 Retrait du grossiste
 
 - ⬜ **Supprimer le grossiste** : `GrossisteController`, routes `/grossiste-miel*`, entité `WholesaleTier`, champs `isWholesaleAvailable` / `wholesale*` de `Product`, templates `templates/grossiste/`, éventuels écrans admin, entrées de sitemap/SEO
@@ -87,6 +94,11 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 - ⬜ **Renommer les URLs « miel »** : `/miels/{slug}` → `/produits/{slug}` (à confirmer), `/faq-miel` → `/faq`, etc. Mettre à jour sitemap, canonicals, liens internes
 - ⬜ Adapter la documentation héritée (`docs/*`) : retirer les exemples « miel », « Nidemiel », « my-commerce » (ex. `/etc/cron.d/my-commerce`)
 - ❓ Sort de `ProductLot` et du « quality hold » (traçabilité par lot / DLUO, utile pour des compléments alimentaires) : garder, simplifier ou retirer ?
+
+**Dépendances (après 0.3, avant la phase 1 qui refond le modèle produit et ses écrans d'admin)**
+- ⬜ EasyAdmin 4.27 → 4.29 avec recette des rôles OPERATOR et ADMIN
+- ⬜ Dompdf 2 → 3 avec recette des factures
+- ⬜ `composer audit` en CI, après EasyAdmin et Dompdf, avec des exceptions documentées (dont `symfony/process` CVE-2026-24739, spécifique à Windows)
 
 ## Phase 1 — Catalogue et modèle produit bien-être
 
@@ -159,7 +171,7 @@ Socle déjà présent hérité : `SeoResolver` (JSON-LD Product, Organization, W
 - ⬜ Mettre en place une **Content-Security-Policy** (aujourd'hui commentée dans le Caddyfile) après inventaire des domaines tiers (Stripe, Colissimo, Google…)
 - ⬜ Retirer l'en-tête obsolète `X-XSS-Protection` (recommandation de l'audit de code)
 - ⬜ Étendre le **rate limiting** : existant sur webhook Stripe, contact, login, recherche ; à ajouter notamment sur alertes retour en stock, inscription, réinitialisation de mot de passe, création de PaymentIntent
-- ⬜ `composer audit` dans la CI + mises à jour de dépendances automatisées (Dependabot ou équivalent)
+- ⬜ Mises à jour de dépendances automatisées (Dependabot ou équivalent) ; `composer audit` en CI avancé en fin de 0.4
 - ⬜ Relecture sécurité complète avant ouverture (droits d'accès, CSRF, uploads, sanitisation HTML, en-têtes, cookies)
 
 **Qualité du code et tests**
@@ -182,6 +194,7 @@ Guide détaillé : `docs/mise-en-production.md`.
 - ⬜ Stripe live + webhook ; Colissimo production ; Sentry ; sauvegardes vers le stockage distant (**test de restauration** inclus) ; supervision (UptimeRobot, Netdata)
 - ⬜ Pages légales publiées, tests avant ouverture (commande réelle de bout en bout), puis `SITE_INDEXABLE=true`
 - ⬜ Soumission du sitemap (Search Console, Bing)
+- ⬜ Revérifier versions et vulnérabilités le jour de la mise en production (voir [Veille sécurité](#veille-sécurité))
 
 ## Phase 8 — Post-lancement
 
@@ -189,6 +202,18 @@ Guide détaillé : `docs/mise-en-production.md`.
 - ⬜ Suivi des erreurs (Sentry), des performances et des conversions
 - ⬜ Publication régulière (blog, FAQ) et collecte d'avis clients
 - ⬜ Revue de sécurité et de dépendances périodique
+- ⬜ Migrer vers Symfony 8.4 LTS (novembre 2027)
+
+## Veille sécurité
+
+- **Cadence** : avant toute mise en production, après chaque version de sécurité de PHP ou de Symfony, et au moins une fois par mois.
+- **Sources** :
+  - versions de PHP : [php.net/releases](https://www.php.net/releases/) ;
+  - avis de sécurité Symfony : [symfony.com/blog/category/security-advisories](https://symfony.com/blog/category/security-advisories) ;
+  - avis GitHub de [php/frankenphp](https://github.com/php/frankenphp/security/advisories) et [caddyserver/caddy](https://github.com/caddyserver/caddy/security/advisories) ;
+  - `composer audit` (dépendances PHP) ;
+  - reconstruction de l'image avec `--pull` (`docker compose build --pull`) pour récupérer les correctifs de l'image de base.
+- **Versions en place** dans l'image : `docker compose run --rm --no-deps --entrypoint= php sh -c 'php -v; frankenphp version'` (affiche PHP, FrankenPHP et Caddy).
 
 ---
 
@@ -213,3 +238,4 @@ Guide détaillé : `docs/mise-en-production.md`.
 | 2026-11-26 | 0.1 : job CI Docker « Tests » réduit à la construction des images (démarrage de la stack, Check HTTP et étapes mortes retirés). Constat : les 86 migrations héritées ne sont pas rejouables sur base neuve (colonne `faq.is_wholesale` ajoutée deux fois). Plan corrigé : la case 0.4 couvre désormais le démarrage de la stack et `schema:validate`, avec les prérequis constatés ; ajout du retrait des traces Mercure. |
 | 2026-11-26 | 0.1 : job CI « Lint » (super-linter) retiré, ainsi que `.github/linters/` (`actionlint.yaml`, `zizmor.yaml`), utilisé uniquement par super-linter. La CI ne compte plus que « PHPUnit & PHPStan » et « Tests » (construction des images). À reprendre si zizmor est ajouté en phase 6 : l'ancien réglage acceptait les actions épinglées par tag (`unpinned-uses: ref-pin`). |
 | 2026-11-28 | 0.1 : démarrage local documenté dans le README (`IMAGES_PREFIX`, `.env.dev.local` avec exemple factice, `init-perms`, tests et analyse en conteneur ponctuel `run --rm --no-deps --entrypoint=`), séquence vérifiée de bout en bout sur un clone neuf (115 tests, PHPStan sans erreur). Limite constatée à nouveau : sur base neuve, `php` redémarre en boucle sur la migration `is_wholesale` (0.4). `phpunit.xml.dist` supprimé (PHPUnit charge `phpunit.dist.xml`). README : ligne « 24 tests » corrigée. |
+| 2026-11-28 | 0.1, E1 : mises à jour de sécurité sans changement majeur ni Symfony — twig/twig 3.22.2 → 3.31.1, twig/html-extra 3.22.1 → 3.31.1, twig/intl-extra 3.22.1 → 3.31.0, guzzlehttp/guzzle 7.10.0 → 7.17.0, guzzlehttp/promises 2.3.0 → 2.6.2, guzzlehttp/psr7 2.9.0 → 2.13.6, symfony/polyfill-intl-idn 1.33.0 → 1.43.0 ; contraintes `composer.json` remontées (`bump-after-update`). `composer audit` : 134 → 95 avis, restent Symfony 8.0, EasyAdmin et Dompdf. Tests (115), PHPStan, `lint:twig` et `lint:container` verts. Décision : Symfony 7.4 LTS (E3, avant 0.2), puis 8.4 LTS en phase 8. Plan : volet « Sécurité des dépendances » (E1–E3) en 0.1, EasyAdmin, Dompdf et `composer audit` en CI en fin de 0.4, section « Veille sécurité ». |
