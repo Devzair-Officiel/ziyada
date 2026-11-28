@@ -63,6 +63,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 - ✅ Lancer la suite de tests et PHPStan sous PHP 8.4 (Docker ou CI) et corriger ce qui casse après le renommage (2026-11-26)
 - ✅ Nettoyer la CI : le job Docker `tests` contient des étapes désactivées (`if: false`) héritées du squelette Symfony ; les activer (base de test, migrations, PHPUnit) ou les retirer (2026-11-26)
   - Démarrage de la stack Docker en CI reporté en 0.4 (migration initiale propre).
+- ✅ Documenter le démarrage local (README, section « Démarrer en local ») et supprimer `phpunit.xml.dist`, non utilisé (2026-11-28)
 
 ### 0.2 Retrait du grossiste
 
@@ -81,6 +82,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
   - `init-perms` compté en échec par `up --wait` (préférer `depends_on` avec `service_completed_successfully` dans compose) ;
   - course `php` / `messenger-worker` au démarrage (`composer install` et migrations simultanés) ;
   - Check HTTP à réintroduire : sans suivi des redirections, il ne vérifie que Caddy.
+  - une fois la stack démarrable, retirer la « Limite actuelle » du README (section « Démarrer en local ») et le renvoi correspondant de `CLAUDE.md` § 3, et revenir à `exec`.
 - ⬜ Retirer les traces Mercure : `compose.override.yaml:60`, `compose.yaml:47-48`, `Caddyfile:21` et `:77`
 - ⬜ **Renommer les URLs « miel »** : `/miels/{slug}` → `/produits/{slug}` (à confirmer), `/faq-miel` → `/faq`, etc. Mettre à jour sitemap, canonicals, liens internes
 - ⬜ Adapter la documentation héritée (`docs/*`) : retirer les exemples « miel », « Nidemiel », « my-commerce » (ex. `/etc/cron.d/my-commerce`)
@@ -210,3 +212,4 @@ Guide détaillé : `docs/mise-en-production.md`.
 | 2026-11-26 | 0.1 : état des lieux de la CI (jobs PHPUnit & PHPStan, Tests Docker et Lint en échec sur `main`). PHPUnit vert sous PHP 8.4.28 (115 tests) ; PHPStan corrigé (2 tests `!== null` redondants dans `CompareService`, sans lien avec le renommage). Décisions CI prises (migrations/schema:validate reportés en 0.4, Mercure et super-linter retirés). Jobs Tests Docker et Lint encore rouges : traités par « Nettoyer la CI ». |
 | 2026-11-26 | 0.1 : job CI Docker « Tests » réduit à la construction des images (démarrage de la stack, Check HTTP et étapes mortes retirés). Constat : les 86 migrations héritées ne sont pas rejouables sur base neuve (colonne `faq.is_wholesale` ajoutée deux fois). Plan corrigé : la case 0.4 couvre désormais le démarrage de la stack et `schema:validate`, avec les prérequis constatés ; ajout du retrait des traces Mercure. |
 | 2026-11-26 | 0.1 : job CI « Lint » (super-linter) retiré, ainsi que `.github/linters/` (`actionlint.yaml`, `zizmor.yaml`), utilisé uniquement par super-linter. La CI ne compte plus que « PHPUnit & PHPStan » et « Tests » (construction des images). À reprendre si zizmor est ajouté en phase 6 : l'ancien réglage acceptait les actions épinglées par tag (`unpinned-uses: ref-pin`). |
+| 2026-11-28 | 0.1 : démarrage local documenté dans le README (`IMAGES_PREFIX`, `.env.dev.local` avec exemple factice, `init-perms`, tests et analyse en conteneur ponctuel `run --rm --no-deps --entrypoint=`), séquence vérifiée de bout en bout sur un clone neuf (115 tests, PHPStan sans erreur). Limite constatée à nouveau : sur base neuve, `php` redémarre en boucle sur la migration `is_wholesale` (0.4). `phpunit.xml.dist` supprimé (PHPUnit charge `phpunit.dist.xml`). README : ligne « 24 tests » corrigée. |

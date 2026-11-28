@@ -34,7 +34,7 @@ Boutique en ligne **B2C** de produits bien-être naturels (huile de nigelle, gé
 ---
 
 Lancer des commande :
-  composer test      # lance les 24 tests
+  composer test      # lance les tests PHPUnit
   composer analyse   # PHPStan niveau 5
 
 
@@ -74,6 +74,46 @@ stripe listen --forward-to https://localhost/webhooks/stripe --skip-verify
 ---
 
 ## 🐳 Commandes utiles (Docker)
+
+### Démarrer en local
+
+**Prérequis** : Docker avec Compose v2. **Aucun PHP n'est nécessaire sur la machine** : tout passe par le conteneur `php`. Ports utilisés sur l'hôte : 80 et 443 (TCP et UDP), 5434 (PostgreSQL), 1025 et 8025 (Mailpit).
+
+**1. Préfixe des images**, à exporter dans chaque terminal (ou dans le profil du shell) :
+
+```bash
+export IMAGES_PREFIX=ziyada-
+```
+
+Sans ce préfixe, l'image s'appelle `app-php` et peut entrer en collision avec celle d'un autre projet. Compose lit cette variable dans le shell ou dans le `.env` du projet, **pas** dans `.env.dev.local`.
+
+**2. Variables locales `.env.dev.local`** (ignoré par git, ne jamais le commiter). Il est lu en dev par les services `php`, `messenger-worker` et `database`, et ses valeurs passent avant celles de `.env`. Il est nécessaire pour démarrer la base, inutile pour les tests et l'analyse. Exemple, **valeurs factices à remplacer** :
+
+```dotenv
+POSTGRES_DB=app
+POSTGRES_USER=app
+POSTGRES_PASSWORD=change-me-dev-only
+DATABASE_URL=postgresql://app:change-me-dev-only@database:5432/app?serverVersion=16&charset=utf8
+APP_SECRET=change-me-dev-only
+```
+
+Dans `DATABASE_URL`, l'hôte est `database` et le port 5432 (réseau Docker). Depuis la machine, PostgreSQL répond sur le port 5434.
+
+**3. Premier lancement : tests et analyse**
+
+```bash
+docker compose build
+docker compose run --rm init-perms    # droits du volume var/ : une fois, puis après chaque « down -v »
+docker compose run --rm --no-deps --entrypoint= php composer install
+docker compose run --rm --no-deps --entrypoint= php composer test
+docker compose run --rm --no-deps --entrypoint= php composer analyse
+```
+
+`--no-deps --entrypoint=` lance un conteneur ponctuel, sans base et sans l'entrypoint (qui attendrait la base puis lancerait les migrations). Sans `init-perms`, `composer install` échoue sur « Unable to create the "cache" directory ». Le message « Cannot create cache directory /.cache/composer… Proceeding without cache » est sans conséquence.
+
+> ⚠️ **Limite actuelle, jusqu'à la phase 0.4** : la stack complète (`docker compose up -d`) ne démarre pas sur une base neuve. L'entrypoint lance les migrations héritées, qui échouent (`column "is_wholesale" of relation "faq" already exists`), et le conteneur `php` redémarre en boucle : les commandes `docker compose exec php …` ci-dessous ne sont alors pas fiables. Une migration initiale propre est prévue en 0.4 (voir [`docs/PLAN.md`](docs/PLAN.md)) ; `exec` redeviendra alors la voie normale.
+
+### Autres commandes
 
 > Les commandes ci-dessous supposent une stack `docker compose` et un service PHP nommé `php`.
 > Si ton service s’appelle autrement (ex: `app`, `web`, `fpm`), remplace `php` par le bon nom :
