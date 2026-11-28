@@ -12,7 +12,7 @@
 
 ## 2. Stack (vérifiée dans le dépôt)
 
-- PHP 8.4 (`>=8.4.16`), Symfony 8.0, Doctrine ORM 3, PostgreSQL 16, FrankenPHP (Caddy).
+- PHP 8.4 (`>=8.4.28`), Symfony 8.0, Doctrine ORM 3, PostgreSQL 16, FrankenPHP (Caddy).
 - Front : Twig, Bootstrap 5, JavaScript « vanilla » + jQuery, assets servis depuis `public/assets/`. Appels asynchrones en `fetch`/AJAX.
 - Admin : EasyAdmin 4 (`/admin`, rôles `ROLE_OPERATOR` < `ROLE_ADMIN` < `ROLE_SUPER_ADMIN`).
 - Paiement : Stripe (PaymentIntents + webhooks). Livraison : Colissimo (étiquettes, points relais, suivi).
@@ -38,7 +38,7 @@ Commandes applicatives : `app:create-user`, `app:stock:release-expired-reservati
 
 > Premier démarrage local (`IMAGES_PREFIX`, `.env.dev.local`, `init-perms`) et limites actuelles : `README.md`, section « Démarrer en local ». Jusqu'à la phase 0.4, `exec` n'est pas fiable sur une base neuve : passer par `docker compose run --rm --no-deps --entrypoint= php composer test`.
 
-> Si l'environnement de travail n'a pas PHP ≥ 8.4.16 (ou pas Docker), **ne pas prétendre avoir lancé les tests** : le dire, vérifier la syntaxe (`php -l`) et s'appuyer sur la CI.
+> Si l'environnement de travail n'a pas PHP ≥ 8.4.28 (ou pas Docker), **ne pas prétendre avoir lancé les tests** : le dire, vérifier la syntaxe (`php -l`) et s'appuyer sur la CI.
 
 ## 4. Règles non négociables
 
