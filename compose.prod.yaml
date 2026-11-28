@@ -39,7 +39,7 @@ services:
         required: false
 
   netdata:
-    image: netdata/netdata:stable
+    image: netdata/netdata:v2.13.0
     container_name: netdata
     pid: host
     network_mode: host
