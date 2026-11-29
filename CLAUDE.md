@@ -119,7 +119,7 @@ Commandes applicatives : `app:create-user`, `app:stock:release-expired-reservati
 - URLs encore « miel » (`/miels/{slug}`, `/faq-miel`) : **à renommer ou supprimer** (voir plan).
 - L'entité `Product` contient des champs propres au miel (profil de dégustation, texture, couleur, notes aromatiques…) : **à remplacer** par un modèle adapté au bien-être.
 - `PaymentMethod` stocke des clés Stripe **de test** en base : ne jamais y mettre de clés live (la production passe par l'environnement).
-- Les migrations (86) et leur contenu Nidemiel seront remplacés par une migration initiale propre.
+- Les 86 migrations héritées (contenu Nidemiel) sont remplacées par une migration initiale unique, générée depuis les entités (phase 0.4) : toute base locale antérieure est à recréer (voir `README.md`).
 - Certains documents de `docs/` contiennent encore des exemples « miel » : à adapter au catalogue Ziyada.
 
 ## 9. Carte de la documentation

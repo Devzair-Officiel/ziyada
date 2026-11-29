@@ -111,7 +111,9 @@ docker compose run --rm --no-deps --entrypoint= php composer analyse
 
 `--no-deps --entrypoint=` lance un conteneur ponctuel, sans base et sans l'entrypoint (qui attendrait la base puis lancerait les migrations). Sans `init-perms`, `composer install` échoue sur « Unable to create the "cache" directory ». Le message « Cannot create cache directory /.cache/composer… Proceeding without cache » est sans conséquence.
 
-> ⚠️ **Limite actuelle, jusqu'à la phase 0.4** : la stack complète (`docker compose up -d`) ne démarre pas sur une base neuve. L'entrypoint lance les migrations héritées, qui échouent (`column "is_wholesale" of relation "faq" already exists`), et le conteneur `php` redémarre en boucle : les commandes `docker compose exec php …` ci-dessous ne sont alors pas fiables. Une migration initiale propre est prévue en 0.4 (voir [`docs/PLAN.md`](docs/PLAN.md)) ; `exec` redeviendra alors la voie normale.
+> ⚠️ **Limite actuelle, jusqu'à la fin de la phase 0.4** : le démarrage de la stack complète (`docker compose up -d`) sur une base neuve n'est pas encore fiable. Les services `php` et `messenger-worker` passent tous deux par l'entrypoint, qui lance `composer install` (si `vendor/` est vide) puis les migrations : les deux conteneurs le font en même temps. Les commandes `docker compose exec php …` ci-dessous ne sont donc pas encore fiables. La correction est prévue en 0.4 (voir [`docs/PLAN.md`](docs/PLAN.md)) ; `exec` redeviendra alors la voie normale.
+>
+> **Toute base locale créée avant la migration initiale (phase 0.4) est à recréer** : sa table `doctrine_migration_versions` référence les 86 migrations héritées, supprimées du dépôt et remplacées par une migration unique. `docker compose down -v` supprime les volumes du projet : la base, mais aussi `var/` et les données de Caddy. Relancer ensuite `init-perms` (étape 3).
 
 > ⚠️ Les commandes qui suivent sont génériques, héritées de my-commerce, et ne sont pas toutes vérifiées pour Ziyada. Pour les tests et l'analyse, suivre « Démarrer en local » ci-dessus.
 
