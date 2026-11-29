@@ -121,7 +121,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 - ⬜ Saisir le catalogue initial dans l'admin (12 produits identifiés sur les visuels + déodorants, voir `docs/PRODUIT-ET-THEME.md`)
 - ⬜ Normaliser les photos produit (carré, 1200 × 1200 px minimum), textes alternatifs, ordre de la galerie
 - ⬜ Rédiger les fiches produit (réponse d'abord, factuelles, **sans allégation non validée**)
-- ⬜ Catégorie FAQ « Usage, dégustation et habitudes » (`FaqCrudController:52`) : à renommer ou retirer avec les textes (reste de la 0.3)
+- ⬜ Catégories FAQ « Usage, dégustation et habitudes » (`FaqCrudController:52`) et « Cristallisation, texture et conservation » (`FaqCrudController:51`) : à renommer ou retirer avec les textes (reste de la 0.3)
 
 ## Phase 2 — Design et thème Ziyada
 
