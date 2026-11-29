@@ -95,9 +95,12 @@ POSTGRES_USER=app
 POSTGRES_PASSWORD=change-me-dev-only
 DATABASE_URL=postgresql://app:change-me-dev-only@database:5432/app?serverVersion=16&charset=utf8
 APP_SECRET=change-me-dev-only
+MAILER_DSN=smtp://mailer:1025
 ```
 
 Dans `DATABASE_URL`, l'hôte est `database` et le port 5432 (réseau Docker). Depuis la machine, PostgreSQL répond sur le port 5434.
+
+`MAILER_DSN` pointe vers le service `mailer` de `compose.override.yaml` (Mailpit, SMTP sur le port 1025, sans authentification). Les e-mails envoyés en dev s'y arrêtent et se lisent sur http://localhost:8025. Sans cette ligne, `MAILER_DSN` reste vide (`.env`) et `/contact` répond en erreur 500.
 
 **3. Premier lancement : tests et analyse (sans base)**
 
