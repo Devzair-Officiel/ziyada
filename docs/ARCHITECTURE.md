@@ -1,6 +1,6 @@
 # Architecture — Ziyada
 
-> ⚠️ **Document en partie hérité de my-commerce/Nidemiel** : ne pas s'y fier pour les modules « miel » ni pour le modèle produit, décrits tels qu'hérités ; à mettre à jour en phases 0.3 et 0.4, puis 1 (modèle produit).
+> ⚠️ **Document en partie hérité de my-commerce/Nidemiel** : ne pas s'y fier pour le modèle produit, décrit tel qu'hérité ; à mettre à jour en phase 0.4, puis 1 (modèle produit).
 
 > Référence technique, relevée dans le code. Ne décrit que ce qui existe ; ce qui est prévu est dans `docs/PLAN.md`. Les éléments marqués **(à supprimer)** viennent de `my-commerce` et sont retirés en phase 0.
 
@@ -47,7 +47,7 @@ Entités principales (`src/Entity/`) :
 - **Commande** : `Order`, `OrderDetails` (lignes), `Address`, `Carrier`, `PaymentMethod`, `Shipment`, `ShipmentStatus`, `Invoice`, `StripeWebhookEvent`.
 - **Contenu** : `Blog`, `Page`, `Faq`, `FaqLink`, `Contact`, `Setting` (nom du site, adresse, TVA, mentions légales, seuil de livraison offerte, hero de la home, logo…).
 - **Comptes et traçabilité** : `User`, `ResetPasswordRequest`, `AuditLog`.
-- **À supprimer** : `HoneyTasting` ; champs de `Product` propres au miel (profil de dégustation, texture, couleur, notes aromatiques).
+- **À supprimer** : champs de `Product` propres au miel (profil de dégustation, texture, couleur, notes aromatiques).
 
 Points structurants :
 - Les **montants sont en centimes entiers** (`itemsTotalHtCents`, `taxAmountCents`, `orderTotalTtcCents`, `carrierPriceSnapshotCents`…) et la commande conserve des **instantanés** (nom et prix du transporteur, nom du moyen de paiement, point relais) pour rester exacte si le catalogue évolue.
