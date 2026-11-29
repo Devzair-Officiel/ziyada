@@ -76,11 +76,6 @@ class MediaType extends AbstractType
                 'required' => false,
                 'label' => 'Image principale',
                 'help' => 'Ignoré pour les vidéos.',
-            ])
-            ->add('isWholesale', CheckboxType::class, [
-                'required' => false,
-                'label' => 'Image grossiste',
-                'help' => 'Affichée uniquement sur la fiche vente en gros.',
             ]);
 
         // Preview au chargement du formulaire
