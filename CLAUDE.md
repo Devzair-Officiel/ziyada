@@ -129,7 +129,7 @@ Statuts établis par l'audit de la documentation héritée (2026-11-28). Un docu
 | Document | Contenu | Statut |
 |---|---|---|
 | `docs/PLAN.md` | **Plan, phases, avancement, décisions, questions ouvertes** | À jour |
-| `docs/ARCHITECTURE.md` | Structure du code, modèle de données, flux commande/paiement/livraison | Partiellement à jour (relevé dans le code) : ne pas s'y fier pour les modules « miel » ni pour le modèle produit, décrits tels qu'hérités (phases 0.3 et 0.4, puis 1) |
+| `docs/ARCHITECTURE.md` | Structure du code, modèle de données, flux commande/paiement/livraison | Partiellement à jour (relevé dans le code) : ne pas s'y fier pour le modèle produit, décrit tel qu'hérité (phases 0.4 puis 1) |
 | `docs/PRODUIT-ET-THEME.md` | Marque, catalogue, identité visuelle, ton, conformité des allégations | v1 à valider (palette, typographie, catégories) |
 | `docs/seo-guide.md` | Règles SEO génériques | Hérité, à réécrire (phase 4) : principes généraux seulement ; ne pas s'y fier pour les exemples (miel, allégations de santé, logo, réseaux sociaux fictifs, `robots.txt`) |
 | `docs/audit-seo-*.md` | Rapports d'audit SEO (politique robots/IA incluse) | Constats datés (juillet 2026) sur l'ancien site Nidemiel : ne pas s'y fier pour l'état actuel (`ziyada.fr`, routes `/miels/…`, configuration serveur) ; politique des robots d'IA (phase 3.1, § 2) à revalider en phase 5 |
