@@ -50,7 +50,6 @@ final class SitemapController extends AbstractController
         $statics = [
             ['route' => 'app_home',             'priority' => '1.0', 'changefreq' => 'weekly'],
             ['route' => 'app_blog',             'priority' => '0.8', 'changefreq' => 'weekly'],
-            ['route' => 'app_guide_sensoriel',  'priority' => '0.7', 'changefreq' => 'monthly'],
             ['route' => 'app_faq',              'priority' => '0.6', 'changefreq' => 'monthly'],
         ];
 
