@@ -38,6 +38,12 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 | 2026-11-29 | **Pas de redirection des anciennes URL `/grossiste-miel*`** : elles répondent 404. |
 | 2026-11-29 | **Retrait de `HoneyTasting` sans migration intermédiaire** : la table `honey_tasting` et son index unique fonctionnel `uniq_honey_tasting_taster_name_ci` restent orphelins sur toute base locale existante, sans gêne ; aucune table conservée n'en dépend ; ils disparaissent avec la migration initiale propre de la 0.4. |
 | 2026-11-29 | **Pas de redirection pour `/guide-sensoriel-miel` ni `/carnet-degustation-miel`** : elles répondent 404. |
+| 2026-11-29 | **Retrait de `ProductLot` sans migration intermédiaire** : registre isolé, réservé à l'admin, sans appelant (`findCurrentForProduct` et `findHistoryForProduct` jamais appelées) ni lien avec le stock, le panier, la commande ou la facture ; l'action « lot courant » du CRUD mutait par GET sans CSRF. La traçabilité par lot sera conçue en phase 1 si elle est voulue. La table `product_lot` reste orpheline sur les bases locales déjà migrées jusqu'à la migration initiale, comme `honey_tasting`. |
+| 2026-11-29 | **« Quality hold » conservé** (`qualityHoldLabel`, `qualityHoldReason` de `Product`) : indépendant de `ProductLot`, il met un produit en pause de vente (ajout au panier refusé). |
+| 2026-11-29 | **Données de base** : une commande console idempotente créera, hors migrations, le `Setting` unique avec des valeurs neutres (0.4) ; `Carrier` et `PaymentMethod` se créent dans l'admin ; les 3 pages légales à blancs semées par les migrations héritées sont abandonnées (à rédiger en phase 3). |
+| 2026-11-29 | **Migrations au démarrage** : uniquement dans le service `php` ; `messenger-worker` attend que `php` soit sain (`depends_on` avec `condition: service_healthy`) ; `init-perms` passe par `service_completed_successfully` (0.4). |
+| 2026-11-29 | **Traces Mercure** : retirer les 4 emplacements listés en 0.4 ; le bloc de journalisation du `Caddyfile` (lignes 22-26) reste en place. |
+| 2026-11-29 | **Chaîne de migrations** : tant qu'aucune base de production n'existe, elle peut être de nouveau aplatie (à décider en phase 7) ; après le premier déploiement en production, jamais. |
 
 ## 3. Vue d'ensemble des phases
 
@@ -99,7 +105,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 - ⬜ Retirer les traces Mercure : `compose.override.yaml:60`, `compose.yaml:47-48`, `Caddyfile:21` et `:77`
 - ⬜ **Renommer les URLs « miel »** : `/miels/{slug}` → `/produits/{slug}` (à confirmer), `/faq-miel` → `/faq`, etc. Mettre à jour sitemap, canonicals, liens internes
 - ⬜ Adapter la documentation héritée (`docs/*`) : retirer les exemples « miel », « Nidemiel », « my-commerce » (ex. `/etc/cron.d/my-commerce`)
-- ❓ Sort de `ProductLot` et du « quality hold » (traçabilité par lot / DLUO, utile pour des compléments alimentaires) : garder, simplifier ou retirer ?
+- ✅ Retirer `ProductLot` (entité, dépôt, CRUD admin « Numéros de lot », entrée du menu) ; « quality hold » conservé (2026-11-29)
 
 **Dépendances (après 0.3, avant la phase 1 qui refond le modèle produit et ses écrans d'admin)**
 - ⬜ EasyAdmin 4.27 → 4.29 avec recette des rôles OPERATOR et ADMIN
@@ -110,7 +116,8 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 - ⬜ Renommer `my-commerce` dans `scripts/backup.sh` (`POSTGRES_DB` par défaut, objet de l'e-mail, noms de volumes) et dans les docs (chemins, noms de volumes, base)
 - ⬜ Parcours manuel de validation (storefront, admin, e-mails) une fois la stack démarrable, pour valider les mises à jour E1 à E3, faites sans parcours navigateur
   - Retrait du grossiste (0.2), fait sans parcours navigateur ni rendu de l'admin. Storefront : en-tête (bureau et tiroir mobile), `/faq-miel`, `/contact`, accueil. Admin : création et édition d'un Produit, d'une FAQ et d'un article de Blog avec sa galerie.
-  - Retrait des modules « miel » (0.3), fait sans parcours navigateur ni rendu de l'admin. Storefront : en-tête (bureau et tiroir mobile), pied de page, accueil, fiche produit, `/faq-miel`, `/page/qualite-et-analyses`. Admin : menu du tableau de bord sans « Fiches de dégustation », pour les rôles OPERATOR et ADMIN.
+  - Retrait des modules « miel » (0.3), fait sans parcours navigateur ni rendu de l'admin. Storefront : en-tête (bureau et tiroir mobile), pied de page, accueil, fiche produit, `/faq-miel`, `/page/qualite-et-analyses` (créer la page dans l'admin, puis vérifier). Admin : menu du tableau de bord sans « Fiches de dégustation », pour les rôles OPERATOR et ADMIN.
+  - Retrait de `ProductLot` (0.4), fait sans parcours navigateur ni rendu de l'admin. Admin : menu du tableau de bord sans « Numéros de lot » (rôle ADMIN), création et édition d'un Produit.
 
 ## Phase 1 — Catalogue et modèle produit bien-être
 
@@ -122,6 +129,8 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 - ⬜ Normaliser les photos produit (carré, 1200 × 1200 px minimum), textes alternatifs, ordre de la galerie
 - ⬜ Rédiger les fiches produit (réponse d'abord, factuelles, **sans allégation non validée**)
 - ⬜ Catégorie FAQ « Usage, dégustation et habitudes » (`FaqCrudController:52`) : à renommer ou retirer avec les textes (reste de la 0.3)
+- ❓ Traçabilité par lot : enregistrer le lot sur la ligne de commande pour retrouver les commandes d'un lot en cas de rappel ? (`ProductLot`, registre isolé, retiré en 0.4)
+- ⬜ « Quality hold » : textes « Miel » en dur (`quality_hold_modal.html.twig:12`, `show_product_by_slug.html.twig:293`, `ProductCrudController:286` et `:291`) ; bouton « Ajouter au panier » des produits liés encore affiché pendant la pause (`show_product_by_slug.html.twig:607-609`)
 
 ## Phase 2 — Design et thème Ziyada
 
@@ -130,6 +139,8 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 - ⬜ Audit du CSS/JS hérité (`style.css` ≈ 146 Ko, `style.refactor.css` ≈ 384 Ko, jQuery UI ≈ 520 Ko) : supprimer l'inutile, viser un budget de poids
 - ⬜ Refaire par ordre de priorité : base + en-tête/pied de page → accueil → catégorie → **fiche produit** → panier → checkout → compte client → pages de contenu (FAQ, blog, contact, légales) → pages d'erreur
 - ⬜ Pied de page : sur base neuve, « Liens utiles » se réduit à « FAQ » (pages migrées à `is_foot = false`) ; à recomposer avec le design (reste de la 0.3)
+- ⬜ Panier : `/cart/add` et `/cart/remove` (routes `app_add_cart`, `app_remove_cart`, mutation par GET) à passer en POST avec CSRF lors de la refonte du panier
+- ⬜ Pages liées en dur mais jamais créées sur base neuve : `qualite-et-analyses`, `notre-boutique`, `notre-selection`, `provenance`, `a-propos` ; le lien « CGV » du pied de page vise `conditions-generales-de-vente` alors que la page semée se nommait `cgv`
 - ⬜ Corriger les 17 dépréciations Twig (précédence de `??`, caractère `u` échappé, macro hors racine d'EasyAdmin) dans les templates refaits
 - ⬜ Refaire les **e-mails transactionnels** (`templates/emails/`) et la **facture PDF** (`templates/invoice/pdf.html.twig`) aux couleurs de Ziyada
 - ⬜ Accessibilité (cible WCAG 2.1 AA : contrastes, focus, labels, navigation clavier) et **mobile d'abord**
@@ -147,6 +158,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 **Colissimo**
 - ⬜ Ouvrir ou confirmer le contrat Colissimo de Ziyada et obtenir les identifiants (voir `docs/colissimo-tracking.md`)
 - ⬜ Définir les **modes et tarifs de livraison France métropolitaine** (domicile, point relais ; barème au poids ; seuil de livraison offerte `freeShippingThresholdCents`)
+- ⬜ Repli « transporteur à 0 € » de `CartService:425-434` (aucun `Carrier` en base → livraison à 0 €) : échouer au lieu de livrer gratuitement
 - ⬜ Tester de bout en bout : choix du point relais, génération d'étiquette, suivi automatique (cron toutes les 15 min), e-mails d'expédition et de livraison
 
 **Commande et facturation**
@@ -212,6 +224,7 @@ Guide détaillé : `docs/mise-en-production.md`.
   - hébergeur supposé OVH ;
   - à vérifier dans le code : e-mail « livré » (`ARCHITECTURE.md`, § 5, étape 9) et clé de cache `storefront.globals.v3.scalars` (README, « Performance & cache »).
 - ⬜ Serveur et Docker en production (hébergement à confirmer)
+- ❓ Migrations automatiques au démarrage en production : oui ou non ?
 - ⬜ DNS `ziyada.fr`, HTTPS, redirection `www` → domaine canonique (`CANONICAL_HOST`, `TRUSTED_HOSTS`, `APP_BASE_URL`)
 - ⬜ E-mail : boîte `contact@ziyada.fr`, SPF / DKIM / DMARC (`docs/email-spf-dkim-dmarc.md`), `MAILER_DSN`
 - ⬜ Stripe live + webhook ; Colissimo production ; Sentry ; sauvegardes vers le stockage distant (**test de restauration** inclus) ; supervision (UptimeRobot, Netdata)
@@ -265,7 +278,7 @@ Un tag exact n'est pas immuable : l'éditeur peut le republier (correctifs de la
 
 1. **Hébergement de production** : même type de serveur que `my-commerce` (VPS Docker, voir `docs/mise-en-production.md`) ou autre ?
 2. **Statistiques / analytics** : outil respectueux de la vie privée sans bannière (ex. Matomo, Plausible) ou Google Analytics avec consentement ?
-3. **Traçabilité par lot** : garder `ProductLot` / « quality hold » (numéros de lot, DLUO) ?
+3. (tranchée le 2026-11-29 : ProductLot retiré)
 4. **Variantes** de produit (contenances, nombre de gélules) au lancement ?
 5. **Déodorants** : références exactes, formats, visuels (aucun visuel fourni pour l'instant).
 6. **Moyens de paiement** à activer en plus de la carte.
@@ -292,3 +305,4 @@ Un tag exact n'est pas immuable : l'éditeur peut le republier (correctifs de la
 | 2026-11-29 | 0.3 : inventaire des modules « miel » (lecture seule) : aucune relation ni colonne d'une autre table alimentée par `HoneyTasting`, aucun test concerné, aucune règle dans `style.refactor.css` ni `responsive.css` ; découpage en 3 PR (guide, carnet, `HoneyTasting`). Guide sensoriel retiré (1/3) : `GuideSensorielController` (route `app_guide_sensoriel`), `GuideSensorielDataProvider`, `templates/guide/`, `pages/guide-sensoriel.css` et `pages/guide-sensoriel.js`, et dans le même commit les 7 liens (en-tête bureau et tiroir mobile, pied de page, accueil, fiche produit, FAQ, page `qualite-et-analyses`) et l'entrée du sitemap. Ancienne URL en 404, sans redirection (`router:match` : aucune route). Vérifié : 115 tests, PHPStan sans erreur, `lint:twig`, `lint:container`, `lint:yaml`, `cache:warmup` prod, `debug:router` ; script jetable hors dépôt : noms de routes cités dans les templates et `src` (`path`, `url`, `generateUrl`, `redirectToRoute`, `generate`, `linkToRoute`, `'route' =>`) comparés à `debug:router`, aucun nom introuvable avant comme après. Aucun lien vers le guide ni le carnet dans les migrations (pas de fixtures ni de seeds) ; non vérifié : contenus saisis dans les bases locales, sitemap avec `SITE_INDEXABLE=true` et parcours navigateur (stack non démarrable avant 0.4). Constat : sur base neuve, « Liens utiles » du pied de page ne contient plus que « FAQ » (pages migrées à `is_foot = false`). Restent : carnet de dégustation (2/3), `HoneyTasting` (3/3). |
 | 2026-11-29 | 0.3 : carnet de dégustation public retiré (2/3) : `TastingNotebookController` (routes `app_tasting_notebook` et `app_tasting_notebook_autosave`, réservées à `ROLE_ADMIN`, CSRF `tasting_notebook`), `templates/tasting_notebook/index.html.twig`, et dans le même commit les 2 liens en dur `/carnet-degustation-miel` de l'en-tête (menu bureau et tiroir mobile, blocs `is_granted('ROLE_ADMIN')` retirés en entier) ; le menu « À propos » compte 4 entrées pour tous. Anciennes URL en 404, sans redirection (`router:match` : aucune route). État intermédiaire voulu : le CRUD « Fiches de dégustation » reste consultable (liste, détail, PDF ; création et édition déjà désactivées), mais plus aucune fiche ne peut être créée ; `HoneyTastingRepository::findOneByNameCaseInsensitive()` n'a plus d'appelant. Vérifié : 115 tests, PHPStan sans erreur, `lint:twig`, `lint:container`, `lint:yaml`, `cache:warmup` prod, `debug:router` (241 routes), `doctrine:schema:validate --skip-sync` ; script jetable des noms de routes : aucun nom introuvable avant comme après. Non vérifié : parcours navigateur (stack non démarrable avant 0.4). Reste : `HoneyTasting` (3/3 : entité, dépôt, CRUD et menu admin, `HoneyTastingSchema`, `HoneyTastingPdfRenderer`, `HoneyTastingExtension`, template PDF). |
 | 2026-11-29 | 0.3 : `HoneyTasting` retiré (3/3) — entité et dépôt, CRUD admin « Fiches de dégustation » (réservé à `ROLE_ADMIN`) et `templates/admin/honey_tasting/`, `HoneyTastingSchema`, `HoneyTastingPdfRenderer`, `HoneyTastingExtension` (fonction Twig `honey_tasting_group`), `templates/tasting_notebook/` (ne contenait plus que `pdf.html.twig`), et dans le même commit l'entrée de menu et le `use` de `DashboardController` (la section « Utilisateurs » garde « Messages » pour tous les rôles). Aucune migration (décision du 2026-11-29) : table `honey_tasting` et index `uniq_honey_tasting_taster_name_ci` orphelins sur les bases locales déjà migrées. Factures non concernées : `InvoicePdfRenderer` ne dépend que d'`Invoice`, de Dompdf, de Twig et d'`invoice/pdf.html.twig` (`debug:container`). Vérifié : 115 tests, PHPStan sans erreur, `lint:twig`, `lint:container`, `lint:yaml`, `cache:warmup` prod (après `cache:clear --env=prod` : l'ancien conteneur prod référençait encore la classe supprimée), `debug:router` (233 routes, plus aucune `admin_honey_tasting_*`), `doctrine:schema:validate --skip-sync` ; scripts jetables hors dépôt : noms de routes cités comparés à `debug:router` (aucun nom introuvable avant comme après), et `DashboardController::configureMenuItems()` joué pour OPERATOR et ADMIN (noyau de test, SQLite en mémoire) : chaque entrée pointe vers un CRUD enregistré et sa route `*_index`, ou vers une route existante, aucune section vide. Non vérifié : rendu de l'admin et parcours navigateur (stack non démarrable avant 0.4, ajoutés au parcours manuel de fin de 0.4). Synthèse de la 0.3, en 3 PR : guide sensoriel (#13), carnet de dégustation public (#14), `HoneyTasting` (celle-ci). Restes inscrits au plan : « Liens utiles » du pied de page (phase 2), catégorie FAQ « Usage, dégustation et habitudes » (phase 1). Restent volontairement : migrations héritées (jusqu'en 0.4), champs `tasting*` de `Product` (phase 1), `docs/audit-*` (constats datés). **Sous-phase 0.3 terminée.** |
+| 2026-11-29 | 0.4 : inventaire de la 0.4a (lecture seule) puis retrait de `ProductLot` — entité et dépôt, CRUD admin « Numéros de lot » (réservé à `ROLE_ADMIN`, action « lot courant » par GET sans CSRF), champ `lots` et méthodes `getLots()` / `getCurrentLot()` de `Product`, entrée du menu du tableau de bord ; « quality hold » conservé ; aucune migration (table `product_lot` orpheline sur les bases déjà migrées). Routes : 233 → 225 (les 8 `admin_product_lot_*`). Décisions de la 0.4a consignées (données de base, migrations au démarrage, traces Mercure, chaîne de migrations) ; question ouverte n° 3 tranchée ; restes repérés ajoutés aux phases 1, 2, 3 et 7. Vérifié : PHPUnit (115 tests), PHPStan, `lint:twig`, `lint:container`, `lint:yaml`, cache prod, `doctrine:schema:validate --skip-sync`, menu et champs admin rejoués par script pour OPERATOR et ADMIN ; sans parcours navigateur. |
