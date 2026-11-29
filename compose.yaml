@@ -14,6 +14,10 @@ services:
     volumes:
       - caddy_data:/data
       - caddy_config:/config
+    # Seul start_period change (test, intervalle, timeout et essais : ceux de l'image).
+    # Le premier démarrage (composer install, migrations) précède le serveur.
+    healthcheck:
+      start_period: 180s
 
   messenger-worker:
     image: ${IMAGES_PREFIX:-}app-php
@@ -25,6 +29,9 @@ services:
       disable: true
     depends_on:
       database:
+        condition: service_healthy
+      # php seul installe les dépendances et lance les migrations (docker-entrypoint.sh)
+      php:
         condition: service_healthy
 
 ###> doctrine/doctrine-bundle ###

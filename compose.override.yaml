@@ -19,8 +19,14 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     restart: "no"
+    # one-shot : le HEALTHCHECK de l'image (FrankenPHP) n'a pas de sens ici
+    healthcheck:
+      disable: true
   php:
     user: "${UID:-1000}:${GID:-1000}"
+    depends_on:
+      init-perms:
+        condition: service_completed_successfully
     cap_add:
       - NET_BIND_SERVICE
     build:
