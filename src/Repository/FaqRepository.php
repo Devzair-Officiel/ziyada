@@ -16,12 +16,11 @@ class FaqRepository extends ServiceEntityRepository
         parent::__construct($registry, Faq::class);
     }
 
-    /** @return Faq[] FAQ particuliers (non grossiste) */
+    /** @return Faq[] FAQ actives */
     public function findActive(): array
     {
         return $this->createQueryBuilder('f')
             ->where('f.isActive = true')
-            ->andWhere('f.isWholesale = false')
             ->orderBy('f.section', 'ASC')
             ->addOrderBy('f.position', 'ASC')
             ->getQuery()
