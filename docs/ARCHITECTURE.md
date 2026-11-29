@@ -43,7 +43,7 @@ Templates : `templates/` (layout `base.html.twig`, `header/`, `footer/`, `home/`
 
 Entités principales (`src/Entity/`) :
 
-- **Catalogue** : `Product`, `Category`, `Media` (images/vidéos), `Review`, `Wishlist`, `StockAlert`, `Sliders`, `ProductLot`.
+- **Catalogue** : `Product`, `Category`, `Media` (images/vidéos), `Review`, `Wishlist`, `StockAlert`, `Sliders`.
 - **Commande** : `Order`, `OrderDetails` (lignes), `Address`, `Carrier`, `PaymentMethod`, `Shipment`, `ShipmentStatus`, `Invoice`, `StripeWebhookEvent`.
 - **Contenu** : `Blog`, `Page`, `Faq`, `FaqLink`, `Contact`, `Setting` (nom du site, adresse, TVA, mentions légales, seuil de livraison offerte, hero de la home, logo…).
 - **Comptes et traçabilité** : `User`, `ResetPasswordRequest`, `AuditLog`.
