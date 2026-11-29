@@ -39,15 +39,4 @@ class FaqRepository extends ServiceEntityRepository
         }
         return $grouped;
     }
-
-    /** @return Faq[] FAQ dédiée à la page grossiste */
-    public function findActiveWholesale(): array
-    {
-        return $this->createQueryBuilder('f')
-            ->where('f.isActive = true')
-            ->andWhere('f.isWholesale = true')
-            ->orderBy('f.position', 'ASC')
-            ->getQuery()
-            ->getResult();
-    }
 }
