@@ -2932,34 +2932,6 @@ footer .widget_title,
     .nide-carrier-option { flex-wrap: wrap; }
 }
 
-/* ── Grossiste responsive ── */
-@media (max-width: 1199px) {
-    .nide-gros__targets-grid,
-    .nide-gros__conditions-grid { grid-template-columns: repeat(2, 1fr); }
-    .nide-gros__products-grid { grid-template-columns: repeat(2, 1fr); }
-    .nide-gros__related-grid { grid-template-columns: repeat(3, 1fr); }
-}
-@media (max-width: 991px) {
-    .nide-gros__hero-inner { grid-template-columns: 1fr; }
-    .nide-gros__hero-badges { flex-direction: row; flex-wrap: wrap; }
-    .nide-gros__trust-item { flex: 1 1 100%; }
-    .nide-gros__show-grid { grid-template-columns: 1fr; }
-    .nide-gros__show-desc-grid { grid-template-columns: 1fr; }
-    .nide-gros__quality-inner { grid-template-columns: 1fr; }
-    .nide-gros__related-grid { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 575px) {
-    .nide-gros__hero-title { font-size: 1.7rem; }
-    .nide-gros__targets-grid,
-    .nide-gros__conditions-grid,
-    .nide-gros__products-grid,
-    .nide-gros__related-grid { grid-template-columns: 1fr; }
-    .nide-gros__trust-item { flex: 1 1 100%; font-size: .72rem; padding: .6rem .8rem; }
-    .nide-gros__hero-badges { width: 100%; }
-    .nide-gros__formats-grid { grid-template-columns: 1fr; }
-    .nide-gros__cta-inner { padding: 2rem 1.25rem; }
-}
-
 @media (max-width: 991px) {
     .nide-faq-page__body { grid-template-columns: 1fr; }
     .nide-faq-page__sidebar { position: static; }
