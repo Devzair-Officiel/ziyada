@@ -4,7 +4,6 @@ namespace App\Entity;
 
 use App\Trait\SeoFieldsTrait;
 use App\Trait\DateTrait;
-use App\Entity\ProductLot;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use App\Repository\ProductRepository;
@@ -193,11 +192,6 @@ class Product
     #[ORM\OneToMany(mappedBy: 'product', targetEntity: Review::class, cascade: ['remove'], orphanRemoval: true)]
     private Collection $reviews;
 
-    /** @var Collection<int, ProductLot> */
-    #[ORM\OneToMany(targetEntity: ProductLot::class, mappedBy: 'product', cascade: ['persist', 'remove'], orphanRemoval: true)]
-    #[ORM\OrderBy(['receivedAt' => 'DESC'])]
-    private Collection $lots;
-
     public function __construct()
     {
         $this->categories = new ArrayCollection();
@@ -205,18 +199,6 @@ class Product
         $this->wishlists = new ArrayCollection();
         $this->relatedProducts = new ArrayCollection();
         $this->reviews = new ArrayCollection();
-        $this->lots = new ArrayCollection();
-    }
-
-    /** @return Collection<int, ProductLot> */
-    public function getLots(): Collection { return $this->lots; }
-
-    public function getCurrentLot(): ?ProductLot
-    {
-        foreach ($this->lots as $lot) {
-            if ($lot->isCurrent()) return $lot;
-        }
-        return null;
     }
 
     // ---------------------------------------------------------------------
