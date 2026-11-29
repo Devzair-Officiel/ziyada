@@ -99,7 +99,7 @@ APP_SECRET=change-me-dev-only
 
 Dans `DATABASE_URL`, l'hôte est `database` et le port 5432 (réseau Docker). Depuis la machine, PostgreSQL répond sur le port 5434.
 
-**3. Premier lancement : tests et analyse**
+**3. Premier lancement : tests et analyse (sans base)**
 
 ```bash
 docker compose build
@@ -109,22 +109,25 @@ docker compose run --rm --no-deps --entrypoint= php composer test
 docker compose run --rm --no-deps --entrypoint= php composer analyse
 ```
 
-`--no-deps --entrypoint=` lance un conteneur ponctuel, sans base et sans l'entrypoint (qui attendrait la base puis lancerait les migrations). Sans `init-perms`, `composer install` échoue sur « Unable to create the "cache" directory ». Le message « Cannot create cache directory /.cache/composer… Proceeding without cache » est sans conséquence.
+`--no-deps --entrypoint=` lance un conteneur ponctuel, sans base, sans `init-perms` (d'où son lancement à la main) et sans l'entrypoint. C'est l'alternative quand la stack n'est pas démarrée ; une fois démarrée, la voie normale est `docker compose exec php …` (étape 4). Sans `init-perms`, `composer install` échoue sur « Unable to create the "cache" directory ». Le message « Cannot create cache directory /.cache/composer… Proceeding without cache » est sans conséquence.
 
-> ⚠️ **Limite actuelle, jusqu'à la fin de la phase 0.4** : le démarrage de la stack complète (`docker compose up -d`) sur une base neuve n'est pas encore fiable. Les services `php` et `messenger-worker` passent tous deux par l'entrypoint, qui lance `composer install` (si `vendor/` est vide) puis les migrations : les deux conteneurs le font en même temps. Les commandes `docker compose exec php …` ci-dessous ne sont donc pas encore fiables. La correction est prévue en 0.4 (voir [`docs/PLAN.md`](docs/PLAN.md)) ; `exec` redeviendra alors la voie normale.
->
-> **Toute base locale créée avant la migration initiale (phase 0.4) est à recréer** : sa table `doctrine_migration_versions` référence les 86 migrations héritées, supprimées du dépôt et remplacées par une migration unique. `docker compose down -v` supprime les volumes du projet : la base, mais aussi `var/` et les données de Caddy. Relancer ensuite `init-perms` (étape 3).
-
-**4. Base neuve : schéma, données de base, premier compte**
-
-Tant que la limite ci-dessus vaut, la même voie que l'étape 3 (conteneur ponctuel, sans entrypoint), base démarrée seule :
+**4. Stack complète sur base neuve : schéma, données de base, premier compte**
 
 ```bash
-docker compose up -d database
-docker compose run --rm --no-deps --entrypoint= php php bin/console doctrine:migrations:migrate --no-interaction
-docker compose run --rm --no-deps --entrypoint= php php bin/console app:setting:init
-docker compose run --rm --no-deps --entrypoint= php php bin/console app:create-user
+docker compose up -d --wait
+docker compose exec php php bin/console app:setting:init
+docker compose exec php php bin/console app:create-user
 ```
+
+`up -d --wait` enchaîne seul les étapes, dans cet ordre :
+
+1. `init-perms` (droits des volumes), qui se termine ;
+2. `php` : `composer install` si `vendor/` est vide, attente de la base, **migrations**, puis démarrage du serveur ;
+3. `messenger-worker`, une fois `php` « sain » : il attend la base, sans installer ni migrer.
+
+La commande rend la main quand `php` est sain (premier démarrage mesuré : 7 à 17 s ; tolérance de 3 min). En cas d'échec : `docker compose logs php`. L'entrypoint (`frankenphp/docker-entrypoint.sh`) est copié dans l'image : après une modification de `frankenphp/`, relancer `docker compose build`.
+
+> **Toute base locale créée avant la migration initiale (phase 0.4) est à recréer** : sa table `doctrine_migration_versions` référence les 86 migrations héritées, supprimées du dépôt et remplacées par une migration unique. `docker compose down -v` supprime les volumes du projet : la base, mais aussi `var/` et les données de Caddy. `up` relance ensuite `init-perms` ; pour la voie sans base (étape 3), le relancer à la main.
 
 - `app:setting:init` crée le `Setting` unique (réglages du site), sans lequel le panier, le checkout et le formulaire de contact échouent. Valeurs neutres : nom « Ziyada », devise « EUR », taux de TVA vide (lu comme 0 %), adresse, téléphone, e-mails et mentions légales vides. Relancée, elle ne modifie rien.
 - `app:create-user` est interactive (e-mail, mot de passe, rôle) : choisir le rôle « Super administrateur » pour accéder aux réglages.
