@@ -34,7 +34,7 @@ docker compose exec php php bin/console doctrine:schema:validate      # cohéren
 stripe listen --forward-to https://localhost/webhooks/stripe --skip-verify   # webhooks Stripe en local
 ```
 
-Commandes applicatives : `app:create-user`, `app:stock:release-expired-reservations` (cron), `app:sync-shipment-tracking` (cron, suivi Colissimo), `app:regenerate-image-variants`, `app:optimize-images`, `app:clean-orphan-images`. Planification : `docs/cron-tasks.md`.
+Commandes applicatives : `app:setting:init` (Setting de base, base neuve), `app:create-user`, `app:stock:release-expired-reservations` (cron), `app:sync-shipment-tracking` (cron, suivi Colissimo), `app:regenerate-image-variants`, `app:optimize-images`, `app:clean-orphan-images`. Planification : `docs/cron-tasks.md`.
 
 > Premier démarrage local (`IMAGES_PREFIX`, `.env.dev.local`, `init-perms`) et limites actuelles : `README.md`, section « Démarrer en local ». Jusqu'à la phase 0.4, `exec` n'est pas fiable sur une base neuve : passer par `docker compose run --rm --no-deps --entrypoint= php composer test`.
 

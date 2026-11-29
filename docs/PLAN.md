@@ -95,6 +95,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 ### 0.4 Base propre
 
 - ✅ **Migration initiale propre** : remplacer les 86 migrations héritées (dont le seed de 10 miels Nidemiel) par une migration unique générée depuis les entités sur une base vide (2026-11-29)
+- ✅ **Commande de données de base (Setting)** : `app:setting:init` crée le `Setting` unique avec des valeurs neutres, sans rien modifier s'il existe (2026-11-29)
 - ⬜ Réactiver en CI le démarrage de la stack et `doctrine:schema:validate` sur la migration initiale propre. Prérequis constatés :
   - valeurs Postgres et `APP_SECRET` de CI via `.env.dev.local` (les variables `env:` du workflow n'atteignent pas les conteneurs) ;
   - UID/GID du runner à passer à compose (non vérifié) ;
@@ -118,6 +119,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
   - Retrait du grossiste (0.2), fait sans parcours navigateur ni rendu de l'admin. Storefront : en-tête (bureau et tiroir mobile), `/faq-miel`, `/contact`, accueil. Admin : création et édition d'un Produit, d'une FAQ et d'un article de Blog avec sa galerie.
   - Retrait des modules « miel » (0.3), fait sans parcours navigateur ni rendu de l'admin. Storefront : en-tête (bureau et tiroir mobile), pied de page, accueil, fiche produit, `/faq-miel`, `/page/qualite-et-analyses` (créer la page dans l'admin, puis vérifier). Admin : menu du tableau de bord sans « Fiches de dégustation », pour les rôles OPERATOR et ADMIN.
   - Retrait de `ProductLot` (0.4), fait sans parcours navigateur ni rendu de l'admin. Admin : menu du tableau de bord sans « Numéros de lot » (rôle ADMIN), création et édition d'un Produit.
+  - Commande `app:setting:init` (0.4) : renseigner `email` et `emailNoReply` du Setting dans l'admin avant le test du formulaire de contact.
 
 ## Phase 1 — Catalogue et modèle produit bien-être
 
@@ -163,6 +165,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 
 **Commande et facturation**
 - ⬜ Vérifier TVA, numérotation des factures, facture PDF et envoi par e-mail
+- ⬜ TVA : `taxe_rate` est un entier global (ne peut pas porter 5,5) ; décider si le taux se porte par produit ou par catégorie, avec validation comptable
 - ⬜ Vérifier le cycle de stock (réservation de 30 min, libération par cron, décrément, restauration)
 - ⬜ Tests automatisés des règles de prix, panier, stock et statuts (voir phase 6)
 
@@ -201,6 +204,9 @@ Socle déjà présent hérité : `SeoResolver` (JSON-LD Product, Organization, W
 - ⬜ Mises à jour de dépendances automatisées (Dependabot ou équivalent), y compris images Docker ; `composer audit` en CI avancé en fin de 0.4
 - ⬜ Relecture sécurité complète avant ouverture (droits d'accès, CSRF, uploads, sanitisation HTML, en-têtes, cookies)
 
+**Robustesse des données**
+- ⬜ `Setting` est un singleton de fait : `SettingCrudController` permet d'en créer un second (action NEW active) alors que les recherches divergent (tri croissant, décroissant, sans tri) : désactiver NEW ou ajouter une contrainte
+
 **Qualité du code et tests**
 - ⬜ Monter PHPStan **progressivement du niveau 5 vers 8** et réduire les `ignoreErrors`
 - ⬜ Ajouter un formateur (PHP-CS-Fixer ou équivalent, absent aujourd'hui) vérifié en CI
@@ -224,6 +230,7 @@ Guide détaillé : `docs/mise-en-production.md`.
   - hébergeur supposé OVH ;
   - à vérifier dans le code : e-mail « livré » (`ARCHITECTURE.md`, § 5, étape 9) et clé de cache `storefront.globals.v3.scalars` (README, « Performance & cache »).
 - ⬜ Serveur et Docker en production (hébergement à confirmer)
+- ⬜ Premier déploiement : ajouter `app:setting:init` aux étapes (après les migrations, avant `app:create-user`) ; en production, la lancer par `exec` dans le conteneur `php` (`var/` n'y est pas un volume : lancée par `run`, son invalidation du cache du storefront n'atteint pas le serveur web)
 - ❓ Migrations automatiques au démarrage en production : oui ou non ?
 - ⬜ DNS `ziyada.fr`, HTTPS, redirection `www` → domaine canonique (`CANONICAL_HOST`, `TRUSTED_HOSTS`, `APP_BASE_URL`)
 - ⬜ E-mail : boîte `contact@ziyada.fr`, SPF / DKIM / DMARC (`docs/email-spf-dkim-dmarc.md`), `MAILER_DSN`
@@ -308,3 +315,4 @@ Un tag exact n'est pas immuable : l'éditeur peut le republier (correctifs de la
 | 2026-11-29 | 0.4 : inventaire de la 0.4a (lecture seule) puis retrait de `ProductLot` — entité et dépôt, CRUD admin « Numéros de lot » (réservé à `ROLE_ADMIN`, action « lot courant » par GET sans CSRF), champ `lots` et méthodes `getLots()` / `getCurrentLot()` de `Product`, entrée du menu du tableau de bord ; « quality hold » conservé ; aucune migration (table `product_lot` orpheline sur les bases déjà migrées). Routes : 233 → 225 (les 8 `admin_product_lot_*`). Décisions de la 0.4a consignées (données de base, migrations au démarrage, traces Mercure, chaîne de migrations) ; question ouverte n° 3 tranchée ; restes repérés ajoutés aux phases 1, 2, 3 et 7. Vérifié : PHPUnit (115 tests), PHPStan, `lint:twig`, `lint:container`, `lint:yaml`, cache prod, `doctrine:schema:validate --skip-sync`, menu et champs admin rejoués par script pour OPERATOR et ADMIN ; sans parcours navigateur. |
 | 2026-11-29 | 0.4 : traces Mercure retirées — aucun paquet (`composer.json`, `composer.lock`), hub, publisher ni `EventSource` dans le dépôt ; retirés : `MERCURE_EXTRA_DIRECTIVES` de `compose.override.yaml` (lue nulle part), balises de recette vides `symfony/mercure-bundle` de `compose.yaml`, condition `not path /.well-known/mercure*` du matcher `@phpRoute` du `Caddyfile` (reste `not file {path}`) ; commentaire du bloc `format filter`, conservé, réécrit pour décrire le masquage du paramètre `authorization`. Seul changement de comportement : une requête `/.well-known/mercure…` part vers Symfony (sa 404) au lieu de la 404 de Caddy. Vérifié : `frankenphp validate` en dev et en variante prod (contre-épreuve en échec), JSON adapté et `docker compose config` comparés avant/après, PHPUnit (115 tests), PHPStan ; démarrage réel de Caddy et routage non vérifiés, sans parcours navigateur. |
 | 2026-11-29 | 0.4 : migration initiale unique — les 86 migrations héritées supprimées (`migrations/.gitignore` conservé), `Version20261129140016` générée par `doctrine:migrations:diff` sur une base PostgreSQL 16.16 vide (projet compose jetable `ziyada-migr`, supprimé ensuite), sans retouche : 30 tables (25 entités, 4 tables de jointure, `messenger_messages`), 26 index, 14 index uniques, 28 clés étrangères ; aucune trace de `honey_tasting`, `wholesale`, `product_variant` ni `product_lot` ; `idx_order_payment_reference` et `uniq_product_slug` (audit de code) présents ; aucune donnée (données de base par commande console, à venir). Vérifié sur la base jetable : `migrate`, `schema:validate` sans `--skip-sync`, `diff` sans changement, `migrate first` (ne reste que `doctrine_migration_versions`) puis `migrate`, contre-épreuve (colonne ajoutée à la main détectée) ; PHPUnit (115 tests), PHPStan. README : cause `is_wholesale` retirée de la « Limite actuelle », qui reste pour la course `php` / `messenger-worker` ; toute base locale existante est à recréer. Démarrage de la stack complète non vérifié, sans parcours navigateur. |
+| 2026-11-29 | 0.4 : commande de données de base `app:setting:init` (`InitSettingCommand`) — crée par l'ORM le `Setting` unique s'il n'en existe aucun (`website_name` « Ziyada », `currency` « EUR », `taxe_rate` NULL, champs obligatoires vides, aucune donnée légale ni e-mail), avec le `Media` vide du logo comme `SettingCrudController::createEntity()` (un seul `persist`, par cascade), puis invalide le cache du storefront ; si un `Setting` existe, ne modifie rien et sort en succès. Pool `cache.storefront` : adaptateur filesystem sous `var/share/<env>` ; invalidation effective entre console et web en dev (volume `app_var` partagé), seulement par `exec` en production (phase 7). Test unitaire `InitSettingCommandTest` (2 cas, `CommandTester`). Vérifié : PHPUnit (117 tests), PHPStan, `lint:container`, `lint:yaml`, `lint:twig` ; sur une base jetable (projet `ziyada-migr`, supprimé ensuite) : commande lancée deux fois, une seule ligne `setting` et une ligne `media` ; script jetable : avant la commande, `RuntimeException « Setting manquant en base. »` dans `CartService` et repli « Mon site » ; ligne insérée en SQL restée invisible dans le pool réel (contre-épreuve) ; après, taux 0 lu et « Ziyada » servi par le pool réel ; champs d'édition de `SettingCrudController` (`ROLE_SUPER_ADMIN`) lisibles et inscriptibles, `logoMedia.filename` compris, témoin sans `Media` en échec. Ajouts au plan : TVA (phase 3), singleton `Setting` (phase 6), premier déploiement (phase 7), parcours manuel de la 0.4. Sans parcours navigateur. |

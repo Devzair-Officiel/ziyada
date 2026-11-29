@@ -115,6 +115,26 @@ docker compose run --rm --no-deps --entrypoint= php composer analyse
 >
 > **Toute base locale créée avant la migration initiale (phase 0.4) est à recréer** : sa table `doctrine_migration_versions` référence les 86 migrations héritées, supprimées du dépôt et remplacées par une migration unique. `docker compose down -v` supprime les volumes du projet : la base, mais aussi `var/` et les données de Caddy. Relancer ensuite `init-perms` (étape 3).
 
+**4. Base neuve : schéma, données de base, premier compte**
+
+Tant que la limite ci-dessus vaut, la même voie que l'étape 3 (conteneur ponctuel, sans entrypoint), base démarrée seule :
+
+```bash
+docker compose up -d database
+docker compose run --rm --no-deps --entrypoint= php php bin/console doctrine:migrations:migrate --no-interaction
+docker compose run --rm --no-deps --entrypoint= php php bin/console app:setting:init
+docker compose run --rm --no-deps --entrypoint= php php bin/console app:create-user
+```
+
+- `app:setting:init` crée le `Setting` unique (réglages du site), sans lequel le panier, le checkout et le formulaire de contact échouent. Valeurs neutres : nom « Ziyada », devise « EUR », taux de TVA vide (lu comme 0 %), adresse, téléphone, e-mails et mentions légales vides. Relancée, elle ne modifie rien.
+- `app:create-user` est interactive (e-mail, mot de passe, rôle) : choisir le rôle « Super administrateur » pour accéder aux réglages.
+
+Puis, dans l'admin (`/admin`) :
+
+- **Réglages** (`ROLE_SUPER_ADMIN`) : compléter le `Setting`. **L'envoi du formulaire de contact échoue tant que `email` et `emailNoReply` ne sont pas renseignés.**
+- **Transporteurs** (`ROLE_ADMIN`) : créer au moins un transporteur (nom, type Manuel ou Colissimo, prix TTC, délai).
+- **Modes de paiement** (`ROLE_ADMIN`) : créer un mode nommé exactement `stripe`, avec les clés Stripe **de test** (jamais de clés live en base).
+
 > ⚠️ Les commandes qui suivent sont génériques, héritées de my-commerce, et ne sont pas toutes vérifiées pour Ziyada. Pour les tests et l'analyse, suivre « Démarrer en local » ci-dessus.
 
 ### Autres commandes
