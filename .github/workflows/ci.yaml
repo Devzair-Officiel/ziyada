@@ -90,6 +90,7 @@ jobs:
           POSTGRES_PASSWORD=${db_password}
           DATABASE_URL=postgresql://app:${db_password}@database:5432/app?serverVersion=16&charset=utf8
           APP_SECRET=${app_secret}
+          MAILER_DSN=smtp://mailer:1025
           EOF
       - name: Start services
         run: docker compose up -d --wait --no-build
