@@ -7,7 +7,7 @@
 - **Ziyada** : boutique en ligne B2C de produits bien-être naturels — huile de nigelle, gélules et capsules, gummies, savons à saponification à froid, shilajit, déodorants. Domaine : `ziyada.fr`.
 - Le code vient de `my-commerce` (boutique Nidemiel), copié **sans historique**. Marque et domaines sont renommés ; le **design, les textes et le modèle produit sont en cours de refonte** (voir le plan).
 - **Objectifs** : vendre en ligne (Stripe + Colissimo), très bon référencement **SEO et GEO** (moteurs de recherche et IA génératives), code **robuste, sécurisé, performant, de qualité**, qui suit les bonnes pratiques.
-- **Périmètre de lancement** : France métropolitaine, français uniquement, B2C. **Pas de vente en gros** (le module grossiste est à supprimer).
+- **Périmètre de lancement** : France métropolitaine, français uniquement, B2C. **Pas de vente en gros**.
 - Détails produit, marque et thème : `docs/PRODUIT-ET-THEME.md`. Architecture : `docs/ARCHITECTURE.md`.
 
 ## 2. Stack (vérifiée dans le dépôt)
@@ -116,8 +116,8 @@ Commandes applicatives : `app:create-user`, `app:stock:release-expired-reservati
 
 ## 8. Héritage de `my-commerce` à connaître
 
-- URLs encore « miel » (`/miels/{slug}`, `/faq-miel`, `/guide-sensoriel-miel`, `/carnet-degustation-miel`, `/grossiste-miel`) : **à renommer ou supprimer** (voir plan).
-- L'entité `Product` contient des champs propres au miel (profil de dégustation, texture, couleur, notes aromatiques…) et des champs grossiste : **à remplacer** par un modèle adapté au bien-être.
+- URLs encore « miel » (`/miels/{slug}`, `/faq-miel`, `/guide-sensoriel-miel`, `/carnet-degustation-miel`) : **à renommer ou supprimer** (voir plan).
+- L'entité `Product` contient des champs propres au miel (profil de dégustation, texture, couleur, notes aromatiques…) : **à remplacer** par un modèle adapté au bien-être.
 - `PaymentMethod` stocke des clés Stripe **de test** en base : ne jamais y mettre de clés live (la production passe par l'environnement).
 - Les migrations (86) et leur contenu Nidemiel seront remplacés par une migration initiale propre.
 - Certains documents de `docs/` contiennent encore des exemples « miel » : à adapter au catalogue Ziyada.
@@ -129,7 +129,7 @@ Statuts établis par l'audit de la documentation héritée (2026-11-28). Un docu
 | Document | Contenu | Statut |
 |---|---|---|
 | `docs/PLAN.md` | **Plan, phases, avancement, décisions, questions ouvertes** | À jour |
-| `docs/ARCHITECTURE.md` | Structure du code, modèle de données, flux commande/paiement/livraison | Partiellement à jour (relevé dans le code) : ne pas s'y fier pour les modules grossiste et « miel » ni pour le modèle produit, décrits tels qu'hérités (phases 0.2 à 0.4, puis 1) |
+| `docs/ARCHITECTURE.md` | Structure du code, modèle de données, flux commande/paiement/livraison | Partiellement à jour (relevé dans le code) : ne pas s'y fier pour les modules « miel » ni pour le modèle produit, décrits tels qu'hérités (phases 0.3 et 0.4, puis 1) |
 | `docs/PRODUIT-ET-THEME.md` | Marque, catalogue, identité visuelle, ton, conformité des allégations | v1 à valider (palette, typographie, catégories) |
 | `docs/seo-guide.md` | Règles SEO génériques | Hérité, à réécrire (phase 4) : principes généraux seulement ; ne pas s'y fier pour les exemples (miel, allégations de santé, logo, réseaux sociaux fictifs, `robots.txt`) |
 | `docs/audit-seo-*.md` | Rapports d'audit SEO (politique robots/IA incluse) | Constats datés (juillet 2026) sur l'ancien site Nidemiel : ne pas s'y fier pour l'état actuel (`ziyada.fr`, routes `/miels/…`, configuration serveur) ; politique des robots d'IA (phase 3.1, § 2) à revalider en phase 5 |

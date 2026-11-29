@@ -58,8 +58,5 @@ final class FaqCrudController extends AbstractCrudController
             ->setHelp('Laisser vide pour ne pas grouper cette question.');
         yield BooleanField::new('isActive', 'Visible')
             ->renderAsSwitch(true);
-        yield BooleanField::new('isWholesale', 'Page grossiste')
-            ->renderAsSwitch(true)
-            ->setHelp('Activé → affiché sur /grossiste-miel. Désactivé → affiché sur /faq-miel.');
     }
 }
