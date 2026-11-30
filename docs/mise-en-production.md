@@ -1,6 +1,6 @@
 # Mise en production — Guide complet
 
-> ⚠️ **Document hérité de my-commerce/Nidemiel, pas encore adapté à Ziyada** : ne pas s'y fier pour les chemins, le dépôt, la base et les volumes (`my-commerce`), l'URL de supervision (`/boutique`, route inexistante), la ligne « migrations exécutées automatiquement au démarrage » (cassée jusqu'à la phase 0.4) ni l'hébergeur OVH supposé ; à réécrire en phase 7 (noms `my-commerce` en phase 0.4).
+> ⚠️ **Document hérité de my-commerce/Nidemiel, pas encore adapté à Ziyada** : ne pas s'y fier pour les chemins, le dépôt, la base et les volumes (`ziyada` : valeurs d'exemple, à fixer en phase 7), l'URL de supervision (`/boutique`, route inexistante), la ligne « migrations exécutées automatiquement au démarrage » (cassée jusqu'à la phase 0.4) ni l'hébergeur OVH supposé ; à réécrire en phase 7.
 
 ## Prérequis serveur
 
@@ -30,8 +30,8 @@ docker compose version
 
 ```bash
 # Cloner le projet
-git clone https://github.com/ton-user/my-commerce.git /var/www/my-commerce
-cd /var/www/my-commerce
+git clone https://github.com/ton-user/ziyada.git /var/www/ziyada
+cd /var/www/ziyada
 ```
 
 ---
@@ -41,7 +41,7 @@ cd /var/www/my-commerce
 Créer le fichier `.env.prod.local` (jamais commité) :
 
 ```bash
-nano /var/www/my-commerce/.env.prod.local
+nano /var/www/ziyada/.env.prod.local
 ```
 
 ```env
@@ -50,8 +50,8 @@ APP_SECRET=                        # php -r "echo bin2hex(random_bytes(16));"
 
 # Base de données
 DATABASE_URL=postgresql://USER:PASSWORD@database:5432/DB_NAME
-POSTGRES_DB=my-commerce
-POSTGRES_USER=my-commerce
+POSTGRES_DB=ziyada
+POSTGRES_USER=ziyada
 POSTGRES_PASSWORD=                 # Mot de passe fort généré
 
 # Stripe (clés LIVE — pas test)
@@ -90,7 +90,7 @@ RCLONE_S3_BUCKET=ziyada-backups
 > `compose.yaml` (base) + `compose.prod.yaml` (surcharges prod)
 
 ```bash
-cd /var/www/my-commerce
+cd /var/www/ziyada
 
 # Charger les variables dans le shell (obligatoire avant chaque commande docker compose)
 export $(grep -v '^#' .env.prod.local | xargs)
@@ -157,10 +157,10 @@ crontab -e
 
 ```cron
 # Backup quotidien à 3h du matin
-0 3 * * * cd /var/www/my-commerce && ./scripts/backup.sh >> /var/log/backup.log 2>&1
+0 3 * * * cd /var/www/ziyada && ./scripts/backup.sh >> /var/log/backup.log 2>&1
 
 # Suivi Colissimo toutes les 15 minutes
-*/15 * * * * cd /var/www/my-commerce && docker compose exec -T php bin/console app:sync-shipment-tracking -q >> /var/log/colissimo-sync.log 2>&1
+*/15 * * * * cd /var/www/ziyada && docker compose exec -T php bin/console app:sync-shipment-tracking -q >> /var/log/colissimo-sync.log 2>&1
 ```
 
 ---
@@ -242,7 +242,7 @@ git push
 
 # Sur le serveur
 ssh devzair@<ip> -p 1991
-cd /var/www/my-commerce
+cd /var/www/ziyada
 git pull
 
 # Si tu as modifié du PHP, JS, CSS ou le Dockerfile → rebuild obligatoire
@@ -295,8 +295,8 @@ docker compose -f compose.yaml -f compose.prod.yaml exec php printenv | grep DAT
 ## Images et fichiers uploadés
 
 Les images et vidéos uploadées via l'admin sont dans des **volumes Docker persistants** :
-- `my-commerce_uploads_data` → `/app/public/assets/images`
-- `my-commerce_videos_data` → `/app/public/assets/videos`
+- `ziyada_uploads_data` → `/app/public/assets/images`
+- `ziyada_videos_data` → `/app/public/assets/videos`
 
 Ces volumes **survivent aux rebuilds** — les images ne sont pas perdues lors d'un `--build`.
 
@@ -305,7 +305,7 @@ Ces volumes **survivent aux rebuilds** — les images ne sont pas perdues lors d
 docker system df
 
 # Voir le contenu du volume images
-docker run --rm -v my-commerce_uploads_data:/data alpine ls -la /data/
+docker run --rm -v ziyada_uploads_data:/data alpine ls -la /data/
 ```
 
 ---
