@@ -1,6 +1,6 @@
-# Stratégie de backup — my-commerce
+# Stratégie de backup — Ziyada
 
-> ⚠️ **Document hérité de my-commerce/Nidemiel, pas encore adapté à Ziyada** : ne pas s'y fier pour les chemins, les noms de base et de volumes (`my-commerce`) ni pour le dossier des médias (`public/uploads/`) ; `scripts/backup.sh` porte les mêmes noms hérités. Noms à reprendre en phase 0.4, à réécrire en phase 7.
+> ⚠️ **Document hérité de my-commerce/Nidemiel, pas encore adapté à Ziyada** : ne pas s'y fier pour les chemins, les noms de base et de volumes (`ziyada` : valeurs d'exemple, à fixer en phase 7) ni pour le dossier des médias (`public/uploads/`) ; à réécrire en phase 7.
 
 ## Ce qui est sauvegardé
 
@@ -76,7 +76,7 @@ crontab -e
 
 ```cron
 # Backup quotidien à 3h du matin
-0 3 * * * cd /var/www/my-commerce && ./scripts/backup.sh >> /var/log/backup.log 2>&1
+0 3 * * * cd /var/www/ziyada && ./scripts/backup.sh >> /var/log/backup.log 2>&1
 ```
 
 ---
@@ -93,10 +93,10 @@ ls -lh backups/db_*.sql.gz
 rclone ls backup:ziyada-backups
 
 # Télécharger un backup depuis OVH si nécessaire
-rclone copy backup:ziyada-backups/db_my-commerce_20260415_030000.sql.gz ./restore/
+rclone copy backup:ziyada-backups/db_ziyada_20260415_030000.sql.gz ./restore/
 
 # Restaurer
-gunzip -c backups/db_my-commerce_YYYYMMDD_HHMMSS.sql.gz | \
+gunzip -c backups/db_ziyada_YYYYMMDD_HHMMSS.sql.gz | \
   docker compose exec -T database psql -U "$POSTGRES_USER" "$POSTGRES_DB"
 ```
 
