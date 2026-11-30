@@ -36,7 +36,7 @@ stripe listen --forward-to https://localhost/webhooks/stripe --skip-verify   # w
 
 Commandes applicatives : `app:setting:init` (Setting de base, base neuve), `app:create-user`, `app:stock:release-expired-reservations` (cron), `app:sync-shipment-tracking` (cron, suivi Colissimo), `app:regenerate-image-variants`, `app:optimize-images`, `app:clean-orphan-images`. Planification : `docs/cron-tasks.md`.
 
-> Premier démarrage local (`IMAGES_PREFIX`, `.env.dev.local`, `up -d --wait`) : `README.md`, section « Démarrer en local ». Sans stack démarrée (tests, analyse) : `docker compose run --rm --no-deps --entrypoint= php composer test`.
+> Premier démarrage local (`.env.dev.local`, `up -d --wait`) : `README.md`, section « Démarrer en local ». Sans stack démarrée (tests, analyse) : `docker compose run --rm --no-deps --entrypoint= php composer test`.
 
 > Si l'environnement de travail n'a pas PHP ≥ 8.4.28 (ou pas Docker), **ne pas prétendre avoir lancé les tests** : le dire, vérifier la syntaxe (`php -l`) et s'appuyer sur la CI.
 
