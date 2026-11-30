@@ -44,6 +44,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 | 2026-11-29 | **Migrations au démarrage** : uniquement dans le service `php` ; `messenger-worker` attend que `php` soit sain (`depends_on` avec `condition: service_healthy`) ; `init-perms` passe par `service_completed_successfully` (0.4). |
 | 2026-11-29 | **Traces Mercure** : retirer les 4 emplacements listés en 0.4 ; le bloc de journalisation du `Caddyfile` (lignes 22-26) reste en place. |
 | 2026-11-29 | **Chaîne de migrations** : tant qu'aucune base de production n'existe, elle peut être de nouveau aplatie (à décider en phase 7) ; après le premier déploiement en production, jamais. |
+| 2026-11-30 | **URL de la fiche produit et de la FAQ** : `/produits/{slug}` à plat (exigence `[a-z0-9-]+` conservée) et `/faq` ; noms de route inchangés (`app_product_by_slug`, `app_faq`). **Pas de redirection** : `/miels/{slug}` et `/faq-miel` répondent 404. `/category/{categoryName}`, `/product/search` et `/product/get/{id}` inchangées. Pas de page `/produits` (404). |
 
 ## 3. Vue d'ensemble des phases
 
@@ -115,7 +116,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 
 ### 0.4b URL et doc héritée
 
-- ⬜ **Renommer les URLs « miel »** : `/miels/{slug}` → `/produits/{slug}` (à confirmer), `/faq-miel` → `/faq`, etc. Mettre à jour sitemap, canonicals, liens internes
+- ✅ **Renommer les URLs « miel »** (2026-11-30) : `/miels/{slug}` → `/produits/{slug}`, `/faq-miel` → `/faq` ; sitemap, canonicals, JSON-LD et liens internes suivent les noms de route
 - ⬜ Adapter la documentation héritée (`docs/*`) : retirer les exemples « miel », « Nidemiel », « my-commerce » (ex. `/etc/cron.d/my-commerce`)
 - ⬜ Renommer `my-commerce` dans `scripts/backup.sh` (`POSTGRES_DB` par défaut, objet de l'e-mail, noms de volumes) et dans les docs (chemins, noms de volumes, base)
 
@@ -141,6 +142,9 @@ Après 0.3, avant la phase 1 qui refond le modèle produit et ses écrans d'admi
 - ⬜ Catégorie FAQ « Usage, dégustation et habitudes » (`FaqCrudController:52`) : à renommer ou retirer avec les textes (reste de la 0.3)
 - ❓ Traçabilité par lot : enregistrer le lot sur la ligne de commande pour retrouver les commandes d'un lot en cas de rappel ? (`ProductLot`, registre isolé, retiré en 0.4)
 - ⬜ « Quality hold » : textes « Miel » en dur (`quality_hold_modal.html.twig:12`, `show_product_by_slug.html.twig:293`, `ProductCrudController:286` et `:291`) ; bouton « Ajouter au panier » des produits liés encore affiché pendant la pause (`show_product_by_slug.html.twig:607-609`)
+- ⬜ Slug produit : `Product::slug` n'a ni `UniqueEntity` ni `Assert\Regex` (seulement l'index unique `uniq_product_slug`). Un doublon saisi dans l'admin lève une exception SQL ; un slug hors `[a-z0-9-]+` rend la fiche inaccessible et fait échouer `generate()` (sitemap). Depuis la 0.4b, les gabarits génèrent les liens produit par `path()` : **slug invalide → 500 en dev, lien vide journalisé en prod** (constaté sur projet jetable). Ajouter les deux contraintes (et un contrôle des slugs existants)
+- ⬜ URL des catégories : `/category/{categoryName}` (en anglais, `Category::slug` sans contrainte d'unicité) et éventuelle page `/produits` (404 aujourd'hui), à trancher avec l'arborescence
+- ⬜ Textes « miel » restants hors fiches : section FAQ « Choisir un miel » (`FaqCrudController:48`), sujets du formulaire de contact (`ContactType:50-51`), exemple d'aide des liens FAQ (`FaqLinkCrudController:38`)
 
 ## Phase 2 — Design et thème Ziyada
 
@@ -156,6 +160,8 @@ Après 0.3, avant la phase 1 qui refond le modèle produit et ses écrans d'admi
 - ⬜ Accessibilité (cible WCAG 2.1 AA : contrastes, focus, labels, navigation clavier) et **mobile d'abord**
 - ⬜ Favicons et manifeste (`public/favicon/`) avec le nouveau logo
 - ⬜ Remplacer les médias hérités (image, vidéo et sons du site Nidemiel) par ceux de Ziyada ; décider du maintien des sons de l'interface (`public/assets/audios/`)
+- ⬜ Textes « miel » des pages (blog, accueil, comparateur, en-tête, titres et descriptions de `SeoResolver`, dont « FAQ miel » dans `forFaq`) : inventaire par `git grep -n -i miel -- . ':!migrations' ':!docs/audit-*'`
+- ⬜ URL de fiche produit fournie par le serveur dans les réponses JSON (`api_search` n'en renvoie pas : les modules JS panier, recherche et favoris reconstruisent `/produits/…` en dur)
 
 ## Phase 3 — Commande, paiement, livraison, juridique
 
@@ -224,7 +230,7 @@ Socle déjà présent hérité : `SeoResolver` (JSON-LD Product, Organization, W
 **Performance**
 - ⬜ Budget de performance (poids de page, requêtes SQL par page) et mesure Lighthouse automatisée
 - ⬜ Revue des requêtes Doctrine (N+1, index, pagination) sur accueil, catégorie, fiche produit et panier
-- ⬜ Cache HTTP et en-têtes de cache des assets vérifiés
+- ⬜ Cache HTTP et en-têtes de cache des assets vérifiés — les modules JS sont importés sans version (`main.js`) et servis en `max-age=31536000, immutable` (`frankenphp/Caddyfile:60`) : prévoir un contournement du cache (version ou empreinte dans l'URL), sinon un navigateur garde l'ancien JS après un déploiement
 
 ## Phase 7 — Mise en production
 
@@ -330,3 +336,4 @@ Un tag exact n'est pas immuable : l'éditeur peut le republier (correctifs de la
 | 2026-11-29 | 0.4 : parcours manuel de référence fait par Aurélien à la fin de la 0.4a, sur la stack démarrée (base neuve, `app:setting:init`, rôles SUPER_ADMIN, ADMIN et OPERATOR) : tous les points de la liste de contrôle OK, rapport en bloc sans détail par point. Seul écart, attendu : `/page/qualite-et-analyses`, `/page/notre-boutique`, `/page/notre-selection` et `/page/provenance` en 404 (pages jamais créées en base neuve, phase 2). Case globale du parcours non cochée : re-passe ciblée en 0.4c, après EasyAdmin et Dompdf. |
 | 2026-11-29 | 0.4 : préfixe d'image `ziyada-` par défaut — `${IMAGES_PREFIX:-}` → `${IMAGES_PREFIX:-ziyada-}` aux 3 emplacements (`compose.yaml` `php` et `messenger-worker`, `compose.override.yaml` `init-perms` ; aucun dans `compose.prod.yaml`, qui hérite de `compose.yaml`). Constat : sans `export`, le build nommait l'image `app-php` et réécrivait ce tag local. `.env` et workflow CI inchangés (la valeur n'est pas mise dans `.env`, sinon elle passerait dans l'environnement des conteneurs et de Symfony). Mesuré sans export (Compose v5.6.0, buildx v0.38.1) : `config --images` en dev et en prod, et tags de `buildx bake --print` sur `compose.yaml` + `compose.override.yaml` : `ziyada-app-php` ; `IMAGES_PREFIX=foo-` : `foo-app-php` partout ; `IMAGES_PREFIX=` vide : `ziyada-app-php` (plus de retour possible au nom générique). Diff de `docker compose config` avant/après : uniquement les lignes `image` (3 en dev, 2 en prod, 2 tags bake), aucune variable ajoutée. Contre-épreuve (défaut vide remis temporairement) : `app-php`, puis restauré. 117 tests (`exec php composer test`). README (étape 1, l'export n'est plus nécessaire) et `CLAUDE.md` § 3 mis à jour. À reprendre en phase 7 : le guide de mise en production exporte `.env.prod.local` dans le shell, qui l'emporterait sur ce défaut s'il définissait `IMAGES_PREFIX`. |
 | 2026-11-30 | 0.4 : **sous-phase 0.4a terminée** (plan scindé en 0.4a, 0.4b et 0.4c). Migration initiale unique générée depuis les entités et commande `app:setting:init` pour le `Setting` de base. `ProductLot` et traces Mercure retirés. Démarrage fiable de la stack en local (seul `php` installe et migre) et retour à `exec`. CI qui démarre la stack sur base neuve et lance `doctrine:schema:validate`, verte sur `ubuntu-latest`. Parcours manuel de référence fait par Aurélien (2026-11-29), re-passe ciblée prévue en 0.4c. |
+| 2026-11-30 | 0.4b : URL renommées — fiche produit `/miels/{slug}` → `/produits/{slug}` (exigence `[a-z0-9-]+` conservée), FAQ `/faq-miel` → `/faq`, noms de route inchangés, anciennes URL en 404 sans redirection. Liens en dur remplacés par `path()` dans 5 gabarits (panier, comparateur, carte produit, en-tête, pied de page) et par `/produits/` dans 3 modules JS (panier, recherche, favoris) ; commentaire CSS et chemin par défaut de `scripts/seo-smoke-test.sh` mis à jour. Test de routage `StorefrontRoutesTest` (5 cas) : 122 tests verts, PHPStan sans erreur. Vérifié sur projet jetable (base neuve, `SITE_INDEXABLE=true`, hôte `ziyada.fr`) : 200 sur `/produits/<slug>`, `/faq`, sitemap ; 404 sur `/produits`, `/miels/<slug>`, `/faq-miel` ; canonical, `og:url`, JSON-LD et sitemap en `https://ziyada.fr/produits/…` et `/faq`. Slug invalide : 500 en dev, lien vide journalisé en prod. Suites ajoutées en phases 1, 2 et 6. `CLAUDE.md` § 8 et § 9 et `docs/product-lifecycle-seo.md` mis à jour. |

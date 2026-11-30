@@ -116,7 +116,6 @@ Commandes applicatives : `app:setting:init` (Setting de base, base neuve), `app:
 
 ## 8. Héritage de `my-commerce` à connaître
 
-- URLs encore « miel » (`/miels/{slug}`, `/faq-miel`) : **à renommer ou supprimer** (voir plan).
 - L'entité `Product` contient des champs propres au miel (profil de dégustation, texture, couleur, notes aromatiques…) : **à remplacer** par un modèle adapté au bien-être.
 - `PaymentMethod` stocke des clés Stripe **de test** en base : ne jamais y mettre de clés live (la production passe par l'environnement).
 - Les 86 migrations héritées (contenu Nidemiel) sont remplacées par une migration initiale unique, générée depuis les entités (phase 0.4) : toute base locale antérieure est à recréer (voir `README.md`).
@@ -133,7 +132,7 @@ Statuts établis par l'audit de la documentation héritée (2026-11-28). Un docu
 | `docs/PRODUIT-ET-THEME.md` | Marque, catalogue, identité visuelle, ton, conformité des allégations | v1 à valider (palette, typographie, catégories) |
 | `docs/seo-guide.md` | Règles SEO génériques | Hérité, à réécrire (phase 4) : principes généraux seulement ; ne pas s'y fier pour les exemples (miel, allégations de santé, logo, réseaux sociaux fictifs, `robots.txt`) |
 | `docs/audit-seo-*.md` | Rapports d'audit SEO (politique robots/IA incluse) | Constats datés (juillet 2026) sur l'ancien site Nidemiel : ne pas s'y fier pour l'état actuel (`ziyada.fr`, routes `/miels/…`, configuration serveur) ; politique des robots d'IA (phase 3.1, § 2) à revalider en phase 5 |
-| `docs/product-lifecycle-seo.md` | Cycle de vie des produits et SEO | Partiellement à jour (phase 4) : ne pas s'y fier pour les URL `/miels/…` ni pour le guide sensoriel |
+| `docs/product-lifecycle-seo.md` | Cycle de vie des produits et SEO | Partiellement à jour (phase 4) : ne pas s'y fier pour le guide sensoriel |
 | `docs/mise-en-production.md` | Déploiement pas à pas | Hérité, à réécrire (phase 7) : ne pas s'y fier pour les chemins, la base et les volumes, la supervision, les migrations au démarrage ni l'hébergeur |
 | `docs/cron-tasks.md` | Tâches planifiées | Partiellement à jour (phases 0.4 et 7) : ne pas s'y fier pour les chemins du serveur ni pour l'exhaustivité de la liste |
 | `docs/colissimo-tracking.md` | Suivi Colissimo | Partiellement à jour (phase 3) : ne pas s'y fier pour la fréquence du cron |
