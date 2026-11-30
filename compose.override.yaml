@@ -2,7 +2,7 @@
 # Development environment override
 services:
   init-perms:
-    image: ${IMAGES_PREFIX:-}app-php
+    image: ${IMAGES_PREFIX:-ziyada-}app-php
     user: "0:0"
     environment:
       UID: "${UID:-1000}"
