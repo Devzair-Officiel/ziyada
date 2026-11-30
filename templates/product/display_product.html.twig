@@ -6,7 +6,7 @@
 		<div class="nide-card__media">
 			{% set coverName = product.coverFilename %}
 			{% set thumbName = coverName ? coverName|split('.')|slice(0, -1)|join('.') ~ '-thumb.webp' : null %}
-			<a href="/miels/{{ product.slug }}" class="nide-card__img-link" tabindex="-1" aria-hidden="true">
+			<a href="{{ path('app_product_by_slug', {slug: product.slug}) }}" class="nide-card__img-link" tabindex="-1" aria-hidden="true">
 				<img
 					class="nide-card__img"
 					alt="{{ product.title }}"
@@ -46,7 +46,7 @@
 		</div>
 
 		{# Infos #}
-		<a href="/miels/{{ product.slug }}" class="nide-card__body">
+		<a href="{{ path('app_product_by_slug', {slug: product.slug}) }}" class="nide-card__body">
 
 			{% if product.originCountry %}
 				<span class="nide-card__origin">{{ product.originCountry|country_name('fr') }}</span>

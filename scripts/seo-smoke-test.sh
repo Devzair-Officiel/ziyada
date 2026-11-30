@@ -19,7 +19,8 @@
 # Variables optionnelles :
 #   BASE_URL     : URL à tester (défaut https://localhost).
 #   FAKE_HOST    : Host injecté pour tester la résistance (défaut attacker.example).
-#   PRODUCT_PATH : chemin d'une fiche produit à auditer (défaut : /miels).
+#   PRODUCT_PATH : chemin d'une fiche produit à auditer, ex. /produits/<slug> (défaut :
+#                  /produits, qui répond 404 : l'étape fiche produit est alors sautée).
 #   HOST_HEADER  : Host à envoyer sur toutes les requêtes (utile en local pour
 #                  bypasser TRUSTED_HOSTS sans désactiver le validateur).
 #
@@ -67,7 +68,7 @@ EXPECTED_CANONICAL="${EXPECTED_CANONICAL%/}"
 
 BASE_URL="${BASE_URL:-https://localhost}"
 FAKE_HOST="${FAKE_HOST:-attacker.example}"
-PRODUCT_PATH="${PRODUCT_PATH:-/miels}"
+PRODUCT_PATH="${PRODUCT_PATH:-/produits}"
 HOST_HEADER="${HOST_HEADER:-}"
 
 # ─────────────────────────────────────────────────────────────────────────────

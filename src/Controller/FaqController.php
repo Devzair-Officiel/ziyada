@@ -16,7 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class FaqController extends AbstractController
 {
-    #[Route('/faq-miel', name: 'app_faq')]
+    #[Route('/faq', name: 'app_faq')]
     #[Cache(smaxage: 3600, vary: ['Accept-Language'])]
     public function index(FaqRepository $faqRepository, FaqLinkRepository $faqLinkRepository, SeoResolver $seoResolver, Request $request): Response
     {
