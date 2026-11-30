@@ -79,13 +79,13 @@ stripe listen --forward-to https://localhost/webhooks/stripe --skip-verify
 
 **Prérequis** : Docker avec Compose v2. **Aucun PHP n'est nécessaire sur la machine** : tout passe par le conteneur `php`. Ports utilisés sur l'hôte : 80 et 443 (TCP et UDP), 5434 (PostgreSQL), 1025 et 8025 (Mailpit).
 
-**1. Préfixe des images**, à exporter dans chaque terminal (ou dans le profil du shell) :
+**1. Préfixe des images** : rien à faire. L'image s'appelle `ziyada-app-php` : le préfixe `ziyada-` est la valeur par défaut de `IMAGES_PREFIX` dans `compose.yaml` et `compose.override.yaml` (`${IMAGES_PREFIX:-ziyada-}`), appliquée aussi par `docker buildx bake`. Pour un autre nom, exporter un autre préfixe dans le shell, qui l'emporte :
 
 ```bash
-export IMAGES_PREFIX=ziyada-
+export IMAGES_PREFIX=autre-    # image autre-app-php
 ```
 
-Sans ce préfixe, l'image s'appelle `app-php` et peut entrer en collision avec celle d'un autre projet. Compose lit cette variable dans le shell ou dans le `.env` du projet, **pas** dans `.env.dev.local`.
+Un préfixe exporté vide redonne `ziyada-`, pas le nom générique `app-php`. Compose lit cette variable dans le shell ou dans le `.env` du projet, **pas** dans `.env.dev.local`.
 
 **2. Variables locales `.env.dev.local`** (ignoré par git, ne jamais le commiter). Il est lu en dev par les services `php`, `messenger-worker` et `database`, et ses valeurs passent avant celles de `.env`. Il est nécessaire pour démarrer la base, inutile pour les tests et l'analyse. Exemple, **valeurs factices à remplacer** :
 

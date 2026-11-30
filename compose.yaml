@@ -1,7 +1,7 @@
 ---
 services:
   php:
-    image: ${IMAGES_PREFIX:-}app-php
+    image: ${IMAGES_PREFIX:-ziyada-}app-php
     restart: unless-stopped
     env_file:
       - .env
@@ -20,7 +20,7 @@ services:
       start_period: 180s
 
   messenger-worker:
-    image: ${IMAGES_PREFIX:-}app-php
+    image: ${IMAGES_PREFIX:-ziyada-}app-php
     restart: unless-stopped
     env_file:
       - .env
