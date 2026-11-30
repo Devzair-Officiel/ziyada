@@ -43,7 +43,7 @@
 								<th scope="col" class="nide-compare__corner"></th>
 								{% for p in products %}
 									<th scope="col" class="nide-compare__product">
-										<a href="/miels/{{ p.slug }}" class="nide-compare__product-media" aria-label="Voir {{ p.title }}">
+										<a href="{{ path('app_product_by_slug', {slug: p.slug}) }}" class="nide-compare__product-media" aria-label="Voir {{ p.title }}">
 											<img
 												src="{{ p.coverThumb ? '/assets/images/products/' ~ p.coverThumb : '/assets/images/placeholder.png' }}"
 												alt="{{ p.title }}"
@@ -53,7 +53,7 @@
 										</a>
 
 										<h3 class="nide-compare__product-title">
-											<a href="/miels/{{ p.slug }}">{{ p.title }}</a>
+											<a href="{{ path('app_product_by_slug', {slug: p.slug}) }}">{{ p.title }}</a>
 										</h3>
 
 										<div class="nide-compare__price-row">

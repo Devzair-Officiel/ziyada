@@ -53,7 +53,7 @@
 						{% for page in globalFooterPages %}
 							<li><a href="/page/{{ page.slug }}">{{ page.title }}</a></li>
 						{% endfor %}
-						<li><a href="/faq-miel">FAQ</a></li>
+						<li><a href="{{ path('app_faq') }}">FAQ</a></li>
 					</ul>
 				</div>
 

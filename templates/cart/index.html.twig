@@ -37,14 +37,14 @@
 									{% endif %}
 									<tr>
 										<td class="product-thumbnail">
-											<a href="/miels/{{ item.product.slug }}">
+											<a href="{{ path('app_product_by_slug', {slug: item.product.slug}) }}">
 												<img width="72" height="72"
 													alt="{{ img.alt ?? item.product.title }}"
 													src="{{ thumbSrc }}"
 													loading="lazy" decoding="async">
 											</a>
 										</td>
-										<td class="product-title"><a href="/miels/{{ item.product.slug }}">{{ item.product.title }}</a></td>
+										<td class="product-title"><a href="{{ path('app_product_by_slug', {slug: item.product.slug}) }}">{{ item.product.title }}</a></td>
 										<td class="product-price"></td>
 										<td class="product-quantity"></td>
 										<td class="product-subtotal"></td>
