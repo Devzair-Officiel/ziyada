@@ -6,6 +6,7 @@ use App\Entity\Invoice;
 use App\Enum\InvoiceStatus;
 use App\Repository\InvoiceRepository;
 use App\Service\Invoice\InvoicePdfRenderer;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -139,9 +140,10 @@ final class InvoiceCrudController extends AbstractCrudController
         ];
     }
 
+    #[AdminRoute('/{entityId}/pdf', name: 'download_pdf', options: ['methods' => ['GET']])]
     public function downloadPdf(AdminContext $context): Response
     {
-        $id = $context->getRequest()->query->getInt('entityId');
+        $id = $context->getRequest()->attributes->getInt('entityId');
         $invoice = $this->invoiceRepository->find($id);
 
         if ($invoice === null) {
