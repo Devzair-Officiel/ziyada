@@ -8,6 +8,7 @@ use App\Enum\CarrierType;
 use App\Repository\ShipmentRepository;
 use App\Service\Carrier\ColissimoTrackingService;
 use App\Service\Carrier\ShipmentService;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -159,9 +160,10 @@ final class ShipmentCrudController extends AbstractCrudController
      * Action : appelle l'API transporteur et génère l'étiquette.
      * Le poids (weightGrams) doit avoir été saisi au préalable via l'édition.
      */
+    #[AdminRoute('/{entityId}/create-label', name: 'create_label', options: ['methods' => ['GET']])]
     public function createLabel(AdminContext $context, AdminUrlGenerator $urlGenerator): Response
     {
-        $entityId = $context->getRequest()->query->getInt('entityId');
+        $entityId = $context->getRequest()->attributes->getInt('entityId');
         $shipment = $this->shipmentRepository->find($entityId);
 
         if (!$shipment instanceof Shipment) {
@@ -192,9 +194,10 @@ final class ShipmentCrudController extends AbstractCrudController
     /**
      * Action : télécharge l'étiquette PDF stockée.
      */
+    #[AdminRoute('/{entityId}/label', name: 'download_label', options: ['methods' => ['GET']])]
     public function downloadLabel(AdminContext $context, AdminUrlGenerator $urlGenerator): Response
     {
-        $entityId = $context->getRequest()->query->getInt('entityId');
+        $entityId = $context->getRequest()->attributes->getInt('entityId');
         $shipment = $this->shipmentRepository->find($entityId);
 
         if (!$shipment instanceof Shipment || !$shipment->getLabelUrl()) {
@@ -222,9 +225,10 @@ final class ShipmentCrudController extends AbstractCrudController
     /**
      * Action : synchronise manuellement le suivi Colissimo d'un colis.
      */
+    #[AdminRoute('/{entityId}/sync-tracking', name: 'sync_tracking', options: ['methods' => ['GET']])]
     public function syncTracking(AdminContext $context, AdminUrlGenerator $urlGenerator): Response
     {
-        $entityId = $context->getRequest()->query->getInt('entityId');
+        $entityId = $context->getRequest()->attributes->getInt('entityId');
         $shipment = $this->shipmentRepository->find($entityId);
 
         if (!$shipment instanceof Shipment) {

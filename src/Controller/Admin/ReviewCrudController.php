@@ -7,6 +7,7 @@ namespace App\Controller\Admin;
 use App\Entity\Review;
 use App\Enum\ReviewStatus;
 use Doctrine\ORM\EntityManagerInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -158,10 +159,11 @@ class ReviewCrudController extends AbstractCrudController
             ->onlyOnDetail();
     }
 
+    #[AdminRoute('/{entityId}/approve', name: 'approve_review', options: ['methods' => ['GET']])]
     public function approveReview(AdminContext $context): RedirectResponse
     {
         $review = $this->em->getRepository(Review::class)->find(
-            $context->getRequest()->query->getInt('entityId')
+            $context->getRequest()->attributes->getInt('entityId')
         );
 
         if ($review) {
@@ -175,10 +177,11 @@ class ReviewCrudController extends AbstractCrudController
         );
     }
 
+    #[AdminRoute('/{entityId}/reject', name: 'reject_review', options: ['methods' => ['GET']])]
     public function rejectReview(AdminContext $context): RedirectResponse
     {
         $review = $this->em->getRepository(Review::class)->find(
-            $context->getRequest()->query->getInt('entityId')
+            $context->getRequest()->attributes->getInt('entityId')
         );
 
         if ($review) {

@@ -12,6 +12,7 @@ use App\Repository\OrderRepository;
 use App\Service\Carrier\ShipmentService;
 use App\Service\RefundService;
 use Doctrine\ORM\EntityManagerInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -162,6 +163,7 @@ final class OrderCrudController extends AbstractCrudController
         return $actions;
     }
 
+    #[AdminRoute('/{entityId}/refund', name: 'process_refund', options: ['methods' => ['GET']])]
     public function processRefund(AdminContext $context, AdminUrlGenerator $urlGenerator): Response
     {
         if (!$this->isGranted('ROLE_ADMIN')) {
@@ -169,7 +171,7 @@ final class OrderCrudController extends AbstractCrudController
         }
         $this->denyUnlessValidActionToken($context);
 
-        $entityId = $context->getRequest()->query->getInt('entityId');
+        $entityId = $context->getRequest()->attributes->getInt('entityId');
         $order = $this->orderRepository->find($entityId);
 
         if (!$order instanceof Order) {
@@ -216,11 +218,12 @@ final class OrderCrudController extends AbstractCrudController
         );
     }
 
+    #[AdminRoute('/{entityId}/refund-email', name: 'send_refund_email', options: ['methods' => ['GET']])]
     public function sendRefundEmail(AdminContext $context, AdminUrlGenerator $urlGenerator): Response
     {
         $this->denyUnlessValidActionToken($context);
 
-        $entityId = $context->getRequest()->query->getInt('entityId');
+        $entityId = $context->getRequest()->attributes->getInt('entityId');
         $order = $this->orderRepository->find($entityId);
 
         if (!$order instanceof Order) {
@@ -416,11 +419,12 @@ final class OrderCrudController extends AbstractCrudController
      * Action : crée une expédition + étiquette pour la commande.
      * Le poids par défaut est 500 g ; modifiable via l'édition du Shipment ensuite.
      */
+    #[AdminRoute('/{entityId}/ship', name: 'ship_order', options: ['methods' => ['GET']])]
     public function shipOrder(AdminContext $context, AdminUrlGenerator $urlGenerator): Response
     {
         $this->denyUnlessValidActionToken($context);
 
-        $entityId = $context->getRequest()->query->getInt('entityId');
+        $entityId = $context->getRequest()->attributes->getInt('entityId');
         $order = $this->orderRepository->find($entityId);
 
         if (!$order instanceof Order) {
