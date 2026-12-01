@@ -35,14 +35,20 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\DateTimeFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 
+use function Symfony\Component\Translation\t;
+
 /**
  * Contrôleur EasyAdmin pour la gestion des commandes : consultation, changement de statut,
  * création d'étiquette d'expédition Colissimo et déclenchement de remboursements Stripe.
  */
 final class OrderCrudController extends AbstractCrudController
 {
-    /** Id du token CSRF protégeant les actions sensibles (refund, expédition…). */
-    private const ACTION_CSRF_ID = 'admin_order_action';
+    use AdminActionCsrfTrait;
+
+    /** Poids envoyé au transporteur à l'expédition, modifiable ensuite par l'édition du Shipment. */
+    private const DEFAULT_WEIGHT_GRAMS = 500;
+
+    private const REFUND_EMAIL_SENT_TEMPLATE = 'admin/action/refund_email_sent.html.twig';
 
     public function __construct(
         private readonly RefundService $refundService,
@@ -51,35 +57,7 @@ final class OrderCrudController extends AbstractCrudController
         private readonly MessageBusInterface $bus,
         private readonly ShipmentService $shipmentService,
         private readonly LockFactory $lockFactory,
-        private readonly AdminUrlGenerator $adminUrlGenerator,
     ) {}
-
-    /**
-     * URL d'action custom signée d'un token CSRF : les actions EasyAdmin custom
-     * sont des liens GET, sans token un admin connecté peut être piégé par un
-     * simple lien externe (SameSite=Lax n'arrête pas les GET top-level).
-     */
-    private function actionUrl(string $action, Order $order): string
-    {
-        $token = $this->container->get('security.csrf.token_manager')
-            ->getToken(self::ACTION_CSRF_ID)->getValue();
-
-        return $this->adminUrlGenerator
-            ->setController(self::class)
-            ->setAction($action)
-            ->setEntityId($order->getId())
-            ->set('token', $token)
-            ->generateUrl();
-    }
-
-    /** Rejette la requête si le token CSRF de l'action est absent ou invalide. */
-    private function denyUnlessValidActionToken(AdminContext $context): void
-    {
-        $token = (string) $context->getRequest()->query->get('token', '');
-        if (!$this->isCsrfTokenValid(self::ACTION_CSRF_ID, $token)) {
-            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
-        }
-    }
 
     public static function getEntityFqcn(): string
     {
@@ -108,8 +86,8 @@ final class OrderCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
-        $shipAction = Action::new('shipOrder', 'Expédier', 'fa fa-truck')
-            ->linkToUrl(fn (Order $order): string => $this->actionUrl('shipOrder', $order))
+        $shipAction = self::postWithCsrf(Action::new('shipOrder', 'Expédier', 'fa fa-truck'))
+            ->linkToCrudAction('shipOrder')
             ->addCssClass('btn btn-sm btn-primary')
             ->displayIf(static fn (Order $order): bool =>
                 $order->getPaymentStatus() === PaymentStatus::Paye
@@ -117,30 +95,24 @@ final class OrderCrudController extends AbstractCrudController
                 && $order->getCarrier() !== null
             );
 
-        $refundAction = Action::new('refund', 'Rembourser', 'fa fa-sync-left')
-            ->linkToUrl(fn (Order $order): string => $this->actionUrl('processRefund', $order))
+        $refundAction = self::postWithCsrf(Action::new('refund', 'Rembourser', 'fa fa-sync-left'))
+            ->linkToCrudAction('processRefund')
             ->addCssClass('btn btn-sm btn-danger')
-            ->setHtmlAttributes([
-                'onclick' => 'return confirm("Rembourser intégralement cette commande via Stripe ?")',
-            ])
+            ->askConfirmation(t('Rembourser intégralement cette commande via Stripe ?'), 'Rembourser')
             ->displayIf(static fn (Order $order): bool => $order->getPaymentStatus() === PaymentStatus::Paye);
 
-        $sendRefundEmailAction = Action::new('sendRefundEmail', 'Envoyer email remboursement', 'fa fa-envelope')
-            ->linkToUrl(fn (Order $order): string => $this->actionUrl('sendRefundEmail', $order))
+        $sendRefundEmailAction = self::postWithCsrf(Action::new('sendRefundEmail', 'Envoyer email remboursement', 'fa fa-envelope'))
+            ->linkToCrudAction('sendRefundEmail')
             ->addCssClass('btn btn-sm btn-outline-danger')
-            ->setHtmlAttributes([
-                'onclick' => 'return confirm("Envoyer un email de confirmation de remboursement au client ?")',
-            ])
+            ->askConfirmation(t('Envoyer un email de confirmation de remboursement au client ?'), 'Envoyer')
             ->displayIf(static fn (Order $order): bool => $order->getPaymentStatus() === PaymentStatus::Rembourse && !$order->isRefundEmailSent());
 
+        // Simple indicateur, ni lien ni formulaire (gabarit dédié). L'URL vers la fiche n'existe que parce
+        // qu'EasyAdmin en exige une : seul le menu déroulant, qui ignore le gabarit, en ferait un lien.
         $refundEmailSentAction = Action::new('refundEmailSent', 'Email remboursement envoyé ✓', 'fa fa-check')
-            ->linkToCrudAction('sendRefundEmail')
+            ->linkToCrudAction(Action::DETAIL)
+            ->setTemplatePath(self::REFUND_EMAIL_SENT_TEMPLATE)
             ->addCssClass('btn btn-sm btn-outline-secondary')
-            ->setHtmlAttributes([
-                'onclick' => 'return false;',
-                'style' => 'opacity:.5; pointer-events:none; cursor:default;',
-                'aria-disabled' => 'true',
-            ])
             ->displayIf(static fn (Order $order): bool => $order->isRefundEmailSent());
 
         $actions
@@ -163,7 +135,7 @@ final class OrderCrudController extends AbstractCrudController
         return $actions;
     }
 
-    #[AdminRoute('/{entityId}/refund', name: 'process_refund', options: ['methods' => ['GET']])]
+    #[AdminRoute('/{entityId}/refund', name: 'process_refund', options: ['methods' => ['POST']])]
     public function processRefund(AdminContext $context, AdminUrlGenerator $urlGenerator): Response
     {
         if (!$this->isGranted('ROLE_ADMIN')) {
@@ -218,7 +190,7 @@ final class OrderCrudController extends AbstractCrudController
         );
     }
 
-    #[AdminRoute('/{entityId}/refund-email', name: 'send_refund_email', options: ['methods' => ['GET']])]
+    #[AdminRoute('/{entityId}/refund-email', name: 'send_refund_email', options: ['methods' => ['POST']])]
     public function sendRefundEmail(AdminContext $context, AdminUrlGenerator $urlGenerator): Response
     {
         if (!$this->isGranted('ROLE_ADMIN')) {
@@ -420,9 +392,9 @@ final class OrderCrudController extends AbstractCrudController
 
     /**
      * Action : crée une expédition + étiquette pour la commande.
-     * Le poids par défaut est 500 g ; modifiable via l'édition du Shipment ensuite.
+     * Le poids envoyé est fixe (DEFAULT_WEIGHT_GRAMS) ; modifiable via l'édition du Shipment ensuite.
      */
-    #[AdminRoute('/{entityId}/ship', name: 'ship_order', options: ['methods' => ['GET']])]
+    #[AdminRoute('/{entityId}/ship', name: 'ship_order', options: ['methods' => ['POST']])]
     public function shipOrder(AdminContext $context, AdminUrlGenerator $urlGenerator): Response
     {
         $this->denyUnlessValidActionToken($context);
@@ -435,8 +407,7 @@ final class OrderCrudController extends AbstractCrudController
             return $this->redirect($urlGenerator->setController(self::class)->setAction(Action::INDEX)->generateUrl());
         }
 
-        // Poids par défaut 500 g — l'admin peut ajuster via l'édition du Shipment
-        $weightGrams = $context->getRequest()->query->getInt('weight', 500);
+        $weightGrams = self::DEFAULT_WEIGHT_GRAMS;
 
         try {
             $carrier = $order->getCarrier();
