@@ -221,6 +221,9 @@ final class OrderCrudController extends AbstractCrudController
     #[AdminRoute('/{entityId}/refund-email', name: 'send_refund_email', options: ['methods' => ['GET']])]
     public function sendRefundEmail(AdminContext $context, AdminUrlGenerator $urlGenerator): Response
     {
+        if (!$this->isGranted('ROLE_ADMIN')) {
+            throw $this->createAccessDeniedException('E-mail de remboursement réservé aux administrateurs.');
+        }
         $this->denyUnlessValidActionToken($context);
 
         $entityId = $context->getRequest()->attributes->getInt('entityId');
