@@ -10,6 +10,8 @@ use Doctrine\ORM\Tools\SchemaTool;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 /**
  * Base des tests fonctionnels de l'admin.
@@ -72,6 +74,30 @@ abstract class AdminWebTestCase extends WebTestCase
         $this->em->flush();
 
         return $user;
+    }
+
+    /**
+     * Jeton CSRF valide dans la session du client, sans passer par une page : pour prouver qu'un
+     * jeton valide ne suffit pas (rôle insuffisant, autre action) quand la page n'affiche pas le
+     * bouton. À appeler après une première requête du client connecté.
+     */
+    protected function sessionCsrfToken(string $tokenId): string
+    {
+        $request = $this->client->getRequest();
+        /** @var RequestStack $requestStack */
+        $requestStack = self::getContainer()->get('request_stack');
+        /** @var CsrfTokenManagerInterface $tokenManager */
+        $tokenManager = self::getContainer()->get('security.csrf.token_manager');
+
+        $requestStack->push($request);
+        try {
+            $token = $tokenManager->getToken($tokenId)->getValue();
+            $request->getSession()->save();
+        } finally {
+            $requestStack->pop();
+        }
+
+        return $token;
     }
 
     /**

@@ -1,0 +1,11 @@
+{# @var action \EasyCorp\Bundle\EasyAdminBundle\Dto\ActionDto #}
+{#
+    Indicateur « e-mail de remboursement envoyé » des commandes : ni lien ni formulaire, l'URL de
+    l'action n'est pas rendue. Assigné par OrderCrudController::configureActions() ; rendu sur la
+    liste (actions en ligne) et sur la fiche.
+#}
+<span class="{{ action.cssClass }} disabled" aria-disabled="true">
+    {%- if action.icon -%}<twig:ea:Icon name="{{ action.icon }}" class="btn-icon" />{%- endif -%}
+    {%- set action_label = action.label|trans -%}
+    {%- if action_label is not empty -%}<span class="action-label">{{ action_label }}</span>{%- endif -%}
+</span>

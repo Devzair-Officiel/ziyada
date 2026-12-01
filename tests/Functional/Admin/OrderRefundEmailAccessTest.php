@@ -10,14 +10,16 @@ use App\Entity\Order;
 use App\Entity\User;
 use App\Enum\FulfillmentStatus;
 use App\Enum\PaymentStatus;
+use App\Security\AdminActionCsrf;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 
 /**
  * Envoi de l'e-mail de remboursement réservé aux administrateurs, comme le remboursement.
  *
- * Toutes les actions de commande partagent le même jeton CSRF : un opérateur en obtient un
- * valide par son propre lien « Expédier ». Le jeton seul ne suffit donc pas à fermer l'action.
+ * Le rôle est contrôlé avant le jeton CSRF : un opérateur reste refusé même avec un jeton valide
+ * pour cette action et cette commande (jeton propre à l'action depuis la PR E2 ; avant, un jeton
+ * partagé par toutes les actions de commande, que l'opérateur obtenait par « Expédier »).
  *
  * Base SQLite et dépréciation ignorée : voir AdminWebTestCase.
  */
@@ -39,10 +41,13 @@ final class OrderRefundEmailAccessTest extends AdminWebTestCase
         $refundedOrderId = $this->createRefundedOrder();
         $this->client->loginUser($this->createUser('ROLE_OPERATOR'));
 
-        $token = $this->tokenFromIndexLink('shipOrder');
-        $this->client->request('GET', $this->url(OrderCrudController::class, 'sendRefundEmail', $refundedOrderId).'?'.http_build_query(['token' => $token]));
+        $this->client->request('GET', $this->url(OrderCrudController::class, 'index'));
+        self::assertResponseIsSuccessful();
+        $token = $this->sessionCsrfToken(AdminActionCsrf::tokenId(Order::class, 'sendRefundEmail', $refundedOrderId));
+        $this->client->request('POST', $this->url(OrderCrudController::class, 'sendRefundEmail', $refundedOrderId), ['_token' => $token]);
 
         self::assertResponseStatusCodeSame(403);
+        self::assertFalse($this->client->getResponse()->headers->has('Location'));
         self::assertFalse($this->reloadOrder($refundedOrderId)->isRefundEmailSent());
         self::assertSame(0, $this->queuedMessageCount());
     }
@@ -52,14 +57,13 @@ final class OrderRefundEmailAccessTest extends AdminWebTestCase
         $refundedOrderId = $this->createRefundedOrder();
         $this->client->loginUser($this->createUser('ROLE_ADMIN'));
 
-        $token = $this->tokenFromIndexLink('sendRefundEmail');
-        $this->client->request('GET', $this->url(OrderCrudController::class, 'sendRefundEmail', $refundedOrderId).'?'.http_build_query(['token' => $token]));
+        $token = $this->tokenFromIndexForm('sendRefundEmail', $refundedOrderId);
+        $this->client->request('POST', $this->url(OrderCrudController::class, 'sendRefundEmail', $refundedOrderId), ['_token' => $token]);
 
         self::assertResponseStatusCodeSame(302);
-        self::assertSame(
-            parse_url($this->url(OrderCrudController::class, 'detail', $refundedOrderId), \PHP_URL_PATH),
-            parse_url((string) $this->client->getResponse()->headers->get('Location'), \PHP_URL_PATH),
-        );
+        $location = (string) $this->client->getResponse()->headers->get('Location');
+        self::assertSame($this->url(OrderCrudController::class, 'detail', $refundedOrderId), $location);
+        self::assertStringNotContainsStringIgnoringCase('token', $location);
         self::assertTrue($this->reloadOrder($refundedOrderId)->isRefundEmailSent());
         self::assertSame(1, $this->queuedMessageCount());
 
@@ -69,22 +73,22 @@ final class OrderRefundEmailAccessTest extends AdminWebTestCase
     }
 
     /**
-     * Jeton CSRF lu dans le lien d'action affiché à l'utilisateur connecté sur la liste des commandes.
+     * Jeton CSRF lu dans le formulaire de l'action affiché sur la liste des commandes.
      */
-    private function tokenFromIndexLink(string $action): string
+    private function tokenFromIndexForm(string $action, int $orderId): string
     {
         $crawler = $this->client->request('GET', $this->url(OrderCrudController::class, 'index'));
         self::assertResponseIsSuccessful();
 
-        $link = $crawler->filter(sprintf('a.action-%s', $action));
-        self::assertCount(1, $link, sprintf('Lien « %s » sur la liste des commandes.', $action));
-        parse_str((string) parse_url((string) $link->attr('href'), \PHP_URL_QUERY), $query);
-        self::assertIsString($query['token'] ?? null);
+        $input = $crawler->filter(sprintf('form[method="post"][action="%s"] input[name="_token"]', $this->url(OrderCrudController::class, $action, $orderId)));
+        self::assertCount(1, $input, sprintf('Formulaire « %s » sur la liste des commandes.', $action));
+        $token = (string) $input->attr('value');
+        self::assertNotSame('', $token);
 
-        return $query['token'];
+        return $token;
     }
 
-    /** Commande payée avec transporteur : le lien « Expédier » s'affiche. */
+    /** Commande payée avec transporteur : le bouton « Expédier » s'affiche. */
     private function createShippableOrder(): void
     {
         $carrier = (new Carrier())->setName('Transporteur de test')->setPrice(490);

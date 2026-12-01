@@ -32,16 +32,16 @@ final class CustomActionsWorkerTest extends AdminWebTestCase
 
     /**
      * Actions et seule méthode HTTP acceptée par leur route. Les actions en POST sont protégées par
-     * un jeton CSRF propre à l'action et à l'entité (voir AdminPostActionCsrfTest).
+     * un jeton CSRF propre à l'action et à l'entité (voir AdminPostActionCsrfTest et OrderPostActionCsrfTest).
      *
      * @return iterable<string, array{class-string, string, string}>
      */
     public static function customActions(): iterable
     {
         yield 'downloadPdf' => [InvoiceCrudController::class, 'downloadPdf', 'GET'];
-        yield 'processRefund' => [OrderCrudController::class, 'processRefund', 'GET'];
-        yield 'sendRefundEmail' => [OrderCrudController::class, 'sendRefundEmail', 'GET'];
-        yield 'shipOrder' => [OrderCrudController::class, 'shipOrder', 'GET'];
+        yield 'processRefund' => [OrderCrudController::class, 'processRefund', 'POST'];
+        yield 'sendRefundEmail' => [OrderCrudController::class, 'sendRefundEmail', 'POST'];
+        yield 'shipOrder' => [OrderCrudController::class, 'shipOrder', 'POST'];
         yield 'approveReview' => [ReviewCrudController::class, 'approveReview', 'POST'];
         yield 'rejectReview' => [ReviewCrudController::class, 'rejectReview', 'POST'];
         yield 'createLabel' => [ShipmentCrudController::class, 'createLabel', 'POST'];
