@@ -99,7 +99,7 @@ Commandes applicatives : `app:setting:init` (Setting de base, base neuve), `app:
 
 ## 6. Conventions de travail
 
-- **Une branche par chantier** (`feat/…`, `fix/…`, `docs/…`, `chore/…`), pull request vers `main`, **CI verte** (PHPUnit, PHPStan, démarrage de la stack) avant fusion. Commits en français, courts et explicites (`feat: …`, `fix: …`).
+- **Une branche par chantier** (`feat/…`, `fix/…`, `docs/…`, `chore/…`), pull request vers `main`, **CI verte** (PHPUnit, PHPStan, démarrage de la stack, audit des dépendances) avant fusion. Commits en français, courts et explicites (`feat: …`, `fix: …`).
 - Ne jamais committer `.env.local`, de clés ou de dumps de base. `.env` ne contient que des valeurs vides ou non sensibles.
 - Textes de l'interface, de l'admin et de la doc en **français**. Noms de code en anglais (convention existante : certains enums sont en français, ne pas renommer sans raison).
 - Pas de refactor « au passage » : un sujet par PR.

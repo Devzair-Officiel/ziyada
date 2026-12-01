@@ -1,0 +1,47 @@
+---
+# Audit des dépendances PHP (composer.lock) : échec sur tout avis de sécurité, paquet abandonné
+# ou paquet malveillant (valeurs par défaut de Composer 2.11, aucune exception dans composer.json).
+# Workflow séparé de ci.yaml : le déclencheur schedule lance tous les jobs de son workflow.
+name: Audit des dépendances
+
+on:
+  push:
+    branches:
+      - main
+  pull_request: ~
+  workflow_dispatch: ~
+  # Avis publiés entre deux PR ; un schedule ne tourne que sur la branche par défaut
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+# github.workflow vaut le nom du workflow : groupe distinct de celui de ci.yaml (« CI-… »),
+# un run d'audit n'annule pas un run de CI
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  composer-audit:
+    name: Audit des dépendances
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          # Même version mineure de Composer que l'image (dernier correctif 2.11.x)
+          tools: composer:2.11
+      - name: Composer audit
+        # Lock seul, sans vendor ; Packagist injoignable = échec
+        run: |
+          composer --version
+          composer audit --locked
