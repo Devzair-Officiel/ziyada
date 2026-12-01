@@ -89,11 +89,7 @@ final class OrderCrudController extends AbstractCrudController
         $shipAction = self::postWithCsrf(Action::new('shipOrder', 'Expédier', 'fa fa-truck'))
             ->linkToCrudAction('shipOrder')
             ->addCssClass('btn btn-sm btn-primary')
-            ->displayIf(static fn (Order $order): bool =>
-                $order->getPaymentStatus() === PaymentStatus::Paye
-                && !\in_array($order->getFulfillmentStatus(), [FulfillmentStatus::Expedie, FulfillmentStatus::Livre, FulfillmentStatus::Annule], true)
-                && $order->getCarrier() !== null
-            );
+            ->displayIf(static fn (Order $order): bool => $order->isShippable());
 
         $refundAction = self::postWithCsrf(Action::new('refund', 'Rembourser', 'fa fa-sync-left'))
             ->linkToCrudAction('processRefund')
@@ -407,6 +403,11 @@ final class OrderCrudController extends AbstractCrudController
             return $this->redirect($urlGenerator->setController(self::class)->setAction(Action::INDEX)->generateUrl());
         }
 
+        if (!$order->isShippable()) {
+            $this->addFlash('danger', $this->notShippableMessage($order));
+            return $this->redirect($urlGenerator->setController(self::class)->setAction(Action::DETAIL)->setEntityId($entityId)->generateUrl());
+        }
+
         $weightGrams = self::DEFAULT_WEIGHT_GRAMS;
 
         try {
@@ -428,7 +429,11 @@ final class OrderCrudController extends AbstractCrudController
                     $this->em->persist($shipment);
                 }
             } else {
-                if (!$existingShipment instanceof Shipment) {
+                // Étiquette déjà créée sur l'une des expéditions : pas de nouvel appel au transporteur.
+                // Sinon createLabel crée une nouvelle expédition, ou lève une exception en gardant la
+                // tentative échouée (errorMessage) : la commande n'est alors pas marquée expédiée.
+                $hasLabel = $order->getShipments()->exists(static fn (int $key, Shipment $shipment): bool => $shipment->hasLabel());
+                if (!$hasLabel) {
                     $this->shipmentService->createLabel($order, $weightGrams);
                 }
             }
@@ -446,6 +451,23 @@ final class OrderCrudController extends AbstractCrudController
 
         return $this->redirect(
             $urlGenerator->setController(self::class)->setAction(Action::DETAIL)->setEntityId($entityId)->generateUrl()
+        );
+    }
+
+    /**
+     * Refus d'expédition : conditions de Order::isShippable() et statuts actuels de la commande.
+     */
+    private function notShippableMessage(Order $order): string
+    {
+        return \sprintf(
+            'Expédition refusée pour la commande %s : seule une commande au paiement « %s », en « %s » ou « %s » et avec un transporteur peut être expédiée. Statut actuel : paiement « %s », préparation « %s »%s.',
+            $order->getOrderReference() ?? '#' . $order->getId(),
+            PaymentStatus::Paye->label(),
+            FulfillmentStatus::Brouillon->label(),
+            FulfillmentStatus::Preparation->label(),
+            $order->getPaymentStatus()->label(),
+            $order->getFulfillmentStatus()->label(),
+            null === $order->getCarrier() ? ', sans transporteur' : '',
         );
     }
 }
