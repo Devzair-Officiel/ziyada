@@ -23,12 +23,16 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\UrlField;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\HttpFoundation\Response;
 
+use function Symfony\Component\Translation\t;
+
 /**
  * Contrôleur EasyAdmin pour la gestion des expéditions : consultation des étiquettes,
  * rafraîchissement manuel du suivi Colissimo et affichage des statuts colorés.
  */
 final class ShipmentCrudController extends AbstractCrudController
 {
+    use AdminActionCsrfTrait;
+
     // Codes Colissimo → classe Bootstrap badge
     private const STATUS_BADGES = [
         'LIVCFM'  => 'success',
@@ -69,9 +73,15 @@ final class ShipmentCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
-        $createLabelAction = Action::new('createLabel', 'Créer étiquette', 'fa fa-tag')
+        $createLabelAction = self::postWithCsrf(Action::new('createLabel', 'Créer étiquette', 'fa fa-tag'))
             ->linkToCrudAction('createLabel')
             ->addCssClass('btn btn-sm btn-primary')
+            // Chaque appel crée une nouvelle étiquette Colissimo. Message traduisible sans paramètres :
+            // %entity_id% est remplacé par le gabarit post_with_csrf (EasyAdmin le viderait sur la liste).
+            ->askConfirmation(
+                t('Créer une étiquette Colissimo pour l\'expédition n° %entity_id% ? Chaque création génère une nouvelle étiquette.'),
+                'Créer l\'étiquette',
+            )
             ->displayIf(static fn (Shipment $s): bool =>
                 $s->getLabelUrl() === null && $s->getCarrier()?->getType() !== CarrierType::Manual
             );
@@ -81,7 +91,7 @@ final class ShipmentCrudController extends AbstractCrudController
             ->addCssClass('btn btn-sm btn-success')
             ->displayIf(static fn (Shipment $s): bool => $s->getLabelUrl() !== null);
 
-        $syncTrackingAction = Action::new('syncTracking', 'Sync suivi', 'fa fa-sync')
+        $syncTrackingAction = self::postWithCsrf(Action::new('syncTracking', 'Sync suivi', 'fa fa-sync'))
             ->linkToCrudAction('syncTracking')
             ->addCssClass('btn btn-sm btn-outline-secondary')
             ->displayIf(static fn (Shipment $s): bool =>
@@ -160,9 +170,11 @@ final class ShipmentCrudController extends AbstractCrudController
      * Action : appelle l'API transporteur et génère l'étiquette.
      * Le poids (weightGrams) doit avoir été saisi au préalable via l'édition.
      */
-    #[AdminRoute('/{entityId}/create-label', name: 'create_label', options: ['methods' => ['GET']])]
+    #[AdminRoute('/{entityId}/create-label', name: 'create_label', options: ['methods' => ['POST']])]
     public function createLabel(AdminContext $context, AdminUrlGenerator $urlGenerator): Response
     {
+        $this->denyUnlessValidActionToken($context);
+
         $entityId = $context->getRequest()->attributes->getInt('entityId');
         $shipment = $this->shipmentRepository->find($entityId);
 
@@ -225,9 +237,11 @@ final class ShipmentCrudController extends AbstractCrudController
     /**
      * Action : synchronise manuellement le suivi Colissimo d'un colis.
      */
-    #[AdminRoute('/{entityId}/sync-tracking', name: 'sync_tracking', options: ['methods' => ['GET']])]
+    #[AdminRoute('/{entityId}/sync-tracking', name: 'sync_tracking', options: ['methods' => ['POST']])]
     public function syncTracking(AdminContext $context, AdminUrlGenerator $urlGenerator): Response
     {
+        $this->denyUnlessValidActionToken($context);
+
         $entityId = $context->getRequest()->attributes->getInt('entityId');
         $shipment = $this->shipmentRepository->find($entityId);
 

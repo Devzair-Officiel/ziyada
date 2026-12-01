@@ -1,0 +1,32 @@
+{# @var action \EasyCorp\Bundle\EasyAdminBundle\Dto\ActionDto #}
+{# @var entity \EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto #}
+{#
+    Action personnalisée en POST : formulaire avec le jeton CSRF propre à l'action et à l'entité
+    (App\Security\AdminActionCsrf) dans un champ caché, jamais dans l'URL. Assigné par
+    AdminActionCsrfTrait::postWithCsrf() ; rendu sur la liste (actions en ligne) et sur la fiche.
+    Le bouton reste celui d'EasyAdmin : la modale de confirmation (askConfirmation) soumet ce
+    formulaire parent.
+    %entity_id% du message de confirmation est remplacé ici, côté serveur : EasyAdmin le remplace
+    par une chaîne vide sur la liste. Le message doit être traduisible et sans paramètres (t('…')).
+#}
+{% set html_attributes = action.htmlAttributes %}
+{% if html_attributes['data-action-confirmation-message'] is defined %}
+    {% set html_attributes = html_attributes|merge({
+        'data-action-confirmation-message': html_attributes['data-action-confirmation-message']|trans|replace({'%entity_id%': entity.primaryKeyValueAsString}),
+    }) %}
+{% endif %}
+<form method="post" action="{{ action.linkUrl }}">
+    <input type="hidden" name="_token" value="{{ csrf_token(admin_action_csrf_id(action, entity)) }}">
+    <twig:ea:Button
+        variant="{{ action.variant }}"
+        isInvisible="{{ action.usesTextStyle }}"
+        class="{{ action.cssClass }}"
+        htmlAttributes="{{ html_attributes|ea_html_attrs }}"
+        htmlElement="button"
+        type="submit"
+        icon="{{ action.icon }}"
+    >
+        {% set action_label = outerScope.action.label|trans %}
+        {%- if action_label is not empty -%}<span class="action-label">{{ action_label }}</span>{%- endif -%}
+    </twig:ea:Button>
+</form>

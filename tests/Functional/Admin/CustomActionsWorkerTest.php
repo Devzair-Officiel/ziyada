@@ -31,24 +31,28 @@ final class CustomActionsWorkerTest extends AdminWebTestCase
     private const UNKNOWN_ID = 999999;
 
     /**
-     * @return iterable<string, array{class-string, string}>
+     * Actions et seule méthode HTTP acceptée par leur route. Les actions en POST sont protégées par
+     * un jeton CSRF propre à l'action et à l'entité (voir AdminPostActionCsrfTest).
+     *
+     * @return iterable<string, array{class-string, string, string}>
      */
     public static function customActions(): iterable
     {
-        yield 'downloadPdf' => [InvoiceCrudController::class, 'downloadPdf'];
-        yield 'processRefund' => [OrderCrudController::class, 'processRefund'];
-        yield 'sendRefundEmail' => [OrderCrudController::class, 'sendRefundEmail'];
-        yield 'shipOrder' => [OrderCrudController::class, 'shipOrder'];
-        yield 'approveReview' => [ReviewCrudController::class, 'approveReview'];
-        yield 'rejectReview' => [ReviewCrudController::class, 'rejectReview'];
-        yield 'createLabel' => [ShipmentCrudController::class, 'createLabel'];
-        yield 'downloadLabel' => [ShipmentCrudController::class, 'downloadLabel'];
-        yield 'syncTracking' => [ShipmentCrudController::class, 'syncTracking'];
+        yield 'downloadPdf' => [InvoiceCrudController::class, 'downloadPdf', 'GET'];
+        yield 'processRefund' => [OrderCrudController::class, 'processRefund', 'GET'];
+        yield 'sendRefundEmail' => [OrderCrudController::class, 'sendRefundEmail', 'GET'];
+        yield 'shipOrder' => [OrderCrudController::class, 'shipOrder', 'GET'];
+        yield 'approveReview' => [ReviewCrudController::class, 'approveReview', 'POST'];
+        yield 'rejectReview' => [ReviewCrudController::class, 'rejectReview', 'POST'];
+        yield 'createLabel' => [ShipmentCrudController::class, 'createLabel', 'POST'];
+        yield 'downloadLabel' => [ShipmentCrudController::class, 'downloadLabel', 'GET'];
+        yield 'syncTracking' => [ShipmentCrudController::class, 'syncTracking', 'POST'];
     }
 
     /**
      * Après une page d'admin, chaque action reçoit son contexte EasyAdmin : une entité
-     * inexistante donne la page 404 d'EasyAdmin, et non une 500 (contexte absent).
+     * inexistante donne la page 404 d'EasyAdmin, et non une 500 (contexte absent). Pour les
+     * actions en POST, la 404 passe avant le contrôle du jeton (absent ici).
      */
     public function testEachActionKeepsItsAdminContextAfterAnAdminPage(): void
     {
@@ -57,27 +61,29 @@ final class CustomActionsWorkerTest extends AdminWebTestCase
         $this->client->request('GET', $this->url(ReviewCrudController::class, 'index'));
         self::assertResponseIsSuccessful();
 
-        foreach (self::customActions() as $name => [$controller, $action]) {
-            $this->client->request('GET', $this->url($controller, $action, self::UNKNOWN_ID));
+        foreach (self::customActions() as $name => [$controller, $action, $method]) {
+            $this->client->request($method, $this->url($controller, $action, self::UNKNOWN_ID));
             self::assertResponseStatusCodeSame(404, sprintf('Action %s après une page d\'admin.', $name));
         }
     }
 
     /**
-     * Les routes des actions n'acceptent que GET, comme l'URL legacy avant elles.
+     * Les routes des actions refusent l'autre méthode : POST pour les actions en GET, GET pour les
+     * actions en POST.
      */
     #[DataProvider('customActions')]
-    public function testActionRouteRejectsPost(string $controller, string $action): void
+    public function testActionRouteRejectsTheOtherMethod(string $controller, string $action, string $method): void
     {
         $this->client->loginUser($this->createUser('ROLE_ADMIN'));
 
-        $this->client->request('POST', $this->url($controller, $action, self::UNKNOWN_ID));
+        $this->client->request('GET' === $method ? 'POST' : 'GET', $this->url($controller, $action, self::UNKNOWN_ID));
 
         self::assertResponseStatusCodeSame(405);
     }
 
     /**
-     * Cas réel : l'avis est approuvé en base et l'admin revient à la liste des avis.
+     * Cas réel : le formulaire « Approuver » de la liste est soumis avec son jeton, l'avis est
+     * approuvé en base et l'admin revient à la liste des avis.
      */
     public function testApproveReviewAfterAnAdminPage(): void
     {
@@ -100,10 +106,13 @@ final class CustomActionsWorkerTest extends AdminWebTestCase
         $reviewId = $review->getId();
         $this->client->loginUser($user);
 
-        $this->client->request('GET', $this->url(ReviewCrudController::class, 'index'));
+        $crawler = $this->client->request('GET', $this->url(ReviewCrudController::class, 'index'));
         self::assertResponseIsSuccessful();
 
-        $this->client->request('GET', $this->url(ReviewCrudController::class, 'approveReview', $reviewId));
+        $approveUrl = $this->url(ReviewCrudController::class, 'approveReview', $reviewId);
+        $token = $crawler->filter(sprintf('form[method="post"][action="%s"] input[name="_token"]', $approveUrl))->attr('value');
+        self::assertIsString($token);
+        $this->client->request('POST', $approveUrl, ['_token' => $token]);
         self::assertResponseRedirects($this->url(ReviewCrudController::class, 'index'));
 
         $this->em->clear();
