@@ -34,6 +34,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 | 2026-11-28 | **Symfony** : cible 7.4 LTS (support sécurité jusqu'en novembre 2029) ; migration vers la 8.4 LTS prévue à sa sortie (novembre 2027). Symfony 8.0 n'est plus maintenu. |
 | 2026-11-28 | **`composer audit` en CI** avancé de la phase 6 à la fin de 0.4, après EasyAdmin et Dompdf, avec des exceptions documentées (dont `symfony/process` CVE-2026-24739, spécifique à Windows). |
 | 2026-11-28 | **`composer audit` en CI** : l'exception `symfony/process` CVE-2026-24739 est retirée, `symfony/process` 7.4.24 (E3) n'étant pas concerné. |
+| 2026-12-01 | **`composer audit` en CI** (remplace les deux lignes du 2026-11-28 ci-dessus) : workflow séparé `.github/workflows/audit.yaml`, job « Audit des dépendances », `composer audit --locked` avec Composer 2.11 ; valeurs par défaut de Composer, soit un échec sur tout avis de sécurité, paquet abandonné ou malveillant ; **aucune exception** (0 avis au 2026-12-01) ; pas de `--ignore-unreachable`, donc Packagist injoignable fait échouer le job. Règle d'exception : [Veille sécurité](#veille-sécurité). |
 | 2026-11-29 | **Retrait du grossiste sans migration intermédiaire** : exception motivée à `CLAUDE.md` § 4 — aucune base de production, migrations héritées non rejouables sur base neuve, migration initiale propre générée depuis les entités en 0.4. Piège : sur une base déjà migrée, `faq.is_wholesale` est `NOT NULL` sans défaut ; `Faq` ne l'écrivant plus, la création d'une FAQ y échouerait. Sans objet après 0.4 ; toute base locale existante est à recréer. |
 | 2026-11-29 | **Pas de redirection des anciennes URL `/grossiste-miel*`** : elles répondent 404. |
 | 2026-11-29 | **Retrait de `HoneyTasting` sans migration intermédiaire** : la table `honey_tasting` et son index unique fonctionnel `uniq_honey_tasting_taster_name_ci` restent orphelins sur toute base locale existante, sans gêne ; aucune table conservée n'en dépend ; ils disparaissent avec la migration initiale propre de la 0.4. |
@@ -141,7 +142,7 @@ Après 0.3, avant la phase 1 qui refond le modèle produit et ses écrans d'admi
 - ⬜ Dompdf 2 → 3 avec recette des factures
   - ✅ Dompdf 3.1.6 : `composer audit` à 0 avis ; recette automatique sur les 3 chemins (e-mail de confirmation, compte client, admin), rendu identique au pixel (2026-12-01)
   - ⬜ Comparaison visuelle des PDF avant et après par Aurélien
-- ⬜ `composer audit` en CI, après EasyAdmin et Dompdf, avec des exceptions documentées
+- ⬜ `composer audit` en CI : job « Audit des dépendances » (`.github/workflows/audit.yaml`), sans exception ; à cocher après une première exécution verte en CI
 - ⬜ Re-passe ciblée du parcours manuel (EasyAdmin, Dompdf, URL renommées)
 
 ## Phase 1 — Catalogue et modèle produit bien-être
@@ -295,9 +296,41 @@ Guide détaillé : `docs/mise-en-production.md`.
   - versions de PHP : [php.net/releases](https://www.php.net/releases/) ;
   - avis de sécurité Symfony : [symfony.com/blog/category/security-advisories](https://symfony.com/blog/category/security-advisories) ;
   - avis GitHub de [php/frankenphp](https://github.com/php/frankenphp/security/advisories) et [caddyserver/caddy](https://github.com/caddyserver/caddy/security/advisories) ;
-  - `composer audit` (dépendances PHP) ;
+  - `composer audit` (dépendances PHP), joué aussi en CI par le job « Audit des dépendances » à chaque PR, à chaque push sur `main` et chaque lundi (un `schedule` ne tourne que sur la branche par défaut) ;
   - reconstruction de l'image avec `--pull` (`docker compose build --pull`) pour récupérer les correctifs de l'image de base.
 - **Versions en place** dans l'image : `docker compose run --rm --no-deps --entrypoint= php sh -c 'php -v; frankenphp version'` (affiche PHP, FrankenPHP et Caddy).
+
+### Exceptions à `composer audit`
+
+Le job « Audit des dépendances » échoue sur tout avis de sécurité, paquet abandonné ou malveillant : ce sont les valeurs par défaut de Composer, et `composer.json` n'en change aucune.
+
+- **Règle** : aucune exception tant qu'un correctif existe ; on met à jour la dépendance. Une exception n'est admise que si l'avis ne s'applique pas à notre usage, ou si aucun correctif n'existe.
+- **Forme** : chaque exception est déclarée dans `composer.json` avec son identifiant et sa raison, puis reprise dans le tableau ci-dessous avec une date de réexamen.
+- **Syntaxe** : `config.policy` ([documentation Composer, « config »](https://getcomposer.org/doc/06-config.md), section `policy`). Pour un avis, `advisories.ignore-id` prend un identifiant CVE, GHSA ou PKSA. Pour un paquet abandonné, `abandoned.ignore` prend un nom de paquet. Exemple (valeurs fictives) :
+
+  ```json
+  "config": {
+      "policy": {
+          "advisories": {
+              "ignore-id": {
+                  "GHSA-xxxx-xxxx-xxxx": "Raison, date de réexamen"
+              }
+          },
+          "abandoned": {
+              "ignore": {
+                  "vendeur/paquet": "Raison, date de réexamen"
+              }
+          }
+      }
+  }
+  ```
+
+- **Forme dépréciée** : ne pas utiliser `config.audit` (`ignore`, `abandoned`…). La documentation de Composer l'indique : « Deprecated. Use `config.policy` instead. All `config.audit` keys are still supported for backwards compatibility but will be removed in a future major version. » Ses clés ne sont plus lues dès que la section `config.policy` correspondante existe.
+- **Version de Composer** : elle n'est pas épinglée dans l'image. `install-php-extensions @composer` installe la dernière version stable au moment de la construction (2.11.3 au 2026-12-01). Le job fixe la version mineure (`tools: composer:2.11` dans `audit.yaml`, dernier correctif 2.11.x) : l'aligner si l'image passe à une nouvelle version mineure.
+
+| Avis | Paquet | Raison | Date de réexamen |
+|---|---|---|---|
+| — | — | Aucune exception | — |
 
 ### Images épinglées
 
@@ -368,3 +401,4 @@ Un tag exact n'est pas immuable : l'éditeur peut le republier (correctifs de la
 | 2026-11-30 | 0.4c : actions personnalisées de l'admin passées en `#[AdminRoute]` (régression worker d'EasyAdmin 4.29.17 : `AdminRouterSubscriber` garde d'une requête à l'autre l'indicateur « déjà traitée », une URL legacy `?crudAction=` servie par un worker déjà passé par une page d'admin perd son contexte → 500). 9 routes ajoutées en GET seul (`debug:router` : 225 → 234, aucune retirée ni modifiée), `entityId` lu dans les attributs de la requête ; méthode, contrôles de rôle et jeton CSRF inchangés. Test de non-régression `CustomActionsWorkerTest` (noyau gardé entre les requêtes, base SQLite ; `pdo_sqlite` ajoutée aux extensions du job CI « PHPUnit & PHPStan ») : 11 échecs sur le code d'avant, 11 OK après ; POST → 405 sur les 9 routes. Suite : 133 tests OK, PHPStan OK. Projet jetable, 9 actions × ADMIN et OPERATOR, avant/après : 1 worker, avant 11 réponses 500 sur 18, après 18 résultats conformes au tableau de la 4.27.5 ; workers par défaut, avant 4 réponses 500 sur 18 (intermittent), après 3 passes × 18 conformes. Dépréciation « méthode sans #[AdminRoute] » : 22 occurrences sur 10 pages d'admin avant, 0 après. Seuls changements visibles : URL des actions (`/admin/<crud>/{entityId}/<action>`), 403 au lieu de 500. Relevés non corrigés, ajoutés en 0.4c (« Actions personnalisées de l'admin »), dont `sendRefundEmail` accessible à un OPERATOR. |
 | 2026-12-01 | 0.4c : `sendRefundEmail` refusé hors ROLE_ADMIN (403 « E-mail de remboursement réservé aux administrateurs. »), contrôle en tête de méthode avant le jeton CSRF, comme `processRefund` ; aucun changement pour ADMIN. Inventaire des 9 actions personnalisées (rôle exigé / lien affiché / rôle voulu) : seul écart de ce type. Base des tests de l'admin extraite dans `AdminWebTestCase` (commit séparé, `CustomActionsWorkerTest` : 11 tests, 26 assertions avant comme après). Test `OrderRefundEmailAccessTest` : OPERATOR avec le jeton de son lien « Expédier » → 403, e-mail non marqué, file vide ; ADMIN → 302 vers la fiche, e-mail marqué, 1 message en file. Contre-épreuve sur le code de main : test OPERATOR en échec (302), test ADMIN OK. Suite : 135 tests, 329 assertions OK, PHPStan OK. Projet jetable, base neuve par scénario : avant, OPERATOR 302 et e-mail dans Mailpit ; après, OPERATOR 403, `refund_email_sent_at` vide, 0 e-mail ; ADMIN 302 et 1 e-mail, avant comme après. |
 | 2026-12-01 | 0.4c : Dompdf 2.0.8 → 3.1.6 (`composer.json` : seule la contrainte de Dompdf change, `^3.1.6`), 7 paquets dans `composer.lock` (`dompdf/dompdf` ; `phenx/php-font-lib` et `phenx/php-svg-lib` remplacés par `dompdf/php-font-lib` et `dompdf/php-svg-lib` 1.0.2 ; `masterminds/html5` 2.10.0 → 2.12.0 ; `sabberworm/php-css-parser` 8.9.0 → 9.5.0), `symfony.lock` et `config/reference.php` inchangés. `composer audit` : 6 → 0 avis, 0 paquet abandonné. Vérifié dans des clones neufs, avant et après : `composer validate`, 135 tests, PHPStan, `lint:twig`, `lint:container`, `lint:yaml`, `cache:warmup` prod. Hors Dompdf, seul `masterminds/html5` sert ailleurs (`symfony/html-sanitizer`, et `symfony/dom-crawler` en dev) : corpus de 17 exemples passé dans les deux nettoyeurs (éditeur, descriptions de catégorie), sortie identique. Factures sur projet jetable (base neuve, logo PNG, commande payée à deux lignes accentuées), par les 3 chemins (pièce jointe de l'e-mail de confirmation via `messenger:consume async` lue dans Mailpit, compte client, admin) : 200 `application/pdf`, `%PDF-1.7`, 1 page A4, texte (`pdftotext`) identique entre chemins et avant/après, rendu à 150 dpi identique au pixel (0 pixel différent), mêmes polices (sous-ensembles DejaVu Sans) et même image ; 43 265 → 43 427 octets. Test `InvoicePdfRendererTest` sans base (en-tête, page, police intégrée, logo intégré ou absent, nom du fichier), vert sur 2.0.8 et 3.1.6, contre-épreuve en échec sur un chemin de logo faussé ; assertion sur `00E9` abandonnée (table ToUnicode en plage identité dans les deux versions). Suite : 139 tests, 349 assertions. Non vérifié : comparaison visuelle par Aurélien (case laissée ouverte), logo SVG, scripts Composer non joués dans le dépôt de travail (`--no-scripts`). Ajouts : logo raster ou SVG converti (phase 2), recette navigateur avec Stripe et Colissimo (phase 3). |
+| 2026-12-01 | 0.4c : `composer audit` en CI. Workflow séparé `.github/workflows/audit.yaml`, job « Audit des dépendances » : `composer audit --locked` sans vendor, setup-php 8.4 avec `tools: composer:2.11`, `permissions: contents: read`, délai de 5 min. Déclencheurs : push sur `main`, `pull_request`, `workflow_dispatch` et chaque lundi à 6 h 17 UTC. Groupe de concurrence distinct de celui de `ci.yaml` (nom du workflow). Valeurs par défaut de Composer 2.11 (échec sur avis, paquet abandonné ou malveillant), aucune exception, `composer.json` inchangé, `ci.yaml` inchangé. Veille sécurité : règle d'exception (`config.policy`, `config.audit` déprécié) et tableau des exceptions (vide). `CLAUDE.md` § 6 : la CI verte inclut l'audit des dépendances. Vérifié : actionlint 1.7.12 sans erreur sur `audit.yaml` et `ci.yaml`. `composer audit --locked` avec Composer 2.11.3, sans vendor : `composer.lock` actuel → code 0 (« No security vulnerability advisories found ») ; contre-épreuve sur le `composer.lock` de `86fb8f5` (Dompdf 2.0.8) → code 1, 6 avis `dompdf/dompdf`. Non vérifié : exécution sur GitHub Actions (case laissée ouverte jusqu'au premier run vert), contre-épreuve en CI après fusion. |
