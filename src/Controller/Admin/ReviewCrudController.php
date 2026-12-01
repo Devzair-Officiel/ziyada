@@ -31,6 +31,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_OPERATOR')]
 class ReviewCrudController extends AbstractCrudController
 {
+    use AdminActionCsrfTrait;
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly AdminUrlGenerator $adminUrlGenerator,
@@ -54,12 +56,12 @@ class ReviewCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
-        $approve = Action::new('approve', 'Approuver', 'fa fa-check')
+        $approve = self::postWithCsrf(Action::new('approve', 'Approuver', 'fa fa-check'))
             ->linkToCrudAction('approveReview')
             ->addCssClass('btn btn-sm btn-success')
             ->displayIf(fn(Review $r) => $r->getStatus() !== ReviewStatus::Approved);
 
-        $reject = Action::new('reject', 'Rejeter', 'fa fa-times')
+        $reject = self::postWithCsrf(Action::new('reject', 'Rejeter', 'fa fa-times'))
             ->linkToCrudAction('rejectReview')
             ->addCssClass('btn btn-sm btn-danger')
             ->displayIf(fn(Review $r) => $r->getStatus() !== ReviewStatus::Rejected);
@@ -159,9 +161,11 @@ class ReviewCrudController extends AbstractCrudController
             ->onlyOnDetail();
     }
 
-    #[AdminRoute('/{entityId}/approve', name: 'approve_review', options: ['methods' => ['GET']])]
+    #[AdminRoute('/{entityId}/approve', name: 'approve_review', options: ['methods' => ['POST']])]
     public function approveReview(AdminContext $context): RedirectResponse
     {
+        $this->denyUnlessValidActionToken($context);
+
         $review = $this->em->getRepository(Review::class)->find(
             $context->getRequest()->attributes->getInt('entityId')
         );
@@ -177,9 +181,11 @@ class ReviewCrudController extends AbstractCrudController
         );
     }
 
-    #[AdminRoute('/{entityId}/reject', name: 'reject_review', options: ['methods' => ['GET']])]
+    #[AdminRoute('/{entityId}/reject', name: 'reject_review', options: ['methods' => ['POST']])]
     public function rejectReview(AdminContext $context): RedirectResponse
     {
+        $this->denyUnlessValidActionToken($context);
+
         $review = $this->em->getRepository(Review::class)->find(
             $context->getRequest()->attributes->getInt('entityId')
         );
