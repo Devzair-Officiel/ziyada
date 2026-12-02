@@ -75,7 +75,7 @@ final class PageCrudController extends AbstractCrudController
         yield FormField::addTab('Contenu')->setIcon('fa fa-file-lines');
         yield IdField::new('id')->hideOnForm();
 
-        yield FormField::addPanel('Informations')
+        yield FormField::addFieldset('Informations')
             ->setIcon('fa fa-pen-to-square');
 
         yield TextField::new('title', 'Titre')
@@ -89,7 +89,7 @@ final class PageCrudController extends AbstractCrudController
             ->setHelp('Généré depuis le titre. Ajuste-le uniquement si nécessaire.');
 
         // Contenu en pleine largeur (12 colonnes)
-        yield FormField::addPanel('Contenu de la page')
+        yield FormField::addFieldset('Contenu de la page')
             ->setIcon('fa fa-align-left')
             ->setHelp('HTML autorisé. Évite les scripts (risque XSS).');
 
@@ -102,7 +102,7 @@ final class PageCrudController extends AbstractCrudController
         // ===== TAB 2 : EMPLACEMENTS =====
         yield FormField::addTab('Emplacements')->setIcon('fa fa-map-marker-alt');
 
-        yield FormField::addPanel('Visibilité')
+        yield FormField::addFieldset('Visibilité')
             ->setIcon('fa fa-eye')
             ->setHelp('Choisis où afficher cette page dans le site.');
 
@@ -117,7 +117,7 @@ final class PageCrudController extends AbstractCrudController
         // ===== TAB 3 : SEO =====
         yield FormField::addTab('SEO')->setIcon('fa fa-magnifying-glass');
 
-        yield FormField::addPanel('Référencement')
+        yield FormField::addFieldset('Référencement')
             ->setIcon('fa fa-globe')
             ->setHelp('Laisse vide pour utiliser les valeurs par défaut (titre et description de la page).');
 

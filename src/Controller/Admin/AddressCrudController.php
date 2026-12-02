@@ -101,7 +101,7 @@ final class AddressCrudController extends AbstractCrudController
 
         
 
-        yield FormField::addPanel('Identification')
+        yield FormField::addFieldset('Identification')
             ->setIcon('fa fa-tag')
             ->setHelp('Nom interne de l’adresse et informations du destinataire.');
 
@@ -122,7 +122,7 @@ final class AddressCrudController extends AbstractCrudController
             ->setColumns(6)
             ->setHelp('Facturation ou livraison.');
 
-        yield FormField::addPanel('Coordonnées')
+        yield FormField::addFieldset('Coordonnées')
             ->setIcon('fa fa-map-marker-alt')
             ->setHelp('Adresse postale utilisée pour les envois et/ou la facturation.');
 
@@ -146,7 +146,7 @@ final class AddressCrudController extends AbstractCrudController
         // ===== TAB 2 : UTILISATEUR =====
         yield FormField::addTab('Utilisateur')->setIcon('fa fa-user');
 
-        yield FormField::addPanel('Rattachement')
+        yield FormField::addFieldset('Rattachement')
             ->setIcon('fa fa-link')
             ->setHelp('Cette adresse appartient à un compte client (obligatoire).');
 
@@ -157,7 +157,7 @@ final class AddressCrudController extends AbstractCrudController
         // ===== TAB 3 : NOTES =====
         yield FormField::addTab('Notes')->setIcon('fa fa-note-sticky');
 
-        yield FormField::addPanel('Détails complémentaires')
+        yield FormField::addFieldset('Détails complémentaires')
             ->setIcon('fa fa-circle-info')
             ->setHelp('Infos de livraison : digicode, étage, bâtiment, consignes…');
 

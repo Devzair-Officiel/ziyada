@@ -11,19 +11,27 @@ use App\Entity\User;
 use App\Enum\FulfillmentStatus;
 use App\Enum\PaymentStatus;
 use App\Service\Invoice\InvoicePdfRenderer;
+use App\Tests\SqliteTestDatabaseTrait;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\Filesystem\Filesystem;
 use Twig\Environment;
 
 /**
- * Facture PDF rendue par Dompdf, sans base de données : gabarit Twig réel, entités en mémoire.
+ * Facture PDF rendue par Dompdf : gabarit Twig réel, entités en mémoire.
+ *
+ * Le rendu Twig calcule les globales du storefront (StorefrontGlobalsExtension), qui interrogent
+ * la base quand leur cache est vide : base SQLite vide, pour que le test ne dépende pas d'un cache
+ * rempli par un test précédent.
  *
  * Le logo du vendeur est lu dans un dossier public temporaire (public/assets/images/setting/),
  * comme celui que remplit l'admin des réglages.
  */
 final class InvoicePdfRendererTest extends KernelTestCase
 {
+    use SqliteTestDatabaseTrait;
+
     private const LOGO_FILENAME = 'logo-test.png';
     private const LOGO_WIDTH = 24;
     private const LOGO_HEIGHT = 8;
@@ -33,7 +41,11 @@ final class InvoicePdfRendererTest extends KernelTestCase
 
     protected function setUp(): void
     {
+        $this->useSqliteTestDatabase();
         self::bootKernel();
+        /** @var EntityManagerInterface $em */
+        $em = self::getContainer()->get('doctrine.orm.entity_manager');
+        $this->createSqliteTestSchema($em);
 
         $this->projectDir = sys_get_temp_dir().'/ziyada-invoice-pdf-'.bin2hex(random_bytes(6));
         $logoDir = $this->projectDir.'/public/assets/images/setting';
@@ -53,6 +65,8 @@ final class InvoicePdfRendererTest extends KernelTestCase
         (new Filesystem())->remove($this->projectDir);
 
         parent::tearDown();
+
+        $this->dropSqliteTestDatabase();
     }
 
     public function testRendersAOnePagePdfWithEmbeddedFont(): void

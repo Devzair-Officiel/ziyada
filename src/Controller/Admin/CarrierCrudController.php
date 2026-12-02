@@ -88,7 +88,7 @@ final class CarrierCrudController extends AbstractCrudController
          * ===========================
          */
         yield FormField::addTab('Infos')->setIcon('fa fa-truck');
-        yield FormField::addPanel('Informations générales')->setIcon('fa fa-pen-to-square');
+        yield FormField::addFieldset('Informations générales')->setIcon('fa fa-pen-to-square');
 
         yield IdField::new('id')->hideOnForm();
         yield TextField::new('name', 'Nom')
@@ -112,7 +112,7 @@ final class CarrierCrudController extends AbstractCrudController
             ->setColumns(4)
             ->setHelp('Activer si ce transporteur permet de choisir un point relais.');
 
-        yield FormField::addPanel('Description')->setIcon('fa fa-align-left');
+        yield FormField::addFieldset('Description')->setIcon('fa fa-align-left');
 
         yield TextEditorField::new('description', 'Description')
             ->setColumns(12)

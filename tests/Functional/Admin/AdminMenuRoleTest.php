@@ -262,14 +262,18 @@ final class AdminMenuRoleTest extends AdminWebTestCase
      */
     private static function menuOf(Crawler $crawler): array
     {
-        return $crawler->filter('#main-menu ul.menu > li')->each(static function (Crawler $item): string {
-            if (str_contains((string) $item->attr('class'), 'menu-header')) {
-                return trim('§ '.trim($item->text('')));
+        $menu = [];
+        $crawler->filter('#main-menu .ea-sidebar-group')->each(static function (Crawler $group) use (&$menu): void {
+            $label = $group->filter('.ea-sidebar-group-label');
+            if ($label->count() > 0) {
+                $menu[] = trim('§ '.trim($label->text('')));
             }
-            $link = $item->filter('a.menu-item-contents');
-
-            return trim($link->filter('.menu-item-label')->text()).' → '.self::relativeUrl((string) $link->attr('href'));
+            $group->filter('a.ea-sidebar-item-link')->each(static function (Crawler $link) use (&$menu): void {
+                $menu[] = trim($link->filter('.ea-sidebar-item-label')->text()).' → '.self::relativeUrl((string) $link->attr('href'));
+            });
         });
+
+        return $menu;
     }
 
     /**
@@ -280,8 +284,8 @@ final class AdminMenuRoleTest extends AdminWebTestCase
     private static function menuEntries(Crawler $crawler): array
     {
         $entries = [];
-        $crawler->filter('#main-menu a.menu-item-contents')->each(static function (Crawler $link) use (&$entries): void {
-            $entries[trim($link->filter('.menu-item-label')->text())] = (string) self::relativeUrl((string) $link->attr('href'));
+        $crawler->filter('#main-menu a.ea-sidebar-item-link')->each(static function (Crawler $link) use (&$entries): void {
+            $entries[trim($link->filter('.ea-sidebar-item-label')->text())] = (string) self::relativeUrl((string) $link->attr('href'));
         });
 
         return $entries;
