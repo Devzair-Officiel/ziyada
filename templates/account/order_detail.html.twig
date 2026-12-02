@@ -89,7 +89,7 @@
 					</div>
 
 					{# Expéditions #}
-					{% set shipments = order.shipments %}
+					{% set shipments = order.usableShipments %}
 					{% if shipments|length > 0 %}
 						{% for shipment in shipments %}
 						<div class="nide-account__panel" style="margin-top:1.25rem">

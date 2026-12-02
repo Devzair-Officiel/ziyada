@@ -39,7 +39,10 @@ final readonly class SendShippedEmailMessageHandler
             return;
         }
 
-        $shipment = $order->getShipments()->last() ?: null;
+        // Expédition utilisable la plus récente : jamais une tentative d'étiquette échouée. Aucune
+        // → e-mail sans bloc de suivi (le gabarit teste shipment).
+        $shipments = $order->getUsableShipments();
+        $shipment = [] === $shipments ? null : $shipments[array_key_last($shipments)];
 
         $email = (new TemplatedEmail())
             ->from(new Address($this->mailFromAddress, $this->mailFromName))

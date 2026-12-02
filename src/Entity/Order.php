@@ -299,6 +299,17 @@ class Order
         return $this;
     }
 
+    /**
+     * Commande expédiable depuis l'admin : bouton « Expédier » et contrôle serveur de
+     * OrderCrudController::shipOrder. Liste blanche : un nouveau statut n'est pas expédiable par défaut.
+     */
+    public function isShippable(): bool
+    {
+        return PaymentStatus::Paye === $this->paymentStatus
+            && \in_array($this->fulfillmentStatus, [FulfillmentStatus::Brouillon, FulfillmentStatus::Preparation], true)
+            && null !== $this->carrier;
+    }
+
     public function getCarrier(): ?Carrier
     {
         return $this->carrier;
@@ -552,6 +563,26 @@ class Order
     public function getShipments(): Collection
     {
         return $this->shipments;
+    }
+
+    /**
+     * Expéditions utilisables (Shipment::hasTrackingNumber()), de la plus ancienne à la plus récente
+     * (date de création, puis identifiant) : les tentatives d'étiquette échouées sont exclues.
+     *
+     * @return list<Shipment>
+     */
+    public function getUsableShipments(): array
+    {
+        $shipments = array_values(array_filter(
+            $this->shipments->toArray(),
+            static fn (Shipment $shipment): bool => $shipment->hasTrackingNumber(),
+        ));
+        usort(
+            $shipments,
+            static fn (Shipment $a, Shipment $b): int => [$a->getCreatedAt(), $a->getId()] <=> [$b->getCreatedAt(), $b->getId()],
+        );
+
+        return $shipments;
     }
 
     public function addShipments(Shipment $shipments): static

@@ -208,6 +208,25 @@ class Shipment
     public function getLabelUrl(): ?string { return $this->labelUrl; }
     public function setLabelUrl(?string $labelUrl): static { $this->labelUrl = $labelUrl; return $this; }
 
+    /**
+     * Expédition utilisable : numéro de suivi renseigné (étiquette créée, ou « À renseigner » du
+     * transporteur manuel). Une tentative d'étiquette échouée n'en a pas (ShipmentService::createLabel).
+     */
+    public function hasTrackingNumber(): bool
+    {
+        return null !== $this->trackingNumber && '' !== trim($this->trackingNumber);
+    }
+
+    /**
+     * Étiquette transporteur créée : numéro de suivi et étiquette renseignés ensemble, seulement en
+     * cas de succès (ShipmentService::fillColissimo). Indépendant de errorMessage, que la
+     * synchronisation du suivi écrit aussi sur une expédition valide.
+     */
+    public function hasLabel(): bool
+    {
+        return $this->hasTrackingNumber() && null !== $this->labelUrl && '' !== trim($this->labelUrl);
+    }
+
     public function getWeightGrams(): ?int { return $this->weightGrams; }
     public function setWeightGrams(?int $weightGrams): static { $this->weightGrams = $weightGrams; return $this; }
 
