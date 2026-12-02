@@ -6,9 +6,7 @@ use App\Controller\Admin\ContactCrudController;
 use App\Entity\Page;
 use App\Entity\User;
 use App\Entity\Order;
-use App\Entity\Address;
 use App\Entity\Carrier;
-use App\Entity\Contact;
 use App\Entity\Product;
 use App\Entity\Setting;
 use App\Entity\Sliders;
@@ -17,29 +15,33 @@ use App\Entity\PaymentMethod;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use App\Controller\Admin\Dashboard\DashboardMetricsProvider;
-use App\Entity\Blog;
-use App\Entity\Faq;
-use App\Entity\FaqLink;
-use App\Entity\Invoice;
 use App\Entity\Review;
-use App\Entity\AuditLog;
-use App\Entity\Shipment;
 use App\Enum\PaymentStatus;
 use App\Enum\ReviewStatus;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Menu\CrudMenuItem;
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Controller\CrudControllerInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Menu\MenuItemInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Point d'entrée principal du back-office EasyAdmin, affiche le tableau de bord
  * avec les métriques clés (commandes, chiffre d'affaires, clients) et configure le menu de navigation.
+ *
+ * Les droits du menu et des liens du tableau de bord viennent du contrôleur cible (requiredRole()) :
+ * une entrée ou un lien n'est affiché qu'au compte que la cible accepte.
  */
 #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
 final class DashboardController extends AbstractDashboardController
 {
+    /** Rôle de l'access_control ^/admin (config/packages/security.yaml). */
+    private const ADMIN_AREA_ROLE = 'ROLE_OPERATOR';
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly AdminUrlGenerator $adminUrlGenerator,
@@ -63,7 +65,9 @@ final class DashboardController extends AbstractDashboardController
 
         $urls = [
             'products'          => (clone $this->adminUrlGenerator)->setController(ProductCrudController::class)->generateUrl(),
-            'users' => (clone $this->adminUrlGenerator)->setController(UserCrudController::class)->generateUrl(),
+            'users' => $this->isGranted($this->requiredRole(UserCrudController::class))
+                ? (clone $this->adminUrlGenerator)->setController(UserCrudController::class)->generateUrl()
+                : null,
             'orders' => (clone $this->adminUrlGenerator)->setController(OrderCrudController::class)->generateUrl(),
             'categories' => (clone $this->adminUrlGenerator)->setController(CategoryCrudController::class)->generateUrl(),
             'pages' => (clone $this->adminUrlGenerator)->setController(PageCrudController::class)->generateUrl(),
@@ -71,10 +75,13 @@ final class DashboardController extends AbstractDashboardController
             'paymentMethods' => (clone $this->adminUrlGenerator)->setController(PaymentMethodCrudController::class)->generateUrl(),
             'carriers' => (clone $this->adminUrlGenerator)->setController(CarrierCrudController::class)->generateUrl(),
             'contacts' => (clone $this->adminUrlGenerator)->setController(ContactCrudController::class)->generateUrl(),
-            'settings_index' => (clone $this->adminUrlGenerator)->setController(SettingCrudController::class)->generateUrl(),
         ];
 
-        $urls['settings_edit'] = $setting
+        $canManageSettings = $this->isGranted($this->requiredRole(SettingCrudController::class));
+        $urls['settings_index'] = $canManageSettings
+            ? (clone $this->adminUrlGenerator)->setController(SettingCrudController::class)->generateUrl()
+            : null;
+        $urls['settings_edit'] = $canManageSettings && $setting
             ? (clone $this->adminUrlGenerator)
             ->setController(SettingCrudController::class)
             ->setAction('edit')
@@ -142,81 +149,114 @@ final class DashboardController extends AbstractDashboardController
                 ->andWhere('p.stock > 0')->andWhere('p.stock <= 5')
                 ->getQuery()->getSingleScalarResult();
 
-        $isAdmin    = $this->isGranted('ROLE_ADMIN');
-        $isOperator = $this->isGranted('ROLE_OPERATOR');
-
         yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
 
-        // ── Catalogue ──────────────────────────────────────────────────────────
-        yield MenuItem::section('Catalogue');
-
-        $productsItem = MenuItem::linkToCrud('Produits', 'fa fa-box', Product::class);
+        $productsItem = $this->crudLink(ProductCrudController::class, 'Produits', 'fa fa-box');
         if ($lowStockCount > 0) {
             $productsItem->setBadge($lowStockCount, 'warning');
         }
-        yield $productsItem;
+        yield from $this->section('Catalogue', [
+            $productsItem,
+            $this->crudLink(CategoryCrudController::class, 'Catégories', 'fa fa-tags'),
+        ]);
 
-        if ($isAdmin) {
-            yield MenuItem::linkToCrud('Catégories', 'fa fa-tags', Category::class);
-        }
+        yield from $this->section('Contenu', [
+            $this->crudLink(PageCrudController::class, 'Pages', 'fa fa-file'),
+            $this->crudLink(SlidersCrudController::class, 'Sliders', 'fa fa-image'),
+            $this->crudLink(BlogCrudController::class, 'Blog', 'fas fa-code'),
+            $this->crudLink(FaqCrudController::class, 'FAQ', 'fa fa-circle-question'),
+            $this->crudLink(FaqLinkCrudController::class, 'Liens utiles FAQ', 'fa fa-link'),
+        ]);
 
-        // ── Contenu (admin uniquement) ─────────────────────────────────────────
-        if ($isAdmin) {
-            yield MenuItem::section('Contenu');
-            yield MenuItem::linkToCrud('Pages', 'fa fa-file', Page::class);
-            yield MenuItem::linkToCrud('Sliders', 'fa fa-image', Sliders::class);
-            yield MenuItem::linkToCrud('Blog', 'fas fa-code', Blog::class);
-            yield MenuItem::linkToCrud('FAQ', 'fa fa-circle-question', Faq::class);
-            yield MenuItem::linkToCrud('Liens utiles FAQ', 'fa fa-link', FaqLink::class);
-        }
-
-        // ── Vente ──────────────────────────────────────────────────────────────
-        yield MenuItem::section('Vente');
-
-        $ordersItem = MenuItem::linkToCrud('Commandes', 'fas fa-shopping-cart', Order::class);
+        $ordersItem = $this->crudLink(OrderCrudController::class, 'Commandes', 'fas fa-shopping-cart');
         if ($pendingOrders > 0) {
             $ordersItem->setBadge($pendingOrders, 'danger');
         }
-        yield $ordersItem;
-        yield MenuItem::linkToCrud('Expéditions', 'fa fa-truck-fast', Shipment::class);
+        yield from $this->section('Vente', [
+            $ordersItem,
+            $this->crudLink(ShipmentCrudController::class, 'Expéditions', 'fa fa-truck-fast'),
+            $this->crudLink(InvoiceCrudController::class, 'Factures', 'fa fa-file-invoice'),
+            $this->crudLink(PaymentMethodCrudController::class, 'Modes de paiement', 'fa fa-credit-card'),
+            $this->crudLink(CarrierCrudController::class, 'Transporteurs', 'fa fa-truck'),
+        ]);
 
-        if ($isAdmin) {
-            yield MenuItem::linkToCrud('Factures', 'fa fa-file-invoice', Invoice::class);
-            yield MenuItem::linkToCrud('Modes de paiement', 'fa fa-credit-card', PaymentMethod::class);
-            yield MenuItem::linkToCrud('Transporteurs', 'fa fa-truck', Carrier::class);
-        }
-
-        // ── Avis ───────────────────────────────────────────────────────────────
-        yield MenuItem::section('Avis');
-
-        $reviewsItem = MenuItem::linkToCrud('Avis clients', 'fa fa-star', Review::class);
+        $reviewsItem = $this->crudLink(ReviewCrudController::class, 'Avis clients', 'fa fa-star');
         if ($pendingReviews > 0) {
             $reviewsItem->setBadge($pendingReviews, 'warning');
         }
-        yield $reviewsItem;
+        yield from $this->section('Avis', [$reviewsItem]);
 
-        // ── Utilisateurs ───────────────────────────────────────────────────────
-        yield MenuItem::section('Utilisateurs');
+        yield from $this->section('Utilisateurs', [
+            $this->crudLink(UserCrudController::class, 'Utilisateurs', 'fa fa-users'),
+            $this->crudLink(AddressCrudController::class, 'Adresses', 'fas fa-address-card'),
+            $this->crudLink(ContactCrudController::class, 'Messages', 'fas fa-envelope'),
+        ]);
 
-        if ($isAdmin) {
-            yield MenuItem::linkToCrud('Utilisateurs', 'fa fa-users', User::class);
-            yield MenuItem::linkToCrud('Adresses', 'fas fa-address-card', Address::class);
+        yield from $this->section('Configuration', [
+            $this->crudLink(SettingCrudController::class, 'Réglages', 'fa fa-gear'),
+        ]);
+
+        yield from $this->section('Audit', [
+            $this->crudLink(AuditLogCrudController::class, 'Journal d\'audit', 'fa fa-shield-halved'),
+        ]);
+
+        yield from $this->section('', [
+            MenuItem::linkToRoute('Guide d\'utilisation', 'fa fa-circle-question', 'admin_guide')
+                ->setPermission($this->requiredRole(GuideController::class)),
+        ]);
+    }
+
+    /**
+     * Entrée vers la liste d'un CRUD, visible des seuls comptes que ce CRUD accepte.
+     *
+     * @param class-string<CrudControllerInterface> $controllerFqcn
+     */
+    private function crudLink(string $controllerFqcn, string $label, string $icon): CrudMenuItem
+    {
+        return MenuItem::linkToCrud($label, $icon, $controllerFqcn::getEntityFqcn())
+            ->setPermission($this->requiredRole($controllerFqcn));
+    }
+
+    /**
+     * Titre de section suivi de ses entrées, omis (avec elles) quand le compte n'a droit à aucune.
+     *
+     * @param list<MenuItemInterface> $items
+     *
+     * @return iterable<MenuItemInterface>
+     */
+    private function section(string $label, array $items): iterable
+    {
+        $granted = array_filter(
+            $items,
+            fn (MenuItemInterface $item): bool => $this->isGranted($item->getAsDto()->getPermission()),
+        );
+        if ([] === $granted) {
+            return;
         }
-        yield MenuItem::linkToCrud('Messages', 'fas fa-envelope', Contact::class);
 
-        // ── Configuration (admin uniquement) ──────────────────────────────────
-        if ($isAdmin) {
-            yield MenuItem::section('Configuration');
-            yield MenuItem::linkToCrud('Réglages', 'fa fa-gear', Setting::class);
+        yield MenuItem::section($label);
+        yield from $granted;
+    }
+
+    /**
+     * Rôle exigé par un contrôleur de l'admin : celui de son #[IsGranted] de classe, sinon
+     * ADMIN_AREA_ROLE. Un #[IsGranted] qui ne se réduit pas à un rôle (expression, sujet, plusieurs
+     * attributs) est refusé plutôt que deviné.
+     *
+     * @param class-string $controllerFqcn
+     */
+    private function requiredRole(string $controllerFqcn): string
+    {
+        $attributes = (new \ReflectionClass($controllerFqcn))->getAttributes(IsGranted::class);
+        if ([] === $attributes) {
+            return self::ADMIN_AREA_ROLE;
         }
 
-        // ── Audit (admin uniquement) ───────────────────────────────────────────
-        if ($isAdmin) {
-            yield MenuItem::section('Audit');
-            yield MenuItem::linkToCrud('Journal d\'audit', 'fa fa-shield-halved', AuditLog::class);
+        $isGranted = $attributes[0]->newInstance();
+        if (1 !== \count($attributes) || !\is_string($isGranted->attribute) || null !== $isGranted->subject) {
+            throw new \LogicException(sprintf('Le #[IsGranted] de %s ne se réduit pas à un rôle : DashboardController::requiredRole() ne sait pas le lire.', $controllerFqcn));
         }
 
-        yield MenuItem::section('');
-        yield MenuItem::linkToRoute('Guide d\'utilisation', 'fa fa-circle-question', 'admin_guide');
+        return $isGranted->attribute;
     }
 }
