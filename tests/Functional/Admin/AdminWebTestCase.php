@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Admin;
 
 use App\Entity\User;
+use App\Tests\SqliteTestDatabaseTrait;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Tools\SchemaTool;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -17,9 +17,8 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 /**
  * Base des tests fonctionnels de l'admin.
  *
- * Base SQLite dans un fichier temporaire, forcée pour ces tests (le job PHPUnit de la CI n'a pas
- * de PostgreSQL). Le client garde le même noyau entre les requêtes (disableReboot), comme un
- * worker FrankenPHP.
+ * Base SQLite dans un fichier temporaire (SqliteTestDatabaseTrait). Le client garde le même
+ * noyau entre les requêtes (disableReboot), comme un worker FrankenPHP.
  *
  * Les dépréciations font échouer les tests (failOnDeprecation) : une classe qui en tolère une
  * le déclare elle-même avec #[IgnoreDeprecations], attribut que PHPUnit ne lit pas sur la
@@ -27,18 +26,14 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
  */
 abstract class AdminWebTestCase extends WebTestCase
 {
+    use SqliteTestDatabaseTrait;
+
     protected KernelBrowser $client;
     protected EntityManagerInterface $em;
-    private string $dbFile;
-    /** @var array<string, mixed> */
-    private array $previousDatabaseUrl = [];
 
     protected function setUp(): void
     {
-        $this->dbFile = (string) tempnam(sys_get_temp_dir(), 'ziyada-admin-worker-');
-        $url = 'sqlite:///'.$this->dbFile;
-        $this->previousDatabaseUrl = ['env' => $_ENV['DATABASE_URL'] ?? null, 'server' => $_SERVER['DATABASE_URL'] ?? null];
-        $_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'] = $url;
+        $this->useSqliteTestDatabase();
 
         $this->client = self::createClient();
         $this->client->disableReboot();
@@ -46,21 +41,14 @@ abstract class AdminWebTestCase extends WebTestCase
         /** @var EntityManagerInterface $em */
         $em = self::getContainer()->get('doctrine.orm.entity_manager');
         $this->em = $em;
-        (new SchemaTool($em))->createSchema($em->getMetadataFactory()->getAllMetadata());
+        $this->createSqliteTestSchema($em);
     }
 
     protected function tearDown(): void
     {
         parent::tearDown();
 
-        foreach (['env' => '_ENV', 'server' => '_SERVER'] as $key => $global) {
-            if (null === $this->previousDatabaseUrl[$key]) {
-                unset($GLOBALS[$global]['DATABASE_URL']);
-            } else {
-                $GLOBALS[$global]['DATABASE_URL'] = $this->previousDatabaseUrl[$key];
-            }
-        }
-        @unlink($this->dbFile);
+        $this->dropSqliteTestDatabase();
     }
 
     protected function createUser(string $role): User
