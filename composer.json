@@ -13,7 +13,7 @@
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.6",
         "dompdf/dompdf": "^3.1.6",
-        "easycorp/easyadmin-bundle": "^4.29.18",
+        "easycorp/easyadmin-bundle": "^5.10.4",
         "intervention/image": "^4.0",
         "karser/karser-recaptcha3-bundle": "^0.3.0",
         "knpuniversity/oauth2-client-bundle": "^2.20",
@@ -47,7 +47,7 @@
         "symfony/yaml": "7.4.*",
         "symfonycasts/reset-password-bundle": "^1.25",
         "symfonycasts/verify-email-bundle": "^1.18",
-        "twig/extra-bundle": "^2.12|^3.0",
+        "twig/extra-bundle": "^2.12|^3.31",
         "twig/intl-extra": "^3.31",
         "twig/string-extra": "^3.22",
         "twig/twig": "^2.12|^3.31.1"
