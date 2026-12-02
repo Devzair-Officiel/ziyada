@@ -10,7 +10,6 @@ use App\Entity\Setting;
 use App\Enum\FulfillmentStatus;
 use App\Enum\PaymentStatus;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
@@ -20,10 +19,9 @@ use Symfony\Component\DomCrawler\Crawler;
  * Les entrées et les liens contrôlés sont lus dans le HTML, pas dans une liste du test : une entrée
  * ou un lien ajouté plus tard fait échouer le test tant que sa cible refuse le rôle qui le voit.
  *
- * Base SQLite et dépréciation linkToCrud ignorée : voir AdminWebTestCase. Métriques du tableau de
- * bord en cache : voir DashboardMetricsCacheTrait.
+ * Base SQLite : voir AdminWebTestCase. Métriques du tableau de bord en cache : voir
+ * DashboardMetricsCacheTrait.
  */
-#[IgnoreDeprecations('MenuItem::linkToCrud\\(\\)')]
 final class AdminMenuRoleTest extends AdminWebTestCase
 {
     use DashboardMetricsCacheTrait;

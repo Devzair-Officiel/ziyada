@@ -12,7 +12,6 @@ use App\Entity\Product;
 use App\Entity\Review;
 use App\Enum\ReviewStatus;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 
 /**
  * Actions personnalisées de l'admin en mode worker (FrankenPHP).
@@ -23,9 +22,8 @@ use PHPUnit\Framework\Attributes\IgnoreDeprecations;
  * requêtes (disableReboot), comme un worker ; les actions doivent passer par leurs routes
  * #[AdminRoute].
  *
- * Base SQLite et dépréciation ignorée : voir AdminWebTestCase.
+ * Base SQLite : voir AdminWebTestCase.
  */
-#[IgnoreDeprecations('MenuItem::linkToCrud\\(\\)')]
 final class CustomActionsWorkerTest extends AdminWebTestCase
 {
     private const UNKNOWN_ID = 999999;

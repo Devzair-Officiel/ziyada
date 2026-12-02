@@ -17,7 +17,6 @@ use App\Service\Carrier\ColissimoClient;
 use App\Service\Carrier\ColissimoTrackingService;
 use App\Service\Carrier\ShipmentService;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -34,9 +33,8 @@ use Symfony\Component\Messenger\MessageBusInterface;
  *   création ; une étiquette existante n'est jamais recréée.
  *
  * Colissimo est simulé (MockHttpClient) : chaque appel consomme la réponse suivante de
- * $colissimoOutcomes, succès par défaut. Base SQLite et dépréciation linkToCrud : voir AdminWebTestCase.
+ * $colissimoOutcomes, succès par défaut. Base SQLite : voir AdminWebTestCase.
  */
-#[IgnoreDeprecations('MenuItem::linkToCrud\\(\\)')]
 final class OrderShipOrderTest extends AdminWebTestCase
 {
     use OrderAdminTestTrait;

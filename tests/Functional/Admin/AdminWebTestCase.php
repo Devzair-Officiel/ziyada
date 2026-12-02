@@ -20,9 +20,8 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
  * de PostgreSQL). Le client garde le même noyau entre les requêtes (disableReboot), comme un
  * worker FrankenPHP.
  *
- * Le menu de l'admin utilise encore MenuItem::linkToCrud() (dépréciation suivie dans
- * docs/PLAN.md, migration EasyAdmin 5) : chaque classe de test l'ignore avec
- * #[IgnoreDeprecations('MenuItem::linkToCrud\\(\\)')], attribut que PHPUnit ne lit pas sur la
+ * Les dépréciations font échouer les tests (failOnDeprecation) : une classe qui en tolère une
+ * le déclare elle-même avec #[IgnoreDeprecations], attribut que PHPUnit ne lit pas sur la
  * classe parente.
  */
 abstract class AdminWebTestCase extends WebTestCase

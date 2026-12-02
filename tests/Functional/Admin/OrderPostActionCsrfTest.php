@@ -13,7 +13,6 @@ use App\Enum\PaymentStatus;
 use App\Security\AdminActionCsrf;
 use App\Service\Carrier\ColissimoClient;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use Psr\Log\NullLogger;
 use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
@@ -31,9 +30,8 @@ use Symfony\Component\HttpClient\Response\MockResponse;
  * refus ne doit en faire aucun. Stripe passe par le client HTTP global de la librairie
  * (ApiRequestor::setHttpClient()), remis à zéro avec la clé d'API avant et après chaque test.
  *
- * Base SQLite et dépréciation linkToCrud ignorée : voir AdminWebTestCase.
+ * Base SQLite : voir AdminWebTestCase.
  */
-#[IgnoreDeprecations('MenuItem::linkToCrud\\(\\)')]
 final class OrderPostActionCsrfTest extends AdminWebTestCase
 {
     use OrderAdminTestTrait;

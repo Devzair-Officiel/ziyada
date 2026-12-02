@@ -20,7 +20,7 @@ use App\Enum\PaymentStatus;
 use App\Enum\ReviewStatus;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Menu\CrudMenuItem;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Menu\ControllerMenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Controller\CrudControllerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Menu\MenuItemInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
@@ -211,9 +211,9 @@ final class DashboardController extends AbstractDashboardController
      *
      * @param class-string<CrudControllerInterface> $controllerFqcn
      */
-    private function crudLink(string $controllerFqcn, string $label, string $icon): CrudMenuItem
+    private function crudLink(string $controllerFqcn, string $label, string $icon): ControllerMenuItem
     {
-        return MenuItem::linkToCrud($label, $icon, $controllerFqcn::getEntityFqcn())
+        return MenuItem::linkTo($controllerFqcn, $label, $icon)
             ->setPermission($this->requiredRole($controllerFqcn));
     }
 
