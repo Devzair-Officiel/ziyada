@@ -146,15 +146,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         // guarantee every user at least has ROLE_USER
         $roles[] = 'ROLE_USER';
 
-        return array_unique($roles);
+        return array_values(array_unique($roles));
     }
 
     /**
-     * @param list<string> $roles
+     * Toujours enregistrés en liste JSON (valeurs sans clés), quelle que soit la source : un
+     * champ à choix multiples renvoie un tableau indexé par les options cochées ({"1":"ROLE_USER"}).
+     *
+     * @param array<array-key, string> $roles
      */
     public function setRoles(array $roles): static
     {
-        $this->roles = $roles;
+        $this->roles = array_values(array_unique($roles));
 
         return $this;
     }

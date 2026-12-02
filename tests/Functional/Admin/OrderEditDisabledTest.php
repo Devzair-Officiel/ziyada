@@ -18,7 +18,6 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Contracts\Cache\CacheInterface;
 
 /**
  * Les statuts d'une commande ne changent que par les actions (expédier, rembourser), le suivi du
@@ -35,15 +34,12 @@ use Symfony\Contracts\Cache\CacheInterface;
 #[IgnoreDeprecations('MenuItem::linkToCrud\\(\\)|FormField::addPanel\\(\\)')]
 final class OrderEditDisabledTest extends AdminWebTestCase
 {
+    use DashboardMetricsCacheTrait;
     use OrderAdminTestTrait;
-
-    private const DASHBOARD_METRICS_CACHE_KEY = 'admin.dashboard.metrics';
 
     protected function tearDown(): void
     {
-        /** @var CacheInterface $cache */
-        $cache = self::getContainer()->get('cache.app');
-        $cache->delete(self::DASHBOARD_METRICS_CACHE_KEY);
+        $this->clearDashboardMetrics();
 
         parent::tearDown();
     }
@@ -213,40 +209,21 @@ final class OrderEditDisabledTest extends AdminWebTestCase
         self::assertNull($order->getPaidAt());
     }
 
-    /**
-     * Les métriques du tableau de bord passent par du SQL propre à PostgreSQL (séries par jour) :
-     * en SQLite, elles sont mises en cache d'avance, sous la clé de DashboardMetricsProvider, avec
-     * la commande dans les « dernières commandes ». L'URL de la ligne reste calculée par
-     * DashboardController.
-     */
+    /** Tableau de bord en cache (voir DashboardMetricsCacheTrait), la commande dans les « dernières commandes ». */
     private function cacheDashboardMetricsWithRecentOrder(int $orderId): void
     {
-        /** @var CacheInterface $cache */
-        $cache = self::getContainer()->get('cache.app');
-        $cache->delete(self::DASHBOARD_METRICS_CACHE_KEY);
-        $cache->get(self::DASHBOARD_METRICS_CACHE_KEY, static fn (): array => [
-            'kpis' => [
-                'paid30' => 0, 'paid30Trend' => null, 'revenue30Cents' => 0, 'revenue30Trend' => null,
-                'pendingPayments' => 1, 'failedPayments' => 0, 'refundedPayments' => 0,
-                'toShip' => 0, 'fulfillment' => [], 'usersThisMonth' => 0,
-            ],
-            'recentOrders' => [[
-                'id' => $orderId,
-                'email' => 'role_user@example.test',
-                'orderReference' => null,
-                'totalCents' => 0,
-                'currency' => 'EUR',
-                'paymentStatus' => PaymentStatus::Attente->value,
-                'paymentStatusLabel' => PaymentStatus::Attente->label(),
-                'fulfillmentStatus' => FulfillmentStatus::Brouillon->value,
-                'fulfillmentStatusLabel' => FulfillmentStatus::Brouillon->label(),
-                'paidAt' => null,
-            ]],
-            'lowStock' => [],
-            'lowStockCount' => 0,
-            'recentImportantContacts' => [],
-            'charts' => ['labels' => [], 'paidCount' => [], 'paidRevenueCents' => []],
-        ]);
+        $this->cacheDashboardMetrics([[
+            'id' => $orderId,
+            'email' => 'role_user@example.test',
+            'orderReference' => null,
+            'totalCents' => 0,
+            'currency' => 'EUR',
+            'paymentStatus' => PaymentStatus::Attente->value,
+            'paymentStatusLabel' => PaymentStatus::Attente->label(),
+            'fulfillmentStatus' => FulfillmentStatus::Brouillon->value,
+            'fulfillmentStatusLabel' => FulfillmentStatus::Brouillon->label(),
+            'paidAt' => null,
+        ]]);
     }
 
     /**

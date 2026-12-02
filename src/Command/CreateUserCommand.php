@@ -52,7 +52,7 @@ class CreateUserCommand extends Command
 
         // ── Mot de passe ─────────────────────────────────────────────────────
         $plainPassword = $io->askHidden('Mot de passe (masqué)', function (?string $value): string {
-            if (empty($value) || strlen($value) < 8) {
+            if (empty($value) || mb_strlen($value) < 8) {
                 throw new \RuntimeException('Le mot de passe doit contenir au moins 8 caractères.');
             }
             return $value;

@@ -7,6 +7,8 @@ use App\Entity\Order;
 use App\Entity\User;
 use App\Entity\Wishlist;
 use App\Enum\Civility;
+use App\Enum\UserRole;
+use App\Security\UserAccountVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
@@ -34,10 +36,17 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 /**
  * Contrôleur EasyAdmin pour la gestion des comptes utilisateurs (clients et administrateurs).
  * Accessible uniquement aux super administrateurs.
+ *
+ * Un super administrateur ne se crée que par la commande app:create-user : l'écran ne propose
+ * pas ce rôle, ne le retire pas (champ des rôles désactivé sur sa fiche) et ne supprime pas son
+ * compte (UserAccountVoter). Personne ne supprime son propre compte, ni un compte qui a des
+ * commandes.
  */
 #[IsGranted('ROLE_SUPER_ADMIN')]
 final class UserCrudController extends AbstractCrudController
 {
+    private const PASSWORD_MIN_LENGTH = 8;
+
     public function __construct(
         private readonly UserPasswordHasherInterface $passwordHasher,
     ) {}
@@ -64,7 +73,9 @@ final class UserCrudController extends AbstractCrudController
         return $actions
             ->add(Crud::PAGE_INDEX, Action::DETAIL)
             ->add(Crud::PAGE_EDIT, Action::DETAIL)
-            ->add(Crud::PAGE_EDIT, Action::INDEX);
+            ->add(Crud::PAGE_EDIT, Action::INDEX)
+            ->disable(Action::BATCH_DELETE)
+            ->setPermission(Action::DELETE, UserAccountVoter::DELETE);
     }
 
     public function configureFields(string $pageName): iterable
@@ -160,26 +171,55 @@ final class UserCrudController extends AbstractCrudController
                 'constraints' => $isNew
                     ? [
                         new NotBlank(message: 'Veuillez saisir un mot de passe.'),
-                        new Length(min: 6, max: 4096, minMessage: 'Minimum {{ limit }} caractères.'),
+                        new Length(min: self::PASSWORD_MIN_LENGTH, max: 4096, minMessage: 'Minimum {{ limit }} caractères.'),
                     ]
                     : [
-                        new Length(min: 6, max: 4096, minMessage: 'Minimum {{ limit }} caractères.'),
+                        new Length(min: self::PASSWORD_MIN_LENGTH, max: 4096, minMessage: 'Minimum {{ limit }} caractères.'),
                     ],
             ])
-            ->setHelp($isNew ? 'Minimum 6 caractères.' : 'Laisse vide pour conserver le mot de passe actuel.')
+            ->setHelp($isNew
+                ? sprintf('Minimum %d caractères.', self::PASSWORD_MIN_LENGTH)
+                : sprintf('Laisse vide pour conserver le mot de passe actuel (sinon, minimum %d caractères).', self::PASSWORD_MIN_LENGTH))
             ->onlyOnForms();
 
         yield FormField::addTab('Droits')->setIcon('fa fa-user-gear');
         yield FormField::addFieldset('Rôles & permissions')->setIcon('fa fa-key')->collapsible();
-        yield ChoiceField::new('roles', 'Rôles')
+        $isSuperAdmin = $this->isEditedUserSuperAdmin();
+        $roles = ChoiceField::new('roles', 'Rôles')
             ->allowMultipleChoices()
             ->renderExpanded(false)
-            ->setChoices([
-                'Utilisateur' => 'ROLE_USER',
-                'Opérateur (stock, commandes, expéditions, avis, messages)' => 'ROLE_OPERATOR',
-                'Admin' => 'ROLE_ADMIN',
-            ])
-            ->setHelp('Attention : les rôles donnent accès à des fonctionnalités sensibles.');
+            ->setChoices($this->getRoleChoices($isSuperAdmin));
+        if ($isSuperAdmin) {
+            // Champ désactivé : le formulaire ignore la valeur soumise (Form::submit()), un POST
+            // forgé ne peut donc ni retirer ni modifier les rôles d'un super administrateur.
+            yield $roles
+                ->setDisabled()
+                ->setHelp('Les rôles d\'un super administrateur ne se modifient pas depuis l\'admin.');
+
+            return;
+        }
+
+        yield $roles->setHelp('Opérateur : stock, commandes, expéditions, avis, messages. Attention : les rôles donnent accès à des fonctionnalités sensibles.');
+    }
+
+    /**
+     * Les commandes d'un client sont supprimées en cascade avec son compte (avec leurs factures) :
+     * un compte qui a des commandes ne se supprime pas. Appelée par EasyAdmin après le contrôle des
+     * droits (UserAccountVoter) et du jeton CSRF : une seule requête de comptage, au moment de la
+     * suppression.
+     */
+    public function deleteEntity(EntityManagerInterface $entityManager, $entityInstance): void
+    {
+        if ($entityInstance instanceof User && $entityManager->getRepository(Order::class)->count(['user' => $entityInstance]) > 0) {
+            $this->addFlash('danger', sprintf(
+                'Le compte %s a des commandes : il ne peut pas être supprimé (les commandes et les factures doivent être conservées).',
+                $entityInstance->getEmail(),
+            ));
+
+            return;
+        }
+
+        parent::deleteEntity($entityManager, $entityInstance);
     }
 
     public function persistEntity(EntityManagerInterface $entityManager, $entityInstance): void
@@ -227,6 +267,31 @@ final class UserCrudController extends AbstractCrudController
         if (is_string($plainPassword) && $plainPassword !== '') {
             $user->setPassword($this->passwordHasher->hashPassword($user, $plainPassword));
         }
+    }
+
+    /**
+     * Rôles proposés : ceux de UserRole, sans super administrateur (affiché seulement sur la fiche
+     * d'un super administrateur, où le champ est désactivé).
+     *
+     * @return array<string, string>
+     */
+    private function getRoleChoices(bool $includeSuperAdmin): array
+    {
+        $choices = [];
+        foreach (UserRole::cases() as $role) {
+            if (UserRole::SuperAdmin !== $role || $includeSuperAdmin) {
+                $choices[$role->label()] = $role->value;
+            }
+        }
+
+        return $choices;
+    }
+
+    private function isEditedUserSuperAdmin(): bool
+    {
+        $user = $this->getContext()?->getEntity()->getInstance();
+
+        return $user instanceof User && \in_array(UserRole::SuperAdmin->value, $user->getRoles(), true);
     }
 
     private function getCivilityChoices(): array

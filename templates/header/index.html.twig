@@ -101,7 +101,7 @@
 					{# Compte #}
 					<li class="nide-header__action">
 						{% if app.user %}
-							<a href="{{ is_granted('ROLE_ADMIN') ? '/admin' : '/account' }}" class="nide-header__action-link" aria-label="Mon compte">
+							<a href="{{ is_granted('ROLE_OPERATOR') ? '/admin' : '/account' }}" class="nide-header__action-link" aria-label="Mon compte">
 								<svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg>
 							</a>
 						{% else %}
