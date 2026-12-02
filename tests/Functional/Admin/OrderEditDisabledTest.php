@@ -28,10 +28,10 @@ use Symfony\Component\DomCrawler\Crawler;
  * formulaire et avant la modification AJAX (AbstractCrudController::edit()). Un POST forgé avec un
  * jeton CSRF valide ne doit rien écrire.
  *
- * Base SQLite et dépréciation linkToCrud ignorée : voir AdminWebTestCase. La fiche d'une
- * expédition utilise encore FormField::addPanel() (même migration EasyAdmin 5).
+ * Base SQLite : voir AdminWebTestCase. La fiche d'une expédition utilise encore
+ * FormField::addPanel() (dépréciation suivie dans docs/PLAN.md, EasyAdmin 5).
  */
-#[IgnoreDeprecations('MenuItem::linkToCrud\\(\\)|FormField::addPanel\\(\\)')]
+#[IgnoreDeprecations('FormField::addPanel\\(\\)')]
 final class OrderEditDisabledTest extends AdminWebTestCase
 {
     use DashboardMetricsCacheTrait;

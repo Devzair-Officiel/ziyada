@@ -30,10 +30,10 @@ use Symfony\Component\HttpClient\Response\MockResponse;
  * Colissimo est remplacé par un client HTTP simulé qui compte les appels : un refus ne doit en
  * faire aucun, une action valide exactement un.
  *
- * Base SQLite et dépréciation linkToCrud ignorée : voir AdminWebTestCase. La fiche d'une expédition
- * utilise aussi FormField::addPanel() (dépréciation suivie dans docs/PLAN.md, EasyAdmin 5).
+ * Base SQLite : voir AdminWebTestCase. La fiche d'une expédition utilise FormField::addPanel()
+ * (dépréciation suivie dans docs/PLAN.md, EasyAdmin 5).
  */
-#[IgnoreDeprecations('MenuItem::linkToCrud\\(\\)|FormField::addPanel\\(\\)')]
+#[IgnoreDeprecations('FormField::addPanel\\(\\)')]
 final class AdminPostActionCsrfTest extends AdminWebTestCase
 {
     private const TRACKING_NUMBER = '6A00000000001';

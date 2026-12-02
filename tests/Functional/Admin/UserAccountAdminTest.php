@@ -15,7 +15,6 @@ use App\Enum\FulfillmentStatus;
 use App\Enum\PaymentStatus;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -27,9 +26,8 @@ use Symfony\Component\Console\Tester\CommandTester;
  * et ne supprime pas son compte ; personne ne supprime son propre compte, ni un compte qui a des
  * commandes. Contrôles côté serveur, prouvés par des POST forgés avec un jeton CSRF valide.
  *
- * Base SQLite et dépréciation linkToCrud ignorée : voir AdminWebTestCase.
+ * Base SQLite : voir AdminWebTestCase.
  */
-#[IgnoreDeprecations('MenuItem::linkToCrud\\(\\)')]
 final class UserAccountAdminTest extends AdminWebTestCase
 {
     use DashboardMetricsCacheTrait;

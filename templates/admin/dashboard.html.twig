@@ -78,6 +78,7 @@
         </a>
       </div>
 
+      {% if urls.users %}
       <div class="col-6 col-lg-3">
         <a class="kpi2 text-decoration-none" href="{{ urls.users }}">
           <div class="kpi2__icon kpi2__icon--orange"><i class="fas fa-users"></i></div>
@@ -92,6 +93,7 @@
           </div>
         </a>
       </div>
+      {% endif %}
 
     </div>
 
@@ -244,12 +246,14 @@
             {% else %}
               <div class="text-muted small">Aucun réglage trouvé.</div>
             {% endif %}
+            {% if urls.settings_index %}
             <div class="panel-actions mt-3">
               <a class="btn btn-outline-secondary btn-sm" href="{{ urls.settings_index }}">Voir</a>
               {% if urls.settings_edit %}
                 <a class="btn btn-primary btn-sm" href="{{ urls.settings_edit }}">Modifier</a>
               {% endif %}
             </div>
+            {% endif %}
           </div>
         </div>
       </div>

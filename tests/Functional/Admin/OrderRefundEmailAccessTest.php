@@ -11,7 +11,6 @@ use App\Entity\User;
 use App\Enum\FulfillmentStatus;
 use App\Enum\PaymentStatus;
 use App\Security\AdminActionCsrf;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 
 /**
@@ -21,9 +20,8 @@ use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
  * pour cette action et cette commande (jeton propre à l'action depuis la PR E2 ; avant, un jeton
  * partagé par toutes les actions de commande, que l'opérateur obtenait par « Expédier »).
  *
- * Base SQLite et dépréciation ignorée : voir AdminWebTestCase.
+ * Base SQLite : voir AdminWebTestCase.
  */
-#[IgnoreDeprecations('MenuItem::linkToCrud\\(\\)')]
 final class OrderRefundEmailAccessTest extends AdminWebTestCase
 {
     private User $customer;

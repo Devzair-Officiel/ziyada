@@ -18,9 +18,10 @@ trait DashboardMetricsCacheTrait
     private const DASHBOARD_METRICS_CACHE_KEY = 'admin.dashboard.metrics';
 
     /**
-     * @param list<array<string, mixed>> $recentOrders lignes des « dernières commandes »
+     * @param list<array<string, mixed>> $recentOrders            lignes des « dernières commandes »
+     * @param list<array<string, mixed>> $recentImportantContacts lignes des « messages importants »
      */
-    private function cacheDashboardMetrics(array $recentOrders = []): void
+    private function cacheDashboardMetrics(array $recentOrders = [], array $recentImportantContacts = []): void
     {
         $this->clearDashboardMetrics();
         $this->dashboardMetricsCache()->get(self::DASHBOARD_METRICS_CACHE_KEY, static fn (): array => [
@@ -32,7 +33,7 @@ trait DashboardMetricsCacheTrait
             'recentOrders' => $recentOrders,
             'lowStock' => [],
             'lowStockCount' => 0,
-            'recentImportantContacts' => [],
+            'recentImportantContacts' => $recentImportantContacts,
             'charts' => ['labels' => [], 'paidCount' => [], 'paidRevenueCents' => []],
         ]);
     }
