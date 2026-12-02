@@ -208,7 +208,7 @@
             {
                 id: 'action-buttons',
                 attachTo: { element: '.page-actions, .content-header-actions', on: 'bottom' },
-                text: '<strong>Les boutons d\'action en haut à droite 🎬</strong><br><br>C\'est ici que vous agissez sur la commande :<br>• <b>Expédier</b> — à cliquer quand le colis est prêt à partir. Génère l\'étiquette et envoie un email au client.<br>• <b>Rembourser</b> — rembourse le client directement sur sa carte bancaire.<br>• <b>Modifier</b> — pour corriger un statut si besoin.',
+                text: '<strong>Les boutons d\'action en haut à droite 🎬</strong><br><br>C\'est ici que vous agissez sur la commande :<br>• <b>Expédier</b> — à cliquer quand le colis est prêt à partir. Génère l\'étiquette et envoie un email au client.<br>• <b>Rembourser</b> — rembourse le client directement sur sa carte bancaire.<br><br>Les statuts ne se modifient pas à la main : ils suivent ces actions, le paiement et le suivi du colis.',
                 buttons: [back(t), next(t)],
                 canClickTarget: false,
             },

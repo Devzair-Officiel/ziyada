@@ -111,8 +111,11 @@ final class OrderCrudController extends AbstractCrudController
             ->addCssClass('btn btn-sm btn-outline-secondary')
             ->displayIf(static fn (Order $order): bool => $order->isRefundEmailSent());
 
+        // Pas d'édition native : les statuts ne changent que par les actions (expédier, rembourser),
+        // le suivi du transporteur et le webhook Stripe. EasyAdmin refuse l'action désactivée
+        // (formulaire comme modification AJAX) avant toute écriture.
         $actions
-            ->disable(Action::NEW, Action::DELETE)
+            ->disable(Action::NEW, Action::EDIT, Action::DELETE)
             ->add(Crud::PAGE_INDEX, Action::DETAIL)
             ->add(Crud::PAGE_INDEX, $shipAction)
             ->add(Crud::PAGE_DETAIL, $shipAction);
@@ -300,15 +303,6 @@ final class OrderCrudController extends AbstractCrudController
                 $weight,
                 $orderTotal,
                 $paidAt,
-            ];
-        }
-
-        if (Crud::PAGE_EDIT === $pageName) {
-            // ✅ SEULEMENT ces 2 champs modifiables
-            return [
-                FormField::addPanel('Statuts'),
-                $paymentStatus,
-                $fulfillmentStatus,
             ];
         }
 
