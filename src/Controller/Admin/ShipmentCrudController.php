@@ -131,11 +131,11 @@ final class ShipmentCrudController extends AbstractCrudController
         }
 
         yield FormField::addTab('Expédition')->setIcon('fa fa-truck');
-        yield FormField::addPanel('Commande')->setIcon('fa fa-box');
+        yield FormField::addFieldset('Commande')->setIcon('fa fa-box');
         yield AssociationField::new('customerOrder', 'Commande')->setColumns(6);
         yield AssociationField::new('carrier', 'Transporteur')->setColumns(6);
 
-        yield FormField::addPanel('Suivi')->setIcon('fa fa-map-marker-alt');
+        yield FormField::addFieldset('Suivi')->setIcon('fa fa-map-marker-alt');
         yield TextField::new('trackingNumber', 'N° Suivi')->setColumns(6);
         yield UrlField::new('trackingUrl', 'URL Suivi')->setColumns(6);
         yield TextField::new('statusCode', 'Statut')
@@ -154,13 +154,13 @@ final class ShipmentCrudController extends AbstractCrudController
         yield DateTimeField::new('deliveredAt', 'Livré le')->setColumns(4)->onlyOnDetail();
         yield DateTimeField::new('syncedAt', 'Dernière synchro')->setColumns(4)->onlyOnDetail();
 
-        yield FormField::addPanel('Point relais')->setIcon('fa fa-map-pin');
+        yield FormField::addFieldset('Point relais')->setIcon('fa fa-map-pin');
         yield TextField::new('pickupPointId', 'ID Point relais')->setColumns(3)->onlyOnDetail();
         yield TextField::new('pickupPointName', 'Nom')->setColumns(3)->onlyOnDetail();
         yield TextField::new('pickupPointAddress', 'Adresse')->setColumns(3)->onlyOnDetail();
         yield TextField::new('pickupPointCity', 'Ville')->setColumns(3)->onlyOnDetail();
 
-        yield FormField::addPanel('Étiquette')->setIcon('fa fa-file-pdf');
+        yield FormField::addFieldset('Étiquette')->setIcon('fa fa-file-pdf');
         yield UrlField::new('labelUrl', 'URL Étiquette')->onlyOnDetail();
         yield TextField::new('errorMessage', 'Erreur éventuelle')->onlyOnDetail();
         yield DateTimeField::new('syncedAt', 'Dernière synchro')->onlyOnDetail();

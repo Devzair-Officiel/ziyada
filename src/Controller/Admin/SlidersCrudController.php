@@ -66,17 +66,17 @@ final class SlidersCrudController extends AbstractCrudController
         }
 
         yield FormField::addTab('Contenu')->setIcon('fa fa-circle-info');
-        yield FormField::addPanel('Informations générales')->setIcon('fa fa-pen-to-square');
+        yield FormField::addFieldset('Informations générales')->setIcon('fa fa-pen-to-square');
         yield TextField::new('title', 'Titre')->setColumns(6)->setHelp('Optionnel. Court et impactant.');
         yield TextEditorField::new('description', 'Description')->setColumns(6)->setHelp('Optionnel.');
 
         yield FormField::addTab('Bouton')->setIcon('fa fa-bullhorn');
-        yield FormField::addPanel('Call-to-action (CTA)')->setIcon('fa fa-hand-pointer');
+        yield FormField::addFieldset('Call-to-action (CTA)')->setIcon('fa fa-hand-pointer');
         yield TextField::new('button_text', 'Texte du bouton')->setColumns(6)->setRequired(false);
         yield UrlField::new('button_link', 'Lien du bouton')->setColumns(6)->setRequired(false);
 
         yield FormField::addTab('Média')->setIcon('fa fa-image');
-        yield FormField::addPanel('Image du slider')->setIcon('fa fa-image')->setHelp('Formats recommandés : JPG, PNG ou WebP.');
+        yield FormField::addFieldset('Image du slider')->setIcon('fa fa-image')->setHelp('Formats recommandés : JPG, PNG ou WebP.');
         yield ImageField::new('mediaSlider.filename', 'Image desktop')
             ->setColumns(6)
             ->setBasePath('/assets/images/sliders')

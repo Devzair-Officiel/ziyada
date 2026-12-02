@@ -58,7 +58,7 @@ class PaymentMethodCrudController extends AbstractCrudController
 
         // ===== TAB 1 : INFOS =====
         yield FormField::addTab('Infos')->setIcon('fa fa-circle-info');
-        yield FormField::addPanel('Informations générales')->setIcon('fa fa-pen-to-square');
+        yield FormField::addFieldset('Informations générales')->setIcon('fa fa-pen-to-square');
 
         yield TextField::new('name', 'Nom')
             ->setColumns(6)
@@ -74,7 +74,7 @@ class PaymentMethodCrudController extends AbstractCrudController
 
         // ===== TAB 2 : LOGO =====
         yield FormField::addTab('Logo')->setIcon('fa fa-image');
-        yield FormField::addPanel('Image / Branding')->setHelp('Formats recommandés : PNG (fond transparent) ou SVG.');
+        yield FormField::addFieldset('Image / Branding')->setHelp('Formats recommandés : PNG (fond transparent) ou SVG.');
 
         yield ImageField::new('mediaPayment.filename', 'Logo')
             ->setColumns(12)
@@ -85,7 +85,7 @@ class PaymentMethodCrudController extends AbstractCrudController
 
         // ===== TAB 3 : CLÉS API =====
         yield FormField::addTab('Clés API')->setIcon('fa fa-key');
-        yield FormField::addPanel('Environnement TEST')->setIcon('fa fa-vial');
+        yield FormField::addFieldset('Environnement TEST')->setIcon('fa fa-vial');
 
         yield TextField::new('test_public_api_key', 'Public key (TEST)')
             ->setColumns(6)
@@ -96,7 +96,7 @@ class PaymentMethodCrudController extends AbstractCrudController
             ->setHelp('Clé privée TEST.')
             ->setFormTypeOption('attr', ['autocomplete' => 'off']);
 
-        // yield FormField::addPanel('Environnement PROD')->setIcon('fa fa-rocket');
+        // yield FormField::addFieldset('Environnement PROD')->setIcon('fa fa-rocket');
 
         // yield TextField::new('prod_public_api_key', 'Public key (PROD)')
         //     ->setColumns(6)
@@ -109,7 +109,7 @@ class PaymentMethodCrudController extends AbstractCrudController
 
         // ===== TAB 4 : URLS =====
         yield FormField::addTab('URLs')->setIcon('fa fa-link');
-        yield FormField::addPanel('Endpoints')->setIcon('fa fa-globe');
+        yield FormField::addFieldset('Endpoints')->setIcon('fa fa-globe');
 
         yield TextField::new('testBaseUrl', 'Base URL (TEST)')
             ->setColumns(6)

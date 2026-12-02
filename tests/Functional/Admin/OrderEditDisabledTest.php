@@ -16,7 +16,6 @@ use App\Enum\PaymentStatus;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
@@ -28,10 +27,8 @@ use Symfony\Component\DomCrawler\Crawler;
  * formulaire et avant la modification AJAX (AbstractCrudController::edit()). Un POST forgé avec un
  * jeton CSRF valide ne doit rien écrire.
  *
- * Base SQLite : voir AdminWebTestCase. La fiche d'une expédition utilise encore
- * FormField::addPanel() (dépréciation suivie dans docs/PLAN.md, EasyAdmin 5).
+ * Base SQLite : voir AdminWebTestCase.
  */
-#[IgnoreDeprecations('FormField::addPanel\\(\\)')]
 final class OrderEditDisabledTest extends AdminWebTestCase
 {
     use DashboardMetricsCacheTrait;
@@ -165,11 +162,15 @@ final class OrderEditDisabledTest extends AdminWebTestCase
             }
         }
 
-        $this->client->request('GET', $this->url(OrderCrudController::class, Action::DETAIL, $orderId));
-        self::assertResponseIsSuccessful();
-        // Badges de la fiche : EasyAdmin y affiche le nom du cas de l'enum.
-        self::assertAnySelectorTextContains('.badge', PaymentStatus::Attente->name);
-        self::assertAnySelectorTextContains('.badge', FulfillmentStatus::Brouillon->name);
+        // Badges de statut, sur la liste et sur la fiche : libellé du statut, pas le nom du cas de l'enum.
+        foreach ([Action::INDEX => null, Action::DETAIL => $orderId] as $action => $entityId) {
+            $crawler = $this->client->request('GET', $this->url(OrderCrudController::class, $action, $entityId));
+            self::assertResponseIsSuccessful();
+            $badges = $crawler->filter('.badge')->each(static fn (Crawler $badge): string => trim($badge->text()));
+            self::assertContains(PaymentStatus::Attente->label(), $badges, $action);
+            self::assertContains(FulfillmentStatus::Brouillon->label(), $badges, $action);
+            self::assertNotContains(PaymentStatus::Attente->name, $badges, $action);
+        }
     }
 
     /** Commande non payée, à l'état initial : le cas que l'inventaire a fait passer à « Payé / Expédiée ». */

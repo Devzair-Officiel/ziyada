@@ -11,6 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 /**
@@ -106,6 +107,14 @@ abstract class AdminWebTestCase extends WebTestCase
      */
     protected function url(string $controller, string $action, ?int $entityId = null): string
     {
+        // EasyAdmin 5 lit le tableau de bord et les routes de l'admin dans son cache, rempli au
+        // chargement des routes : sans cela, une URL construite avant la première requête, sur un
+        // cache vide, n'a pas de tableau de bord. Chargement ici et non dans setUp() : il
+        // instancie les contrôleurs CRUD, et les tests remplacent des services dans leur setUp().
+        /** @var RouterInterface $router */
+        $router = self::getContainer()->get('router');
+        $router->getRouteCollection();
+
         /** @var AdminUrlGenerator $generator */
         $generator = self::getContainer()->get(AdminUrlGenerator::class);
         $generator->setController($controller)->setAction($action);

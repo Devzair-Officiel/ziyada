@@ -17,7 +17,6 @@ use App\Enum\CarrierType;
 use App\Enum\ReviewStatus;
 use App\Service\Carrier\ColissimoClient;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -30,10 +29,8 @@ use Symfony\Component\HttpClient\Response\MockResponse;
  * Colissimo est remplacé par un client HTTP simulé qui compte les appels : un refus ne doit en
  * faire aucun, une action valide exactement un.
  *
- * Base SQLite : voir AdminWebTestCase. La fiche d'une expédition utilise FormField::addPanel()
- * (dépréciation suivie dans docs/PLAN.md, EasyAdmin 5).
+ * Base SQLite : voir AdminWebTestCase.
  */
-#[IgnoreDeprecations('FormField::addPanel\\(\\)')]
 final class AdminPostActionCsrfTest extends AdminWebTestCase
 {
     private const TRACKING_NUMBER = '6A00000000001';

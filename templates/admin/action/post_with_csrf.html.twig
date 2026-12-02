@@ -18,10 +18,10 @@
 <form method="post" action="{{ action.linkUrl }}">
     <input type="hidden" name="_token" value="{{ csrf_token(admin_action_csrf_id(action, entity)) }}">
     <twig:ea:Button
-        variant="{{ action.variant }}"
-        isInvisible="{{ action.usesTextStyle }}"
+        color="{{ action.color }}"
+        variant="{{ action.buttonVariant }}"
         class="{{ action.cssClass }}"
-        htmlAttributes="{{ html_attributes|ea_html_attrs }}"
+        {{ ...html_attributes|ea_html_attrs|filter(v => v is not null) }}
         htmlElement="button"
         type="submit"
         icon="{{ action.icon }}"
