@@ -283,12 +283,12 @@ final class ProductCrudController extends AbstractCrudController
             ->setIcon('fa fa-triangle-exclamation')
             ->collapsible()
             ->renderCollapsed()
-            ->setHelp("Renseigner un motif détaillé retire ce miel de la vente (ajout au panier bloqué), affiche un ruban sur la carte et l'exclut de l'index (sitemap, noindex).");
+            ->setHelp("Renseigner un motif détaillé retire ce produit de la vente (ajout au panier bloqué), affiche un ruban sur la carte et l'exclut de l'index (sitemap, noindex).");
 
         yield TextField::new('qualityHoldLabel', 'Motif court (ruban)')
             ->setColumns(4)
             ->setMaxLength(80)
-            ->setHelp('Affiché sur le ruban de la carte. Ex : "Qualité insuffisante", "Lot en analyse". Vide = "Miel indisponible".');
+            ->setHelp('Affiché sur le ruban de la carte. Ex : "Qualité insuffisante", "Lot en analyse". Vide = « Indisponible » sur le ruban, « Produit actuellement indisponible » sur la fiche.');
 
         yield TextareaField::new('qualityHoldReason', 'Explication détaillée (modale)')
             ->setColumns(8)

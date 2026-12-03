@@ -1,6 +1,6 @@
 # Plan du projet Ziyada — avancement
 
-> **Dernière mise à jour : 2026-11-30.** Ce document est la référence de l'avancement. Il se met à jour **à chaque tâche terminée** (case cochée + ligne dans le [journal](#journal-davancement)).
+> **Dernière mise à jour : 2026-12-03.** Ce document est la référence de l'avancement. Il se met à jour **à chaque tâche terminée** (case cochée + ligne dans le [journal](#journal-davancement)).
 > Légende : ✅ fait · 🟡 en cours · ⬜ à faire · ❓ à décider
 
 ## 1. Vision et objectifs
@@ -49,13 +49,15 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 | 2026-11-30 | **`scripts/backup.sh`, base par défaut** : `POSTGRES_USER` par défaut `postgres`, puis `POSTGRES_DB` par défaut `POSTGRES_USER`, comme l'image `postgres` (`file_env`) ; aucun nom de base de production dans le dépôt. |
 | 2026-11-30 | **`scripts/backup.sh`, volumes** : chemins construits depuis `COMPOSE_PROJECT_NAME` (défaut `ziyada`, importé par `load_env`) ; **pas de `name:` dans `compose.yaml`** (il renommerait les volumes des stacks existantes). |
 | 2026-11-30 | **`scripts/backup.sh`, échec bruyant** : un volume introuvable est journalisé, le script continue (copie distante du dump, rotation) puis échoue à la fin (e-mail `[BACKUP FAILED] ziyada`, sortie 1), sans message de succès. Sans rclone configuré, comportement inchangé (médias non sauvegardés, sortie 0). |
+| 2026-12-03 | **Pas de variantes ni de déclinaisons au lancement** : 10 à 20 produits uniques (question ouverte n° 4). |
+| 2026-12-03 | **Aucune analyse de laboratoire à ce jour.** |
 
 ## 3. Vue d'ensemble des phases
 
 | Phase | Sujet | Statut |
 |---|---|---|
 | 0 | Fondations, nettoyage et documentation | 🟡 |
-| 1 | Catalogue et modèle produit bien-être | ⬜ |
+| 1 | Catalogue et modèle produit bien-être | 🟡 |
 | 2 | Design et thème Ziyada | ⬜ |
 | 3 | Commande, paiement, livraison, juridique | ⬜ |
 | 4 | SEO technique et contenu | ⬜ |
@@ -124,7 +126,7 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 - ✅ Adapter la documentation héritée (`docs/*`) (2026-11-30) : `my-commerce` remplacé par `ziyada` dans les noms et chemins techniques (chemin serveur, dépôt, base, volumes, cron) de `mise-en-production.md`, `cron-tasks.md` et `backup-strategy.md`, valeurs d'exemple tant que l'hébergement n'est pas décidé, bandeaux d'héritage conservés ; exemples « miel » de `seo-guide.md` et renvois au guide sensoriel laissés à la phase 4 ; `docs/audit-*` inchangés (constats datés)
 - ✅ Renommer `my-commerce` dans `scripts/backup.sh` (2026-11-30) : base par défaut, objet de l'e-mail, volumes construits depuis `COMPOSE_PROJECT_NAME` ; un volume introuvable fait désormais échouer la sauvegarde (e-mail, sortie 1)
 
-### 0.4c Dépendances et recette
+### 0.4c Dépendances et recette — ✅ terminée (2026-12-02)
 
 Après 0.3, avant la phase 1 qui refond le modèle produit et ses écrans d'admin.
 
@@ -133,27 +135,24 @@ Résumé (2026-12-02) :
 2. Actions de l'admin en POST seul avec un jeton CSRF propre à l'action et à l'entité (E1, E2) ; garde-fous serveur de `shipOrder` (E3).
 3. Droits : statuts de commande en lecture seule (D1), comptes et rôles (D2), menu et tableau de bord alignés sur les rôles (D3).
 4. Tests : 307, verts en ordre aléatoire (graines 4242 et 20261201, cache neuf) ; plus aucune dépréciation EasyAdmin ; `InvoicePdfRendererTest` indépendant de l'ordre.
-5. Reste ouvert : recette navigateur (rôles, design d'EasyAdmin 5, PDF), audit en CI, éditions natives (D4), constats renvoyés aux phases 3 et 7.
+5. Reste ouvert : règles du menu de `admin.css`, constats renvoyés aux phases 3 et 7 (dont les éditions natives D4, déplacées en phase 3) et constats sans destination.
 
-- ⬜ EasyAdmin 4.27 → 4.29 avec recette des rôles OPERATOR et ADMIN
+- ✅ EasyAdmin 4.27 → 5.10.4 avec recette des rôles OPERATOR et ADMIN : recette navigateur OK (2026-12-02)
   - EasyAdmin 4.29.18 est la dernière 4.x
   - ✅ Régression worker de la 4.29.17 contournée par `#[AdminRoute]` sur les 9 actions personnalisées (2026-11-30) ; absente de la 5.x (`AdminRouterSubscriber` sans état), `#[AdminRoute]` conservé, `CustomActionsWorkerTest` vert (F, 2026-12-02)
-  - ✅ EasyAdmin 5.10.4 (F) : `composer.lock` limité à 3 paquets (EasyAdmin, `symfony/ux-twig-component` 3.8.0, `twig/extra-bundle` 3.31.0), Symfony reste en 7.4 ; code et tests adaptés (voir le journal) ; recette navigateur à confirmer (2026-12-02)
+  - ✅ EasyAdmin 5.10.4 (F) : `composer.lock` limité à 3 paquets (EasyAdmin, `symfony/ux-twig-component` 3.8.0, `twig/extra-bundle` 3.31.0), Symfony reste en 7.4 ; code et tests adaptés (voir le journal) ; recette navigateur OK (2026-12-02)
   - ✅ Badges de statut des commandes (liste et fiche) : nom du cas de l'enum (« Attente ») affiché au lieu du libellé : corrigé par EasyAdmin 5, qui affiche le libellé du choix (« En attente ») ; assertion dans `OrderEditDisabledTest` (F, 2026-12-02)
-  - ⬜ Règles du menu de `public/assets/css/admin.css` (`#main-menu .menu .menu-item`, thèmes clair et sombre) inopérantes avec le balisage d'EasyAdmin 5 (`.ea-sidebar-*`) ; `admin.css`, hors couche CSS, prime désormais sur les styles d'EasyAdmin (couches CSS depuis la 5.3) : à reprendre avec la recette navigateur
   - Un second `cache:clear` est nécessaire après chaque montée de dépendances (gabarits et traductions compilés restés périmés)
   - ✅ l'entrée de menu Réglages s'affiche pour ROLE_ADMIN alors que SettingCrudController exige ROLE_SUPER_ADMIN (D3) : entrée et boutons « Voir »/« Modifier » des réglages du tableau de bord réservés au SUPER_ADMIN (2026-12-02)
   - ✅ L'entrée « Guide d'utilisation » s'affiche pour les opérateurs alors que `GuideController` exige ROLE_ADMIN (PR D, à corriger en D3) : entrée réservée à ROLE_ADMIN, `GuideController` inchangé (2026-12-02)
   - ✅ Un OPERATOR peut modifier `paymentStatus` et `fulfillmentStatus` par l'édition native d'une commande (PR D) : édition native d'Order retirée pour tous les rôles (D1), la fiche reste ; GET de l'édition, POST forgé avec un jeton CSRF valide et modification AJAX → 403 sans écriture ni message en file. Test `OrderEditDisabledTest` (2026-12-02)
-- ⬜ Rôles, menu et droits de l'admin (relevés de l'inventaire PR D)
+- ✅ Rôles, menu et droits de l'admin (relevés de l'inventaire PR D) : restes déplacés (2026-12-03)
   - ✅ Enregistrer la fiche d'un SUPER_ADMIN, la sienne ou une autre, le rétrograde en ROLE_USER (D2) : champ des rôles désactivé sur la fiche d'un SUPER_ADMIN (valeur soumise ignorée, rôles intacts, pas de déconnexion) ; un SUPER_ADMIN ne se crée que par `app:create-user`, l'écran propose client, opérateur et administrateur, `ROLE_SUPER_ADMIN` forgé → 422 (2026-12-02)
   - ✅ Un SUPER_ADMIN peut supprimer un autre SUPER_ADMIN ou se supprimer lui-même, sans garde-fou (D2) : `UserAccountVoter` (bouton masqué et POST forgé avec un jeton valide → 403 sans écriture) ; suppression d'un compte qui a des commandes refusée avec un message, sans écriture ; suppression groupée désactivée (2026-12-02)
   - ✅ Rôles enregistrés en objet JSON (`{"1":"ROLE_USER"}`) au lieu d'une liste (D2) : `User::setRoles()` réindexe ; les lignes existantes en objet sont normalisées à leur prochain enregistrement, sans migration (2026-12-02)
   - ✅ `app:create-user` ne propose pas « Opérateur » (`UserRole` : utilisateur, admin, super admin) : cause de la 403 du compte « opérateur » de la recette (D2) : `UserRole::Operator` ajouté, choix par défaut inchangé (« Utilisateur (client) ») (2026-12-02)
   - ✅ Mot de passe : 8 caractères minimum dans `app:create-user` (`CreateUserCommand.php:55`), 6 dans l'admin (`UserCrudController.php:163`) (D2) : 8 caractères (et non octets) partout, `mb_strlen` dans la commande, contrainte `Length` dans l'écran (2026-12-02)
   - ✅ Aucun lien vers `/admin` pour un OPERATOR (D2) : « Mon compte » mène à `/admin` à partir de ROLE_OPERATOR ; redirection après connexion inchangée (2026-12-02)
-  - ⬜ Droit à l'effacement d'un client (RGPD) : anonymisation du compte plutôt que suppression, décision de modèle de données avant la phase 3
-  - ⬜ Suppression d'un client sans commande mais avec une adresse, un avis, un message de contact ou une demande de réinitialisation : échec en PostgreSQL (clés étrangères `NO ACTION`, 409) ; `"order".user_id` reste en `ON DELETE CASCADE` dans le schéma (le refus de la D2 est applicatif) : à trancher avec l'anonymisation
   - ✅ Entrée « Utilisateurs » du menu affichée à ROLE_ADMIN et tuile « Clients » du tableau de bord affichée à tous les rôles, puis 403 (`UserCrudController` exige ROLE_SUPER_ADMIN) ; « Guide » et « Réglages » : voir plus haut (D3) : entrée et tuile réservées au SUPER_ADMIN ; droits du menu lus sur le `#[IsGranted]` du contrôleur cible (2026-12-02)
   - ✅ `$isOperator` calculé et inutilisé (`DashboardController.php:146`) (D3) : supprimé avec `$isAdmin` (2026-12-02)
   - ✅ Dépréciations EasyAdmin 5 : `MenuItem::linkToCrud()` ×18 et `FormField::addPanel()` ×22 après la D1 (23 sur `main` avant la D1, et non 22 comme l'indiquait le rapport PR D) ; préalable à la migration EasyAdmin 5 de la phase 8 (D3)
@@ -161,50 +160,36 @@ Résumé (2026-12-02) :
     - ✅ `FormField::addPanel()` ×22, encore ignoré par `AdminPostActionCsrfTest` et `OrderEditDisabledTest` : remplacé par `addFieldset()` (supprimé en 5.0) ; plus aucun `#[IgnoreDeprecations]` dans les tests (F, 2026-12-02)
     - ✅ Bouton de `admin/action/post_with_csrf.html.twig` : `getVariant()`, `isInvisible` et la prop `htmlAttributes` (dépréciés en 5.2 et 5.9) remplacés comme dans le gabarit d'action d'EasyAdmin. Dépréciations invisibles pour `failOnDeprecation` (déclenchées depuis un gabarit, `ignoreIndirectDeprecations="true"`), relevées par une configuration temporaire (F, 2026-12-02)
   - ✅ Aucun test du menu, des rôles ni de `app:create-user` (D3) : rôles et `app:create-user` testés en D2 (`UserAccountAdminTest`) ; menu et liens du tableau de bord testés par rôle en D3 (`AdminMenuRoleTest`) (2026-12-02)
-  - ⬜ `DashboardController::index()` calcule 6 compteurs et 6 URL que le gabarit n'affiche pas (produits, catégories, pages, sliders, modes de paiement, transporteurs) : 6 `COUNT` inutiles à chaque affichage du tableau de bord
-  - ⬜ Expéditions : commande rattachée et transporteur modifiables par l'édition native (`ShipmentCrudController.php:135`) (D4)
-  - ⬜ Avis : commentaire, note, produit et auteur modifiables par l'édition native ; point de conformité (D4)
-  - ⬜ Factures : suppression permise au SUPER_ADMIN (`InvoiceCrudController.php:70`) malgré le commentaire « Une facture émise ne peut plus être supprimée » (D4)
-- ⬜ Actions personnalisées de l'admin (relevés de la 0.4c)
+- ✅ Actions personnalisées de l'admin (relevés de la 0.4c) : restes déplacés (2026-12-03)
   - ✅ `sendRefundEmail` réservé à ROLE_ADMIN : un OPERATOR le déclenchait avec le jeton CSRF de son propre lien « expédier ». Contrôle de rôle en tête de méthode, avant le jeton, comme `processRefund` ; test `OrderRefundEmailAccessTest` (2026-12-01)
   - ✅ `approveReview`, `rejectReview`, `createLabel` et `syncTracking` en POST seul (GET → 405), avec un jeton CSRF de session propre à l'action et à l'entité (`admin_<entité>_<action>_<id>`) envoyé dans un champ de formulaire, jamais dans l'URL ; jeton absent, vide, en tableau, dans l'URL ou d'une autre action ou entité → 403 sans écriture ni redirection. Mécanisme commun réutilisable pour les actions de commande : `AdminActionCsrf`, `AdminActionCsrfTrait`, gabarit `admin/action/post_with_csrf.html.twig`. Confirmation avant `createLabel`. Tests `AdminPostActionCsrfTest` et `AdminActionCsrfTest` (2026-12-01)
   - ✅ Actions de commande (`shipOrder`, `processRefund`, `sendRefundEmail`) en POST seul (GET → 405) sur le mécanisme de l'E1 : jeton propre à l'action et à la commande (`admin_order_ship_<id>`, `admin_order_process_refund_<id>`, `admin_order_send_refund_email_<id>`) dans un champ de formulaire ; jeton partagé `admin_order_action` et jeton dans l'URL supprimés. Modale de confirmation EasyAdmin avant le remboursement et l'e-mail de remboursement ; « Email remboursement envoyé ✓ » réduit à un indicateur (ni lien ni formulaire). Test `OrderPostActionCsrfTest` (2026-12-01)
   - ✅ La redirection après une action de commande ne porte plus de jeton : URL de la fiche comparée en entier (2026-12-01)
   - ✅ `OrderRefundEmailAccessTest` compare l'URL complète de la redirection et vérifie l'absence de `token` (2026-12-01)
-  - ⬜ `shipOrder` envoie toujours 500 g au transporteur (paramètre `?weight=` supprimé en E2 : aucune page ne l'envoyait) alors que la commande mémorise `totalWeightGrams` au checkout : calculer le poids côté serveur (phase 3)
   - ✅ `shipOrder` refuse côté serveur une commande non expédiable, avec la même règle que le bouton « Expédier » : `Order::isShippable()` en liste blanche (paiement « Payé », préparation « Brouillon » ou « Préparation », transporteur renseigné), un nouveau statut n'est pas expédiable par défaut. Refus sans écriture ni message en file, message en français avec les statuts actuels, 302 vers la fiche ; contrôle après le rôle, l'entité et le jeton. Test `OrderShipOrderTest` sur les 25 combinaisons de statuts (2026-12-01)
   - ✅ `shipOrder` après un échec Colissimo : la commande reste en préparation et chaque clic retente l'étiquette ; aucune 2e étiquette si une expédition de la commande en a déjà une (numéro de suivi et `labelUrl` renseignés, `errorMessage` ignoré car la synchronisation du suivi l'écrit aussi). Tentatives échouées gardées en base, exclues de l'e-mail d'expédition (expédition utilisable la plus récente) et de la page « Mes commandes » (2026-12-01)
-  - ⬜ `shipOrder` sans verrou : deux envois simultanés de sessions différentes (ou de la même session si le verrou natif des sessions PHP n'est pas actif en production, non vérifié) créent deux étiquettes, deux expéditions et deux e-mails d'expédition ; un 2e clic après le premier est refusé par le contrôle de statut (phase 3)
-  - ⬜ `shipOrder` affiche le texte brut de l'exception en cas d'échec Colissimo (« Erreur lors de l'expédition : … ») (phase 3)
-  - ⬜ `createLabel` non idempotent : chaque appel crée une nouvelle expédition et une nouvelle étiquette Colissimo, la confirmation ne fait que le signaler ; le message de succès affiche le numéro de suivi de l'expédition consultée, pas celui de l'étiquette créée (phase 3)
-  - ⬜ `syncTracking` affiche un succès quand Colissimo est injoignable (« Suivi synchronisé — statut : … ») et interroge Colissimo pour les envois manuels (numéro « À renseigner ») (phase 3)
-  - ⬜ `processRefund` : commande lue avant le verrou, pas de clé d'idempotence Stripe, texte brut de l'exception affiché (phase 3)
-  - ⬜ `downloadLabel` redirige vers le `labelUrl` stocké en base, éventuellement externe (phase 3)
-  - ⬜ Fuite des jetons par l'en-tête Referer ou les journaux d'accès : non vérifiée
-  - ⬜ `admin-tour.js` inopérant sur les URL pretty : il lit `crudAction` dans la requête (`public/assets/js/admin-tour.js:38`)
-- ⬜ Dompdf 2 → 3 avec recette des factures
+- ✅ Dompdf 2 → 3 avec recette des factures (2026-12-02)
   - ✅ Dompdf 3.1.6 : `composer audit` à 0 avis ; recette automatique sur les 3 chemins (e-mail de confirmation, compte client, admin), rendu identique au pixel (2026-12-01)
-  - ⬜ Comparaison visuelle des PDF avant et après par Aurélien
+  - ✅ Comparaison visuelle des PDF avant et après par Aurélien : recette OK (2026-12-02)
   - ✅ `InvoicePdfRendererTest` dépend de l'ordre des tests : lancé seul ou avant tout test fonctionnel (ordre aléatoire, graine 4242 depuis l'E3), 3 erreurs « could not find driver » (`StorefrontGlobalsProvider` interroge la base par `CategoryRepository`) ; vert quand un test fonctionnel a déjà rempli le cache de `var/`. Ordre par défaut de la CI non concerné. Cause : le rendu Twig calcule les globales du storefront (`StorefrontGlobalsExtension`), qui interrogent la base quand `cache.storefront` est vide, et le test n'avait pas de base (`DATABASE_URL` vide : Doctrine tente `pdo_mysql`). Base SQLite vide pour ce test, code commun avec les tests de l'admin (`SqliteTestDatabaseTrait`) ; vert seul et avec les graines 4242 et 20261201 sur cache neuf (F, 2026-12-02)
-- ⬜ `composer audit` en CI : job « Audit des dépendances » (`.github/workflows/audit.yaml`), sans exception ; à cocher après une première exécution verte en CI
-- ⬜ `database` et `mailer` sans politique `restart` (`compose.yaml`, `compose.override.yaml`, `compose.prod.yaml`) alors que `php` et `messenger-worker` sont en `unless-stopped` : après un redémarrage de Docker ou de l'hôte, `php` revient sans base ; concerne aussi la production (phase 7)
-- ⬜ Re-passe ciblée du parcours manuel (EasyAdmin 5 : design, menu, badges, modales ; Dompdf, URL renommées, actions de l'admin en POST et modale de confirmation de « Créer étiquette »)
+- ✅ `composer audit` en CI : job « Audit des dépendances » (`.github/workflows/audit.yaml`), sans exception ; première exécution verte confirmée par Aurélien (2026-12-02)
+- ✅ Re-passe ciblée du parcours manuel (EasyAdmin 5 : design, menu, badges, modales ; Dompdf, URL renommées, actions de l'admin en POST et modale de confirmation de « Créer étiquette ») : recette navigateur de la PR F OK (2026-12-02)
 
 ## Phase 1 — Catalogue et modèle produit bien-être
 
 - ⬜ Valider l'arborescence des catégories (proposition dans `docs/PRODUIT-ET-THEME.md` : Huiles, Gélules et capsules, Gummies, Savons, Résines, Déodorants)
 - ⬜ Refondre l'entité `Product` : retirer `tasting*`, `textureLabel`, `colorLabel`, `aromaticNotes`, `tastingSuggestion` ; décider du sort de `hasLabAnalysis` / `labAnalysis` (analyses de laboratoire, utiles en confiance et en GEO)
 - ⬜ Ajouter les champs utiles au bien-être (à valider) : composition / ingrédients, mode d'emploi, précautions et contre-indications, contenance ou nombre d'unités, origine, labels et certifications, numéro de lot et date de durabilité
-- ❓ Variantes de produit (ex. 60 / 120 gélules) : nécessaires au lancement ?
+- ✅ Variantes de produit (ex. 60 / 120 gélules) : pas de variantes ni de déclinaisons au lancement, 10 à 20 produits uniques (décision du 2026-12-03)
 - ⬜ Saisir le catalogue initial dans l'admin (12 produits identifiés sur les visuels + déodorants, voir `docs/PRODUIT-ET-THEME.md`)
 - ⬜ Normaliser les photos produit (carré, 1200 × 1200 px minimum), textes alternatifs, ordre de la galerie
 - ⬜ Rédiger les fiches produit (réponse d'abord, factuelles, **sans allégation non validée**)
-- ⬜ Catégorie FAQ « Usage, dégustation et habitudes » (`FaqCrudController:52`) : à renommer ou retirer avec les textes (reste de la 0.3)
+- ✅ Catégorie FAQ « Usage, dégustation et habitudes » (`FaqCrudController:52`) : renommée « Utilisation et conseils pratiques » (2026-12-03)
 - ❓ Traçabilité par lot : enregistrer le lot sur la ligne de commande pour retrouver les commandes d'un lot en cas de rappel ? (`ProductLot`, registre isolé, retiré en 0.4)
-- ⬜ « Quality hold » : textes « Miel » en dur (`quality_hold_modal.html.twig:12`, `show_product_by_slug.html.twig:293`, `ProductCrudController:286` et `:291`) ; bouton « Ajouter au panier » des produits liés encore affiché pendant la pause (`show_product_by_slug.html.twig:607-609`)
-- ⬜ Slug produit : `Product::slug` n'a ni `UniqueEntity` ni `Assert\Regex` (seulement l'index unique `uniq_product_slug`). Un doublon saisi dans l'admin lève une exception SQL ; un slug hors `[a-z0-9-]+` rend la fiche inaccessible et fait échouer `generate()` (sitemap). Depuis la 0.4b, les gabarits génèrent les liens produit par `path()` : **slug invalide → 500 en dev, lien vide journalisé en prod** (constaté sur projet jetable). Ajouter les deux contraintes (et un contrôle des slugs existants)
+- ✅ « Quality hold » : textes « Miel » en dur (`quality_hold_modal.html.twig:12`, `show_product_by_slug.html.twig:293`, `ProductCrudController:286` et `:291`) ; bouton « Ajouter au panier » des produits liés encore affiché pendant la pause (`show_product_by_slug.html.twig:607-609`) : libellé neutre « Produit actuellement indisponible », bouton masqué, refus serveur prouvé par `QualityHoldTest` (2026-12-03)
+- ✅ Slug produit : `Product::slug` n'a ni `UniqueEntity` ni `Assert\Regex` (seulement l'index unique `uniq_product_slug`). Un doublon saisi dans l'admin lève une exception SQL ; un slug hors `[a-z0-9-]+` rend la fiche inaccessible et fait échouer `generate()` (sitemap). Depuis la 0.4b, les gabarits génèrent les liens produit par `path()` : **slug invalide → 500 en dev, lien vide journalisé en prod** (constaté sur projet jetable). Ajouter les deux contraintes (et un contrôle des slugs existants) : `UniqueEntity`, `NotBlank` et `Regex` ajoutés, erreur de formulaire 422 au lieu d'une 500, `ProductSlugAdminTest` ; requête de contrôle des slugs existants fournie hors dépôt (2026-12-03)
 - ⬜ URL des catégories : `/category/{categoryName}` (en anglais, `Category::slug` sans contrainte d'unicité) et éventuelle page `/produits` (404 aujourd'hui), à trancher avec l'arborescence
-- ⬜ Textes « miel » restants hors fiches : section FAQ « Choisir un miel » (`FaqCrudController:48`), sujets du formulaire de contact (`ContactType:50-51`), exemple d'aide des liens FAQ (`FaqLinkCrudController:38`)
+- ✅ Textes « miel » restants hors fiches : section FAQ « Choisir un miel » (`FaqCrudController:48`), sujets du formulaire de contact (`ContactType:50-51`), exemple d'aide des liens FAQ (`FaqLinkCrudController:38`) : libellés neutres, valeurs stockées telles quelles en base (requêtes `UPDATE faq` fournies hors dépôt) (2026-12-03)
 
 ## Phase 2 — Design et thème Ziyada
 
@@ -223,6 +208,7 @@ Résumé (2026-12-02) :
 - ⬜ Remplacer les médias hérités (image, vidéo et sons du site Nidemiel) par ceux de Ziyada ; décider du maintien des sons de l'interface (`public/assets/audios/`)
 - ⬜ Textes « miel » des pages (blog, accueil, comparateur, en-tête, titres et descriptions de `SeoResolver`, dont « FAQ miel » dans `forFaq`) : inventaire par `git grep -n -i miel -- . ':!migrations' ':!docs/audit-*'`
 - ⬜ URL de fiche produit fournie par le serveur dans les réponses JSON (`api_search` n'en renvoie pas : les modules JS panier, recherche et favoris reconstruisent `/produits/…` en dur)
+- ⬜ Règles du menu de `public/assets/css/admin.css` (`#main-menu .menu .menu-item`, thèmes clair et sombre) inopérantes avec le balisage d'EasyAdmin 5 (`.ea-sidebar-*`) ; `admin.css`, hors couche CSS, prime désormais sur les styles d'EasyAdmin (couches CSS depuis la 5.3) : à reprendre avec la recette navigateur
 
 ## Phase 3 — Commande, paiement, livraison, juridique
 
@@ -248,11 +234,23 @@ Résumé (2026-12-02) :
 - ⬜ Action dédiée « marquer livrée » (transporteur sans suivi automatique) : aucune sortie manuelle depuis le retrait de l'édition d'Order en D1 (relevé PR D)
 - ⬜ Annuler une commande impayée (en attente ou en échec) : aucune sortie manuelle depuis le retrait de l'édition d'Order en D1
 - ⬜ Entrée `Media` de l'admin sans menu (`MediaCrudController`) (relevé PR D)
+- ⬜ Expéditions : commande rattachée et transporteur modifiables par l'édition native (`ShipmentCrudController.php:135`) (D4)
+- ⬜ Avis : commentaire, note, produit et auteur modifiables par l'édition native ; point de conformité (D4)
+- ⬜ Factures : suppression permise au SUPER_ADMIN (`InvoiceCrudController.php:70`) malgré le commentaire « Une facture émise ne peut plus être supprimée » (D4)
+- ⬜ `shipOrder` envoie toujours 500 g au transporteur (paramètre `?weight=` supprimé en E2 : aucune page ne l'envoyait) alors que la commande mémorise `totalWeightGrams` au checkout : calculer le poids côté serveur (phase 3)
+- ⬜ `shipOrder` sans verrou : deux envois simultanés de sessions différentes (ou de la même session si le verrou natif des sessions PHP n'est pas actif en production, non vérifié) créent deux étiquettes, deux expéditions et deux e-mails d'expédition ; un 2e clic après le premier est refusé par le contrôle de statut (phase 3)
+- ⬜ `shipOrder` affiche le texte brut de l'exception en cas d'échec Colissimo (« Erreur lors de l'expédition : … ») (phase 3)
+- ⬜ `createLabel` non idempotent : chaque appel crée une nouvelle expédition et une nouvelle étiquette Colissimo, la confirmation ne fait que le signaler ; le message de succès affiche le numéro de suivi de l'expédition consultée, pas celui de l'étiquette créée (phase 3)
+- ⬜ `syncTracking` affiche un succès quand Colissimo est injoignable (« Suivi synchronisé — statut : … ») et interroge Colissimo pour les envois manuels (numéro « À renseigner ») (phase 3)
+- ⬜ `processRefund` : commande lue avant le verrou, pas de clé d'idempotence Stripe, texte brut de l'exception affiché (phase 3)
+- ⬜ `downloadLabel` redirige vers le `labelUrl` stocké en base, éventuellement externe (phase 3)
 
 **Juridique et conformité** *(à faire valider par un professionnel ; voir `docs/PRODUIT-ET-THEME.md`)*
 - ⬜ Mentions légales (champs `ownerName`, `siret`, `legalMentions` de `Setting`), CGV, politique de confidentialité, politique de retours et droit de rétractation, médiation de la consommation
 - ⬜ Bannière de consentement aux cookies et déclaration des services tiers (Stripe, Google, reCAPTCHA, Sentry, statistiques)
 - ⬜ Conformité des produits : statut réglementaire de chaque produit (compléments alimentaires, cosmétiques), étiquetage, allégations
+- ⬜ Droit à l'effacement d'un client (RGPD) : anonymisation du compte plutôt que suppression, décision de modèle de données avant la phase 3
+- ⬜ Suppression d'un client sans commande mais avec une adresse, un avis, un message de contact ou une demande de réinitialisation : échec en PostgreSQL (clés étrangères `NO ACTION`, 409) ; `"order".user_id` reste en `ON DELETE CASCADE` dans le schéma (le refus de la D2 est applicatif) : à trancher avec l'anonymisation
 
 ## Phase 4 — SEO technique et contenu
 
@@ -284,8 +282,9 @@ Socle déjà présent hérité : `SeoResolver` (JSON-LD Product, Organization, W
 - ⬜ Mettre en place une **Content-Security-Policy** (aujourd'hui commentée dans le Caddyfile) après inventaire des domaines tiers (Stripe, Colissimo, Google…)
 - ⬜ Retirer l'en-tête obsolète `X-XSS-Protection` (recommandation de l'audit de code)
 - ⬜ Étendre le **rate limiting** : existant sur webhook Stripe, contact, login, recherche ; à ajouter notamment sur alertes retour en stock, inscription, réinitialisation de mot de passe, création de PaymentIntent
-- ⬜ Mises à jour de dépendances automatisées (Dependabot ou équivalent), y compris images Docker ; `composer audit` en CI avancé en fin de 0.4
+- ⬜ Mises à jour de dépendances automatisées (Dependabot ou équivalent), y compris images Docker
 - ⬜ Relecture sécurité complète avant ouverture (droits d'accès, CSRF, uploads, sanitisation HTML, en-têtes, cookies)
+- ⬜ Fuite des jetons par l'en-tête Referer ou les journaux d'accès : non vérifiée
 
 **Robustesse des données**
 - ⬜ `Setting` est un singleton de fait : `SettingCrudController` permet d'en créer un second (action NEW active) alors que les recherches divergent (tri croissant, décroissant, sans tri) : désactiver NEW ou ajouter une contrainte
@@ -295,11 +294,13 @@ Socle déjà présent hérité : `SeoResolver` (JSON-LD Product, Organization, W
 - ⬜ Ajouter un formateur (PHP-CS-Fixer ou équivalent, absent aujourd'hui) vérifié en CI
 - ⬜ Étendre les tests : existants sur panier, stock, webhook Stripe, SEO (indexabilité), e-mails, médias ; à ajouter sur calcul des totaux et TVA, checkout, remboursements, facturation, client Colissimo (appels simulés), SEO (`SeoResolver`)
 - ⬜ Tests de bout en bout du parcours d'achat (panier → paiement test → confirmation)
+- ⬜ `admin-tour.js` inopérant sur les URL pretty : il lit `crudAction` dans la requête (`public/assets/js/admin-tour.js:38`)
 
 **Performance**
 - ⬜ Budget de performance (poids de page, requêtes SQL par page) et mesure Lighthouse automatisée
 - ⬜ Revue des requêtes Doctrine (N+1, index, pagination) sur accueil, catégorie, fiche produit et panier
 - ⬜ Cache HTTP et en-têtes de cache des assets vérifiés — les modules JS sont importés sans version (`main.js`) et servis en `max-age=31536000, immutable` (`frankenphp/Caddyfile:60`) : prévoir un contournement du cache (version ou empreinte dans l'URL), sinon un navigateur garde l'ancien JS après un déploiement
+- ⬜ `DashboardController::index()` calcule 6 compteurs et 6 URL que le gabarit n'affiche pas (produits, catégories, pages, sliders, modes de paiement, transporteurs) : 6 `COUNT` inutiles à chaque affichage du tableau de bord
 
 ## Phase 7 — Mise en production
 
@@ -328,6 +329,7 @@ Guide détaillé : `docs/mise-en-production.md`.
 - ⬜ Pages légales publiées, tests avant ouverture (commande réelle de bout en bout), puis `SITE_INDEXABLE=true`
 - ⬜ Soumission du sitemap (Search Console, Bing)
 - ⬜ Revérifier versions et vulnérabilités le jour de la mise en production (voir [Veille sécurité](#veille-sécurité))
+- ⬜ `database` et `mailer` sans politique `restart` (`compose.yaml`, `compose.override.yaml`, `compose.prod.yaml`) alors que `php` et `messenger-worker` sont en `unless-stopped` : après un redémarrage de Docker ou de l'hôte, `php` revient sans base ; concerne aussi la production (phase 7)
 
 ## Phase 8 — Post-lancement
 
@@ -409,7 +411,7 @@ Un tag exact n'est pas immuable : l'éditeur peut le republier (correctifs de la
 1. **Hébergement de production** : même type de serveur que `my-commerce` (VPS Docker, voir `docs/mise-en-production.md`) ou autre ?
 2. **Statistiques / analytics** : outil respectueux de la vie privée sans bannière (ex. Matomo, Plausible) ou Google Analytics avec consentement ?
 3. (tranchée le 2026-11-29 : ProductLot retiré)
-4. **Variantes** de produit (contenances, nombre de gélules) au lancement ?
+4. (tranchée le 2026-12-03 : pas de variantes ni de déclinaisons au lancement)
 5. **Déodorants** : références exactes, formats, visuels (aucun visuel fourni pour l'instant).
 6. **Moyens de paiement** à activer en plus de la carte.
 7. **Niveau PHPStan cible** et adoption d'un formateur de code.
@@ -458,3 +460,5 @@ Un tag exact n'est pas immuable : l'éditeur peut le republier (correctifs de la
 | 2026-12-02 | 0.4c (D2) : comptes et rôles de l'admin. **Super admin** : sur sa fiche, le champ des rôles est désactivé (EasyAdmin ignore la valeur soumise) : l'enregistrer, la sienne ou une autre, garde ses rôles et ne déconnecte pas ; l'écran propose client, opérateur et administrateur (libellés de `UserRole`, détail de l'opérateur dans l'aide du champ), `ROLE_SUPER_ADMIN` forgé → 422 ; un super admin ne se crée que par `app:create-user`. **Suppression** : `UserAccountVoter` (`USER_DELETE`, permission de `Action::DELETE`) refuse un compte super admin et son propre compte, pour le bouton comme pour le POST (403 avant le jeton) ; un compte qui a des commandes n'est pas supprimé (`deleteEntity()` : un `COUNT` au moment de la suppression, après le voter et le jeton ; message en français, aucune écriture, commandes et factures conservées) ; `Action::BATCH_DELETE` désactivée. **Rôles** : toujours enregistrés en liste (`User::setRoles()`/`getRoles()` réindexent), lignes existantes normalisées à leur prochain enregistrement, sans migration. **Opérateur** : `UserRole::Operator` (commande et écran) ; « Mon compte » mène à `/admin` à partir de ROLE_OPERATOR. **Mot de passe du personnel** : 8 caractères minimum (`mb_strlen` dans la commande, `Length` dans l'écran) ; inscription client inchangée (8, `RegistrationInput.php:31-36`). Tests `UserAccountAdminTest` (23) ; mise en cache des métriques du tableau de bord extraite dans `DashboardMetricsCacheTrait` (réutilisé par `OrderEditDisabledTest`). Vérifié : `composer test` 292 tests, 2 108 assertions (269 → 292) ; ordre aléatoire, graines 4242 et 20261202 vertes ; PHPStan sans erreur ; `lint:twig templates` (62 fichiers), `lint:container`. Contre-épreuve (nouveaux tests sur le code de `main`) : 13 échecs sur 23 ; 12 vrais défauts (fiche d'un super admin rétrogradée en ROLE_USER, rôles en `{"1":"ROLE_USER"}`, suppression d'un autre super admin et de soi-même, suppression d'un compte qui a des commandes, suppression groupée, mots de passe de 7 caractères acceptés à la création et à la modification ×4, 7 caractères accentués acceptés par la commande, « Mon compte » d'un opérateur vers `/account`), 1 de code absent (choix « Opérateur » de la commande). Non vérifié : aucun parcours navigateur. Ajouts au plan : droit à l'effacement (RGPD), clés étrangères vers `user` (suppression d'un client). |
 | 2026-12-02 | 0.4c (D3) : menu et tableau de bord de l'admin alignés sur les rôles. Le menu affiche une entrée vers un CRUD (ou le guide) au seul compte que la cible accepte : `DashboardController::requiredRole()` lit le `#[IsGranted]` de classe du contrôleur cible (à défaut, ROLE_OPERATOR de l'`access_control` `^/admin`) et en fait la permission de l'entrée ; un `#[IsGranted]` qui ne se réduit pas à un rôle lève une exception plutôt que d'être deviné ; une section sans entrée visible est omise. Menu obtenu : OPERATOR : Dashboard, Produits, Commandes, Expéditions, Avis clients, Messages ; ADMIN en plus : Catégories, Pages, Sliders, Blog, FAQ, Liens utiles FAQ, Factures, Modes de paiement, Transporteurs, Adresses, Journal d'audit, Guide d'utilisation ; SUPER_ADMIN en plus : Utilisateurs, Réglages. Tableau de bord : tuile « Clients » et boutons « Voir »/« Modifier » des réglages réservés au SUPER_ADMIN, reste inchangé. `$isAdmin` et `$isOperator` supprimés. `GuideController` inchangé. Commit séparé, après le test vert : `MenuItem::linkToCrud()` (déprécié) remplacé par `MenuItem::linkTo()`, URL identiques (test inchangé, paires libellé → URL comparées) ; dépréciation retirée des `#[IgnoreDeprecations]` des tests de l'admin. Test `AdminMenuRoleTest` (15) : ROLE_USER → 403 sur `/admin` ; menu exact (sections, libellés, URL) pour OPERATOR, ADMIN et SUPER_ADMIN ; chaque entrée visible → 200, chaque entrée masquée → 403 (une entrée future vers un contrôleur qui refuse le rôle fait échouer le test) ; chaque lien `/admin` du tableau de bord (dont fiche d'une commande et d'un message) → 200 ; tuile « Clients » et boutons des réglages présents pour le seul SUPER_ADMIN. Vérifié : `composer test` 307 tests, 2 278 assertions (292 → 307) ; ordre aléatoire : graines 4242 et 20261202 vertes ; PHPStan sans erreur ; `lint:twig templates` (62 fichiers), `lint:container`. Contre-épreuve (nouveau test sur le code de `main`) : 9 échecs sur 15, tous de vrais défauts, aucun de code absent (OPERATOR : Guide au menu et en lien, 403 ; ADMIN : Utilisateurs et Réglages au menu, Utilisateurs → 403, tuile « Clients » → 403 ; liens réservés au SUPER_ADMIN visibles des deux rôles) ; SUPER_ADMIN et ROLE_USER déjà verts. Non vérifié : aucun parcours navigateur. Ajout au plan : 6 compteurs inutilisés de `index()`. |
 | 2026-12-02 | 0.4c (F) : EasyAdmin 4.29.18 → 5.10.4. `composer.json` : `^5.10.4`, et `twig/extra-bundle` `^2.12\|^3.31` (exigé par EasyAdmin 5) ; 3 paquets dans `composer.lock` (EasyAdmin, `symfony/ux-twig-component` 2.36.0 → 3.8.0, `twig/extra-bundle` 3.22.2 → 3.31.0), Symfony reste en 7.4, aucun composant Twig propre à l'application ; `config/reference.php` régénéré (configuration de ux-twig-component 3). Lock écrit dans le dépôt par `composer update … --no-install --no-scripts`, tout le reste vérifié dans un clone neuf ; seule écriture dans le `vendor/` partagé : `vendor/phpstan/extension-installer/src/GeneratedConfig.php` réécrit à l'identique par le greffon (date seule). Code : `FormField::addPanel()` ×22 → `addFieldset()` ; bouton de `admin/action/post_with_csrf.html.twig` sur les props `color` et `buttonVariant`, attributs HTML étalés ; `#[IgnoreDeprecations]` retirés des tests. Changements d'EasyAdmin 5 relevés par les tests : balisage du menu (`.ea-sidebar-*`, `AdminMenuRoleTest` adapté, menus attendus inchangés) ; badges de statut qui affichent le libellé du choix ; tableau de bord et routes de l'admin lus dans un cache rempli au chargement des routes (sur cache neuf, un test qui construisait une URL avant toute requête échouait, vert en 4.29.18 : `AdminWebTestCase::url()` charge les routes, la suite prend 3 à 4 s de plus) ; contrôle de permission des actions personnalisées (tests verts). Régression worker de la 4.29.17 absente de la 5.x. `InvoicePdfRendererTest` : cause et correction au plan (base SQLite vide, `SqliteTestDatabaseTrait`). Vérifié dans le clone : `composer validate`, `composer audit` (0 avis), `composer test` 307 tests, 2 287 assertions ; ordre aléatoire (graines 4242 et 20261201) et ordre par défaut, chacun sur cache neuf ; `InvoicePdfRendererTest` seul (vert, 3 erreurs avant) ; `CustomActionsWorkerTest` (11 tests) ; PHPStan sans erreur ; `lint:twig templates` (62 fichiers), `lint:container`. Dépréciations indirectes (gabarits) relevées par une configuration PHPUnit temporaire : 3 d'EasyAdmin, corrigées ; restent 4 de Twig (`??`, déjà au plan en phase 2). Tours guidés (`admin-tour.js`) : sélecteurs présents ou absents à l'identique en 4.29 et en 5.x ; compteur de caractères : CodeMirror 5 et Trix inchangés côté EasyAdmin. Non vérifié : aucun parcours navigateur ; recette navigateur à confirmer (nouveau design de la 5.9, couches CSS, règles du menu d'`admin.css` inopérantes). Ajouts au plan : règles du menu d'`admin.css`, politique `restart` de `database` et `mailer`. |
+| 2026-12-02 | 0.4c : recette navigateur de la PR F faite par Aurélien, OK. **0.4c terminée** : EasyAdmin 5.10.4, Dompdf 3.1.6, `composer audit` en CI (première exécution verte), actions de l'admin en POST seul avec jeton CSRF, droits de l'admin alignés sur les rôles, 307 tests ; main = 44ed717 (PR #38, arbre identique à b67f707). |
+| 2026-12-03 | Phase 1, PR 1/3 (assainissement du catalogue, sans changement de schéma). **Plan** : 0.4c close, restes déplacés en phases 2, 3, 6 et 7 (éditions natives D4 en phase 3 « Commande et facturation »), mention de `composer audit` retirée de la phase 6, décisions « pas de variantes » et « aucune analyse de laboratoire ». **Slug produit** : `UniqueEntity`, `NotBlank` et `Regex` `[a-z0-9-]+` (messages en français) ; doublon, slug vide ou invalide → erreur de formulaire 422 sans écriture, au lieu d'une 500 SQL ou d'un enregistrement (`ProductSlugAdminTest`, 9 tests). **Pause qualité** : libellé par défaut « Produit actuellement indisponible », bouton « Ajouter au panier » masqué pour un produit lié en pause, refus serveur de l'ajout prouvé (`QualityHoldTest`, 4 tests). **Textes « miel »** : sections FAQ « Choisir un produit », « Conservation et durabilité », « Utilisation et conseils pratiques », sujets de contact « Question sur un produit », « Aide pour choisir un produit », aide des liens FAQ ; valeurs stockées telles quelles (pas de migration, `UPDATE faq` à passer à la main sur les bases locales). 320 tests OK (graines 4242 et 20261203), PHPStan OK, `lint:twig` OK. Contre-épreuve sur main (44ed717) : 13 nouveaux tests, 10 échecs, tous dus au code absent. |
