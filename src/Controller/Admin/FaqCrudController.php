@@ -45,11 +45,11 @@ final class FaqCrudController extends AbstractCrudController
             ->setFormTypeOption('attr', ['rows' => 4]);
         yield ChoiceField::new('section', 'Section')
             ->setChoices([
-                'Choisir un miel' => 'Choisir un miel',
+                'Choisir un produit' => 'Choisir un produit',
                 'Origine, provenance et confiance' => 'Origine, provenance et confiance',
                 'Analyses et lecture des fiches produit' => 'Analyses et lecture des fiches produit',
-                'Cristallisation, texture et conservation' => 'Cristallisation, texture et conservation',
-                'Usage, dégustation et habitudes' => 'Usage, dégustation et habitudes',
+                'Conservation et durabilité' => 'Conservation et durabilité',
+                'Utilisation et conseils pratiques' => 'Utilisation et conseils pratiques',
                 'Commande, livraison et accompagnement' => 'Commande, livraison et accompagnement',
             ])
             ->setRequired(false)
