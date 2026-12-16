@@ -9,7 +9,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
+use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
@@ -17,6 +20,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\SlugField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use Symfony\Component\Form\FormBuilderInterface;
 
 /**
  * Contrôleur EasyAdmin pour la gestion CRUD des catégories de produits, avec upload d'image et champs SEO.
@@ -151,6 +155,20 @@ final class CategoryCrudController extends AbstractCrudController
         $category->setMedia(new Media());
 
         return $category;
+    }
+
+    /**
+     * Catégorie sans média (créée hors de l'admin) : le champ « media.filename » ne peut pas lire
+     * un média absent, d'où un média vide, comme à la création. Persisté à l'enregistrement.
+     */
+    public function createEditFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface
+    {
+        $category = $entityDto->getInstance();
+        if ($category instanceof Category && null === $category->getMedia()) {
+            $category->setMedia(new Media());
+        }
+
+        return parent::createEditFormBuilder($entityDto, $formOptions, $context);
     }
 
     public function persistEntity(EntityManagerInterface $entityManager, $entityInstance): void
