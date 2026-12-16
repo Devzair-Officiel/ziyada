@@ -116,7 +116,7 @@ Commandes applicatives : `app:setting:init` (Setting de base, base neuve), `app:
 
 ## 8. Héritage de `my-commerce` à connaître
 
-- L'entité `Product` contient des champs propres au miel (profil de dégustation, texture, couleur, notes aromatiques…) : **à remplacer** par un modèle adapté au bien-être.
+- Les champs de `Product` propres au miel (profil de dégustation, texture, couleur, notes aromatiques, analyse labo) sont retirés depuis la phase 1 (2026-12-16) : le modèle bien-être porte ingrédients, conseils d'utilisation, précautions d'emploi et contenance ; `weightGrams` reste le poids d'expédition, non affiché en vitrine.
 - `PaymentMethod` stocke des clés Stripe **de test** en base : ne jamais y mettre de clés live (la production passe par l'environnement).
 - Les 86 migrations héritées (contenu Nidemiel) sont remplacées par une migration initiale unique, générée depuis les entités (phase 0.4) : toute base locale antérieure est à recréer (voir `README.md`).
 - Certains documents de `docs/` contiennent encore des exemples « miel » : à adapter au catalogue Ziyada.
@@ -128,7 +128,7 @@ Statuts établis par l'audit de la documentation héritée (2026-11-28). Un docu
 | Document | Contenu | Statut |
 |---|---|---|
 | `docs/PLAN.md` | **Plan, phases, avancement, décisions, questions ouvertes** | À jour |
-| `docs/ARCHITECTURE.md` | Structure du code, modèle de données, flux commande/paiement/livraison | Partiellement à jour (relevé dans le code) : ne pas s'y fier pour le modèle produit, décrit tel qu'hérité (phases 0.4 puis 1) |
+| `docs/ARCHITECTURE.md` | Structure du code, modèle de données, flux commande/paiement/livraison | À jour (relevé dans le code ; modèle produit mis à jour en phase 1, 2026-12-16) |
 | `docs/PRODUIT-ET-THEME.md` | Marque, catalogue, identité visuelle, ton, conformité des allégations | v1 à valider (palette, typographie, catégories) |
 | `docs/seo-guide.md` | Règles SEO génériques | Hérité, à réécrire (phase 4) : principes généraux seulement ; ne pas s'y fier pour les exemples (miel, allégations de santé, logo, réseaux sociaux fictifs, `robots.txt`) |
 | `docs/audit-seo-*.md` | Rapports d'audit SEO (politique robots/IA incluse) | Constats datés (juillet 2026) sur l'ancien site Nidemiel : ne pas s'y fier pour l'état actuel (`ziyada.fr`, routes `/miels/…`, configuration serveur) ; politique des robots d'IA (phase 3.1, § 2) à revalider en phase 5 |

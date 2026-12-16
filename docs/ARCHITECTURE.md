@@ -1,6 +1,6 @@
 # Architecture — Ziyada
 
-> ⚠️ **Document en partie hérité de my-commerce/Nidemiel** : ne pas s'y fier pour le modèle produit, décrit tel qu'hérité ; à mettre à jour en phase 0.4, puis 1 (modèle produit).
+> Modèle produit mis à jour en phase 1 (2026-12-16) : champs bien-être de `Product`, catégories en `/categorie/{slug}`.
 
 > Référence technique, relevée dans le code. Ne décrit que ce qui existe ; ce qui est prévu est dans `docs/PLAN.md`. Les éléments marqués **(à supprimer)** viennent de `my-commerce` et sont retirés en phase 0.
 
@@ -47,7 +47,7 @@ Entités principales (`src/Entity/`) :
 - **Commande** : `Order`, `OrderDetails` (lignes), `Address`, `Carrier`, `PaymentMethod`, `Shipment`, `ShipmentStatus`, `Invoice`, `StripeWebhookEvent`.
 - **Contenu** : `Blog`, `Page`, `Faq`, `FaqLink`, `Contact`, `Setting` (nom du site, adresse, TVA, mentions légales, seuil de livraison offerte, hero de la home, logo…).
 - **Comptes et traçabilité** : `User`, `ResetPasswordRequest`, `AuditLog`.
-- **À supprimer** : champs de `Product` propres au miel (profil de dégustation, texture, couleur, notes aromatiques).
+- **Modèle produit bien-être** (phase 1) : `Product` porte une accroche (`accroche`, reprise sur les cartes), l'origine (`originCountry`), les ingrédients (`ingredients`), les conseils d'utilisation (`usageInstructions`), les précautions d'emploi (`precautions`), la contenance (`netQuantity` et l'enum `NetQuantityUnit`, affichée en vitrine), le poids d'expédition (`weightGrams`, non affiché) et le « quality hold » ; `Category` a un `slug` unique (`[a-z0-9-]+`), servi en `/categorie/{slug}`.
 
 Points structurants :
 - Les **montants sont en centimes entiers** (`itemsTotalHtCents`, `taxAmountCents`, `orderTotalTtcCents`, `carrierPriceSnapshotCents`…) et la commande conserve des **instantanés** (nom et prix du transporteur, nom du moyen de paiement, point relais) pour rester exacte si le catalogue évolue.
