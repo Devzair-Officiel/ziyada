@@ -47,8 +47,8 @@ class ContactType extends AbstractType
                 'label'       => false,
                 'placeholder' => 'Sujet de la demande',
                 'choices'     => [
-                    'Question sur un miel'            => 'Question sur un miel',
-                    'Conseils pour choisir un miel'   => 'Conseils pour choisir un miel',
+                    'Question sur un produit'         => 'Question sur un produit',
+                    'Aide pour choisir un produit'    => 'Aide pour choisir un produit',
                     'Question sur une commande'       => 'Question sur une commande',
                     'Livraison'                       => 'Livraison',
                     'Analyses et traçabilité'         => 'Analyses et traçabilité',

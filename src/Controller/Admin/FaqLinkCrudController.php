@@ -35,7 +35,7 @@ final class FaqLinkCrudController extends AbstractCrudController
         yield IdField::new('id')->onlyOnIndex();
         yield IntegerField::new('position', 'Ordre')->setColumns(2)->setHelp('0 = en premier');
         yield TextField::new('label', 'Libellé')->setColumns(5);
-        yield TextField::new('url', 'URL')->setColumns(5)->setHelp('Chemin relatif (ex : /blog/comment-choisir-son-miel) ou URL absolue.');
+        yield TextField::new('url', 'URL')->setColumns(5)->setHelp('Chemin relatif (ex : /blog/titre-de-l-article) ou URL absolue.');
         yield TextField::new('description', 'Description courte')->setColumns(12)->setRequired(false);
         yield BooleanField::new('isActive', 'Visible')->renderAsSwitch(true);
     }

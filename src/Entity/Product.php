@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 use App\Repository\ProductRepository;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\ArrayCollection;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
@@ -18,6 +19,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 #[ORM\HasLifecycleCallbacks]
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
 #[ORM\UniqueConstraint(name: 'uniq_product_slug', columns: ['slug'])]
+#[UniqueEntity(fields: ['slug'], message: 'Ce slug est déjà utilisé par un autre produit.')]
 #[Assert\Callback('validatePricing')]
 class Product
 {
@@ -38,7 +40,15 @@ class Product
     )]
     private ?string $title = null;
 
+    /**
+     * Segment d'URL de la fiche (/produits/{slug}) : même motif que l'exigence de la route.
+     */
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le slug est obligatoire.')]
+    #[Assert\Regex(
+        pattern: '/^[a-z0-9-]+$/',
+        message: 'Le slug ne doit contenir que des lettres minuscules sans accent, des chiffres et des tirets.'
+    )]
     private ?string $slug = null;
 
     #[ORM\Column(length: 255, nullable: true)]
