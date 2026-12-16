@@ -4,6 +4,7 @@ namespace App\Service;
 
 use App\Entity\Product;
 use App\Repository\ProductRepository;
+use App\Repository\ReviewRepository;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
@@ -12,9 +13,13 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
  */
 final class CompareService
 {
+    /** Longueur maximale des extraits texte (ingrédients, conseils d'utilisation) du comparateur. */
+    public const EXCERPT_MAX_LENGTH = 200;
+
     public function __construct(
         private readonly RequestStack $requestStack,
-        private readonly ProductRepository $productRepo
+        private readonly ProductRepository $productRepo,
+        private readonly ReviewRepository $reviewRepo,
     ) {}
 
     private function session(): SessionInterface
@@ -65,10 +70,13 @@ final class CompareService
     }
 
     /**
-     * Retourne les produits en comparaison enrichis (fiche + labo),
+     * Retourne les produits en comparaison enrichis (fiche + note moyenne),
      * prêts pour un rendu Twig serveur.
      *
-     * @return array{products: list<array<string, mixed>>, labRows: array<string, bool>, count: int}
+     * Ingrédients et conseils d'utilisation sont réduits à un extrait en texte brut
+     * (aucun HTML ne sort d'ici : le gabarit les échappe sans |raw).
+     *
+     * @return array{products: list<array<string, mixed>>, count: int}
      */
     public function getCompareDetails(): array
     {
@@ -102,134 +110,57 @@ final class CompareService
                 'effectivePrice'    => $effectivePrice,
                 'stock'             => $product->getStock(),
                 'isInStock'         => $product->isInStock(),
-                'weightGrams'       => $product->getWeightGrams(),
+                'netQuantityLabel'  => $product->getNetQuantityLabel(),
                 'originCountry'     => $product->getOriginCountry(),
-                'textureLabel'      => $product->getTextureLabel(),
-                'colorLabel'        => $product->getColorLabel(),
-                'aromaticNotes'     => $product->getAromaticNotes(),
-                'tastingSuggestion' => $product->getTastingSuggestion(),
-                'intensityLabel'    => $product->getTastingIntensityLabel(),
-                'lab'               => $this->extractLabAnalysis($product),
+                'ingredients'       => $this->excerpt($product->getIngredients()),
+                'usageInstructions' => $this->excerpt($product->getUsageInstructions()),
+                'rating'            => null,
             ];
         }
 
         $this->updateCompare($compare);
 
+        // Note moyenne (avis approuvés) : une seule requête pour tous les produits comparés.
+        if ($products !== []) {
+            $ratings = $this->reviewRepo->findRatingSummaryForProducts(array_column($products, 'id'));
+            foreach ($products as $i => $p) {
+                $products[$i]['rating'] = $ratings[$p['id']] ?? null;
+            }
+        }
+
         return [
             'products' => $products,
-            'labRows'  => $this->computeLabRowsVisibility($products),
             'count'    => \count($products),
         ];
     }
 
     /**
-     * Détermine quelles lignes labo doivent apparaître (au moins un produit renseigné).
-     * Les lignes toujours affichées (humidité, conductivité, pH) restent à la charge du template.
+     * Extrait en texte brut d'un champ HTML de l'éditeur : balises retirées (contenu des
+     * <script> et <style> compris), entités décodées, espaces réduits, coupé à
+     * EXCERPT_MAX_LENGTH caractères.
      *
-     * @param list<array<string, mixed>> $products
-     * @return array{mgo: bool, npa: bool, dha: bool, hmf: bool, pollen: bool, classification: bool}
+     * @return array{text: string, truncated: bool}|null null si le champ est vide
      */
-    private function computeLabRowsVisibility(array $products): array
+    public function excerpt(?string $html): ?array
     {
-        $has = ['mgo' => false, 'npa' => false, 'dha' => false, 'hmf' => false, 'pollen' => false, 'classification' => false];
-
-        foreach ($products as $p) {
-            $lab = $p['lab'] ?? null;
-            if (!\is_array($lab)) continue;
-
-            foreach (['mgo', 'npa', 'dha', 'hmf'] as $key) {
-                if (isset($lab[$key]['value'])) {
-                    $has[$key] = true;
-                }
-            }
-            if (!empty($lab['pollenDominant']))    $has['pollen'] = true;
-            if (!empty($lab['classification']))    $has['classification'] = true;
+        if ($html === null) {
+            return null;
         }
 
-        return $has;
-    }
+        $html = (string) preg_replace('#<(script|style)\b[^>]*>.*?</\1\s*>#is', ' ', $html);
+        // Fin de bloc ou saut de ligne = espace, pour ne pas coller deux mots.
+        $html = (string) preg_replace('#<(br|/p|/div|/li|/h[1-6])\b[^>]*>#i', ' ', $html);
+        $text = html_entity_decode(strip_tags($html), \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
+        $text = trim((string) preg_replace('/\s+/u', ' ', $text));
 
-    /**
-     * Extrait un sous-ensemble stable de l'analyse laboratoire pour la vue comparateur.
-     *
-     * @return array<string, mixed>|null
-     */
-    private function extractLabAnalysis(Product $product): ?array
-    {
-        if ($product->isHasLabAnalysis() !== true) return null;
-
-        $data = $product->getLabAnalysisDecoded();
-        if (!\is_array($data)) return null;
-
-        $params = $data['parameters'] ?? [];
-        $pollen = $data['pollenAnalysis'] ?? [];
-
-        return [
-            'reference'      => $data['reference']  ?? $data['reportNumber'] ?? $data['labNumber'] ?? null,
-            'reportDate'     => $data['reportDate'] ?? null,
-            'labName'        => $data['labName']    ?? null,
-            'humidity'       => $this->extractParam($params['humidity']     ?? null),
-            'conductivity'   => $this->extractParam($params['conductivity'] ?? null, includeClassification: true),
-            'ph'             => $this->extractParam($params['ph']           ?? null),
-            'mgo'            => $this->extractParam($params['mgo']          ?? null),
-            'npa'            => $this->extractParam($params['npa']          ?? null),
-            'dha'            => $this->extractParam($params['dha']          ?? null),
-            'hmf'            => $this->extractParam($params['hmf']          ?? null),
-            'pollenDominant' => $this->extractDominantPollen($pollen),
-            'classification' => $params['conductivity']['classification'] ?? null,
-        ];
-    }
-
-    /**
-     * @param array<string, mixed>|null $param
-     * @return array{value: string|null, note: string|null, classification?: string|null}|null
-     */
-    private function extractParam(?array $param, bool $includeClassification = false): ?array
-    {
-        if ($param === null || ($param['requested'] ?? true) === false) return null;
-
-        $valueText = $param['valueText'] ?? null;
-        if ($valueText === null && isset($param['value'])) {
-            $unit = $param['unit'] ?? '';
-            $valueText = trim($param['value'] . ' ' . $unit);
+        if ($text === '') {
+            return null;
         }
 
-        $result = [
-            'value' => $valueText,
-            'note'  => $param['note'] ?? null,
-        ];
-
-        if ($includeClassification) {
-            $result['classification'] = $param['classification'] ?? null;
+        if (mb_strlen($text) <= self::EXCERPT_MAX_LENGTH) {
+            return ['text' => $text, 'truncated' => false];
         }
 
-        return $result;
-    }
-
-    /**
-     * Retourne le pollen dominant ou, à défaut, l'entrée majoritaire de pollenPercentages.
-     *
-     * @param array<string, mixed> $pollen
-     */
-    private function extractDominantPollen(array $pollen): ?string
-    {
-        $dominant = $pollen['dominant'] ?? null;
-        if (\is_string($dominant) && $dominant !== '' && stripos($dominant, 'pas de pollen') === false) {
-            return $dominant;
-        }
-
-        $percentages = $pollen['pollenPercentages'] ?? [];
-        if (\is_array($percentages) && $percentages !== []) {
-            $top = $percentages[0];
-            $name  = $top['pollen'] ?? null;
-            $value = $top['value'] ?? null;
-            $unit  = $top['unit'] ?? '%';
-
-            if (\is_string($name) && $value !== null) {
-                return \sprintf('%s %s %s', ucfirst($name), $value, $unit);
-            }
-        }
-
-        return $dominant ?: null;
+        return ['text' => rtrim(mb_substr($text, 0, self::EXCERPT_MAX_LENGTH)).'…', 'truncated' => true];
     }
 }

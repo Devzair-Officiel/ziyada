@@ -218,12 +218,12 @@ final class ProductController extends AbstractController
         return $this->json(['results' => $results]);
     }
 
-    #[Route('/category/{categoryName}', name: 'app_category')]
-    public function getProductByCategory(CategoryRepository $categoryRepository, string $categoryName, SeoResolver $seoResolver, Request $request)
+    #[Route('/categorie/{slug}', name: 'app_category', requirements: ['slug' => '[a-z0-9-]+'])]
+    public function getProductByCategory(CategoryRepository $categoryRepository, string $slug, SeoResolver $seoResolver, Request $request)
     {
 
-        // Récupérez l'objet Category en fonction du nom de la catégorie
-        $category = $categoryRepository->findOneBy(['slug' => $categoryName]);
+        // Récupérez l'objet Category en fonction de son slug
+        $category = $categoryRepository->findOneBy(['slug' => $slug]);
 
         // Vérifiez si la catégorie existe
         if (!$category) {

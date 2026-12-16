@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\NetQuantityUnit;
 use App\Trait\SeoFieldsTrait;
 use App\Trait\DateTrait;
 use Doctrine\DBAL\Types\Types;
@@ -14,13 +15,14 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
- * Entité centrale du catalogue : produit de miel avec prix, stock, catégories, médias et champs SEO.
+ * Entité centrale du catalogue : produit bien-être avec prix, stock, contenance, catégories, médias et champs SEO.
  */
 #[ORM\HasLifecycleCallbacks]
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
 #[ORM\UniqueConstraint(name: 'uniq_product_slug', columns: ['slug'])]
 #[UniqueEntity(fields: ['slug'], message: 'Ce slug est déjà utilisé par un autre produit.')]
 #[Assert\Callback('validatePricing')]
+#[Assert\Callback('validateNetQuantity')]
 class Product
 {
     use DateTrait, SeoFieldsTrait;
@@ -79,50 +81,35 @@ class Product
     #[ORM\Column(length: 80, nullable: true)]
     private ?string $originCountry = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    #[Assert\Length(max: 150, maxMessage: 'Le profil gustatif ne doit pas dépasser {{ limit }} caractères.')]
-    private ?string $tastingProfile = null;
+    /** Ingrédients (HTML de l'éditeur, affiché après normalize_editor_html). */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: 5000, maxMessage: 'Les ingrédients ne doivent pas dépasser {{ limit }} caractères.')]
+    private ?string $ingredients = null;
 
+    /** Conseils d'utilisation (HTML de l'éditeur, affiché après normalize_editor_html). */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: 5000, maxMessage: 'Les conseils d\'utilisation ne doivent pas dépasser {{ limit }} caractères.')]
+    private ?string $usageInstructions = null;
+
+    /** Précautions d'emploi (HTML de l'éditeur, affiché après normalize_editor_html). */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: 5000, maxMessage: 'Les précautions d\'emploi ne doivent pas dépasser {{ limit }} caractères.')]
+    private ?string $precautions = null;
+
+    /**
+     * Contenance (valeur), avec son unité netQuantityUnit : ce que contient l'emballage.
+     * À ne pas confondre avec weightGrams (poids d'expédition).
+     */
     #[ORM\Column(nullable: true)]
-    #[Assert\Range(min: 0, max: 100)]
-    private ?int $tastingIntensity = null;
+    #[Assert\Range(
+        notInRangeMessage: 'La contenance doit être comprise entre {{ min }} et {{ max }}.',
+        min: 1,
+        max: 100000,
+    )]
+    private ?int $netQuantity = null;
 
-    #[ORM\Column(nullable: true)]
-    #[Assert\Range(min: 0, max: 100)]
-    private ?int $tastingAromatic = null;
-
-    #[ORM\Column(nullable: true)]
-    #[Assert\Range(min: 0, max: 100)]
-    private ?int $tastingSweetness = null;
-
-    #[ORM\Column(nullable: true)]
-    #[Assert\Range(min: 0, max: 100)]
-    private ?int $tastingFluidity = null;
-
-    #[ORM\Column(length: 500, nullable: true)]
-    private ?string $tastingTags = null;
-
-    #[ORM\Column(length: 150, nullable: true)]
-    #[Assert\Length(max: 150, maxMessage: 'La texture ne doit pas dépasser {{ limit }} caractères.')]
-    private ?string $textureLabel = null;
-
-    #[ORM\Column(length: 80, nullable: true)]
-    #[Assert\Length(max: 80, maxMessage: 'La couleur ne doit pas dépasser {{ limit }} caractères.')]
-    private ?string $colorLabel = null;
-
-    #[ORM\Column(length: 500, nullable: true)]
-    #[Assert\Length(max: 500, maxMessage: 'Les notes aromatiques ne doivent pas dépasser {{ limit }} caractères.')]
-    private ?string $aromaticNotes = null;
-
-    #[ORM\Column(length: 500, nullable: true)]
-    #[Assert\Length(max: 500, maxMessage: 'Les suggestions de dégustation ne doivent pas dépasser {{ limit }} caractères.')]
-    private ?string $tastingSuggestion = null;
-
-    #[ORM\Column(nullable: true)]
-    private ?bool $hasLabAnalysis = null;
-
-    #[ORM\Column(type: 'text', nullable: true)]
-    private ?string $labAnalysis = null;
+    #[ORM\Column(type: Types::STRING, length: 20, nullable: true, enumType: NetQuantityUnit::class)]
+    private ?NetQuantityUnit $netQuantityUnit = null;
 
     #[ORM\Column(nullable: true)]
     #[Assert\PositiveOrZero(message: 'Le stock ne peut pas être négatif.')]
@@ -239,6 +226,16 @@ class Product
         }
     }
 
+    /** Contenance : la valeur et l'unité se saisissent ensemble, ou pas du tout. */
+    public function validateNetQuantity(ExecutionContextInterface $context): void
+    {
+        if (($this->netQuantity === null) !== ($this->netQuantityUnit === null)) {
+            $context->buildViolation('Renseignez la contenance et son unité ensemble.')
+                ->atPath($this->netQuantity === null ? 'netQuantity' : 'netQuantityUnit')
+                ->addViolation();
+        }
+    }
+
     // ---------------------------------------------------------------------
     // Getters / Setters (state access)
     // ---------------------------------------------------------------------
@@ -329,68 +326,76 @@ class Product
         return $this;
     }
 
-    public function getTastingProfile(): ?string
+    public function getIngredients(): ?string
     {
-        return $this->tastingProfile;
+        return $this->ingredients;
     }
-    public function setTastingProfile(?string $v): self
+
+    public function setIngredients(?string $ingredients): static
     {
-        $this->tastingProfile = $v;
+        $this->ingredients = $ingredients;
+
         return $this;
     }
 
-    public function getTastingIntensity(): ?int { return $this->tastingIntensity; }
-    public function setTastingIntensity(?int $v): static { $this->tastingIntensity = $v; return $this; }
-
-    public function getTastingAromatic(): ?int { return $this->tastingAromatic; }
-    public function setTastingAromatic(?int $v): static { $this->tastingAromatic = $v; return $this; }
-
-    public function getTastingSweetness(): ?int { return $this->tastingSweetness; }
-    public function setTastingSweetness(?int $v): static { $this->tastingSweetness = $v; return $this; }
-
-    public function getTastingFluidity(): ?int { return $this->tastingFluidity; }
-    public function setTastingFluidity(?int $v): static { $this->tastingFluidity = $v; return $this; }
-
-    public function getTastingTags(): ?string { return $this->tastingTags; }
-    public function setTastingTags(?string $v): static { $this->tastingTags = $v; return $this; }
-
-    public function getTextureLabel(): ?string { return $this->textureLabel; }
-    public function setTextureLabel(?string $v): static { $this->textureLabel = $v; return $this; }
-
-    public function getColorLabel(): ?string { return $this->colorLabel; }
-    public function setColorLabel(?string $v): static { $this->colorLabel = $v; return $this; }
-
-    public function getAromaticNotes(): ?string { return $this->aromaticNotes; }
-    public function setAromaticNotes(?string $v): static { $this->aromaticNotes = $v; return $this; }
-
-    public function getTastingSuggestion(): ?string { return $this->tastingSuggestion; }
-    public function setTastingSuggestion(?string $v): static { $this->tastingSuggestion = $v; return $this; }
-
-    /**
-     * Convertit tastingIntensity (0-100) en label textuel pour affichage tabulaire
-     * (comparateur, fiches synthèse). Renvoie null si le score n'est pas renseigné.
-     */
-    public function getTastingIntensityLabel(): ?string
+    public function getUsageInstructions(): ?string
     {
-        if ($this->tastingIntensity === null) return null;
-        return match (true) {
-            $this->tastingIntensity <= 30 => 'Douce',
-            $this->tastingIntensity <= 50 => 'Douce à moyenne',
-            $this->tastingIntensity <= 70 => 'Moyenne',
-            $this->tastingIntensity <= 85 => 'Moyenne à corsée',
-            default                        => 'Corsée',
-        };
+        return $this->usageInstructions;
     }
 
-    public function isHasLabAnalysis(): ?bool { return $this->hasLabAnalysis; }
-    public function setHasLabAnalysis(?bool $v): static { $this->hasLabAnalysis = $v; return $this; }
-
-    public function getLabAnalysis(): ?string { return $this->labAnalysis; }
-    public function setLabAnalysis(?string $v): static { $this->labAnalysis = $v; return $this; }
-    public function getLabAnalysisDecoded(): ?array
+    public function setUsageInstructions(?string $usageInstructions): static
     {
-        if ($this->labAnalysis === null || $this->labAnalysis === '') return null;
-        return json_decode($this->labAnalysis, true) ?: null;
+        $this->usageInstructions = $usageInstructions;
+
+        return $this;
+    }
+
+    public function getPrecautions(): ?string
+    {
+        return $this->precautions;
+    }
+
+    public function setPrecautions(?string $precautions): static
+    {
+        $this->precautions = $precautions;
+
+        return $this;
+    }
+
+    public function getNetQuantity(): ?int
+    {
+        return $this->netQuantity;
+    }
+
+    public function setNetQuantity(?int $netQuantity): static
+    {
+        $this->netQuantity = $netQuantity;
+
+        return $this;
+    }
+
+    public function getNetQuantityUnit(): ?NetQuantityUnit
+    {
+        return $this->netQuantityUnit;
+    }
+
+    public function setNetQuantityUnit(?NetQuantityUnit $netQuantityUnit): static
+    {
+        $this->netQuantityUnit = $netQuantityUnit;
+
+        return $this;
+    }
+
+    /**
+     * Contenance lisible (« 60 gélules », « 100 ml ») ; null tant que la valeur ou l'unité manque.
+     */
+    public function getNetQuantityLabel(): ?string
+    {
+        if ($this->netQuantity === null || $this->netQuantityUnit === null) {
+            return null;
+        }
+
+        return $this->netQuantityUnit->format($this->netQuantity);
     }
 
     public function getStock(): ?int
@@ -668,6 +673,20 @@ class Product
         }
 
         return null;
+    }
+
+    /**
+     * Image principale : la première image marquée cover, à défaut la première image, parmi
+     * celles qui ont une source (fichier enregistré ou envoi en cours de validation). Même règle
+     * que getCoverFilename() et que la cover de repli de l'admin.
+     */
+    public function getMainImageMedia(): ?Media
+    {
+        $images = $this->getMedias()->filter(static fn (Media $media): bool => $media->isImage()
+            && ((\is_string($media->getFilename()) && $media->getFilename() !== '') || $media->getUpload() !== null));
+
+        return $images->findFirst(static fn (int $key, Media $media): bool => $media->isCover() === true)
+            ?? $images->findFirst(static fn (): bool => true);
     }
 
     /**

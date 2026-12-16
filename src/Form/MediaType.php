@@ -10,6 +10,7 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Validator\Constraints\File;
+use Symfony\Component\Validator\Constraints\Image;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\Url;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -23,6 +24,9 @@ use Symfony\Component\Form\Extension\Core\Type\UrlType;
 /**
  * Formulaire d'un média produit : image (upload) ou vidéo (upload OU URL YouTube/Vimeo).
  * Les contraintes sur le champ `upload` sont adaptées dynamiquement au type choisi.
+ *
+ * Option `product_media` (médias de Product) : une image envoyée doit mesurer au moins
+ * PRODUCT_IMAGE_MIN_SIZE px de côté ; les vidéos gardent leurs propres limites.
  */
 class MediaType extends AbstractType
 {
@@ -43,6 +47,8 @@ class MediaType extends AbstractType
     private const IMAGE_MAX_SIZE = '5M';
     private const VIDEO_MAX_SIZE = '50M';
 
+    public const PRODUCT_IMAGE_MIN_SIZE = 1200;
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -57,7 +63,7 @@ class MediaType extends AbstractType
                 'required' => true,
                 'placeholder' => false,
             ])
-            ->add('upload', FileType::class, $this->uploadFieldOptions(MediaTypeEnum::Image->value))
+            ->add('upload', FileType::class, $this->uploadFieldOptions(MediaTypeEnum::Image->value, $options['product_media']))
             ->add('videoUrl', UrlType::class, [
                 'label' => 'URL vidéo (YouTube / Vimeo)',
                 'required' => false,
@@ -70,6 +76,7 @@ class MediaType extends AbstractType
             ->add('alt', TextType::class, [
                 'label' => 'Texte alternatif',
                 'required' => false,
+                'help' => $options['product_media'] ? 'Obligatoire pour l\'image principale.' : null,
             ])
             ->add('position', IntegerType::class, ['required' => false])
             ->add('isCover', CheckboxType::class, [
@@ -79,17 +86,17 @@ class MediaType extends AbstractType
             ]);
 
         // Preview au chargement du formulaire
-        $builder->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event): void {
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) use ($options): void {
             $media = $event->getData();
             if (!$media instanceof Media) {
                 return;
             }
 
-            $this->rebuildUploadField($event->getForm(), $media->getType(), $media);
+            $this->rebuildUploadField($event->getForm(), $media->getType(), $media, $options['product_media']);
         });
 
         // Reconfigurer les contraintes du champ upload en fonction du type soumis
-        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event): void {
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($options): void {
             $data = $event->getData();
             $submittedType = \is_array($data) && isset($data['type']) && \is_string($data['type'])
                 ? $data['type']
@@ -99,18 +106,22 @@ class MediaType extends AbstractType
                 $submittedType = MediaTypeEnum::Image->value;
             }
 
-            $this->rebuildUploadField($event->getForm(), $submittedType, null);
+            $this->rebuildUploadField($event->getForm(), $submittedType, null, $options['product_media']);
         });
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => Media::class]);
+        $resolver->setDefaults([
+            'data_class' => Media::class,
+            'product_media' => false,
+        ]);
+        $resolver->setAllowedTypes('product_media', 'bool');
     }
 
-    private function rebuildUploadField(FormInterface $form, string $type, ?Media $media): void
+    private function rebuildUploadField(FormInterface $form, string $type, ?Media $media, bool $productMedia): void
     {
-        $options = $this->uploadFieldOptions($type);
+        $options = $this->uploadFieldOptions($type, $productMedia);
 
         if ($media !== null) {
             $preview = $this->buildPreviewHtml($media);
@@ -126,7 +137,7 @@ class MediaType extends AbstractType
     /**
      * @return array<string, mixed>
      */
-    private function uploadFieldOptions(string $type): array
+    private function uploadFieldOptions(string $type, bool $productMedia): array
     {
         if ($type === MediaTypeEnum::Video->value) {
             return [
@@ -144,17 +155,29 @@ class MediaType extends AbstractType
             ];
         }
 
+        $constraints = [
+            new File(
+                maxSize: self::IMAGE_MAX_SIZE,
+                mimeTypes: self::IMAGE_MIME_TYPES,
+                mimeTypesMessage: 'Veuillez uploader une image valide (JPEG, PNG, WEBP, GIF).',
+            ),
+        ];
+
+        if ($productMedia) {
+            $constraints[] = new Image(
+                minWidth: self::PRODUCT_IMAGE_MIN_SIZE,
+                minHeight: self::PRODUCT_IMAGE_MIN_SIZE,
+                minWidthMessage: 'L\'image est trop petite ({{ width }} px de large) : {{ min_width }} px minimum.',
+                minHeightMessage: 'L\'image est trop petite ({{ height }} px de haut) : {{ min_height }} px minimum.',
+            );
+        }
+
         return [
             'label'    => 'Image',
             'required' => false,
             'mapped'   => true,
-            'constraints' => [
-                new File(
-                    maxSize: self::IMAGE_MAX_SIZE,
-                    mimeTypes: self::IMAGE_MIME_TYPES,
-                    mimeTypesMessage: 'Veuillez uploader une image valide (JPEG, PNG, WEBP, GIF).',
-                ),
-            ],
+            'help'     => $productMedia ? \sprintf('%1$d × %1$d px minimum.', self::PRODUCT_IMAGE_MIN_SIZE) : null,
+            'constraints' => $constraints,
         ];
     }
 

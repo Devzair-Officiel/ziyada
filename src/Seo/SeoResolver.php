@@ -122,7 +122,7 @@ final class SeoResolver
         $canonical = $category->getSeoCanonicalOverride()
             ?: $this->urlGenerator->generate(
                 'app_category',
-                ['categoryName' => $category->getSlug()],
+                ['slug' => $category->getSlug()],
                 UrlGeneratorInterface::ABSOLUTE_URL
             );
 
