@@ -22,7 +22,10 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\CountryField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Validator\Constraints\Callback;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Field\CollectionField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
@@ -231,7 +234,12 @@ final class ProductCrudController extends AbstractCrudController
         yield CollectionField::new('medias', 'Images')
             ->setEntryType(MediaType::class)
             ->onlyOnForms()
-            ->setFormTypeOptions(['by_reference' => false])
+            ->setHelp(\sprintf('Images de %1$d × %1$d px minimum ; texte alternatif obligatoire pour l\'image principale.', MediaType::PRODUCT_IMAGE_MIN_SIZE))
+            ->setFormTypeOptions([
+                'by_reference' => false,
+                'entry_options' => ['product_media' => true],
+                'constraints' => [new Callback(self::validateMainImageAlt(...))],
+            ])
             ->allowAdd()
             ->allowDelete()
             ->setEntryIsComplex(true)
@@ -290,6 +298,25 @@ final class ProductCrudController extends AbstractCrudController
         }
 
         parent::updateEntity($em, $entityInstance);
+    }
+
+    /**
+     * Texte alternatif obligatoire sur l'image principale (Product::getMainImageMedia()).
+     * Contrainte du seul champ « medias » : l'opérateur, qui ne voit pas la galerie, n'est pas
+     * bloqué par une image existante sans texte alternatif.
+     */
+    public static function validateMainImageAlt(mixed $medias, ExecutionContextInterface $context): void
+    {
+        $root = $context->getRoot();
+        $product = $root instanceof FormInterface ? $root->getData() : null;
+        if (!$product instanceof Product) {
+            return;
+        }
+
+        $mainImage = $product->getMainImageMedia();
+        if ($mainImage !== null && trim((string) $mainImage->getAlt()) === '') {
+            $context->buildViolation('L\'image principale doit avoir un texte alternatif.')->addViolation();
+        }
     }
 
     private function handleMediaUploads(Product $product): void

@@ -676,6 +676,20 @@ class Product
     }
 
     /**
+     * Image principale : la première image marquée cover, à défaut la première image, parmi
+     * celles qui ont une source (fichier enregistré ou envoi en cours de validation). Même règle
+     * que getCoverFilename() et que la cover de repli de l'admin.
+     */
+    public function getMainImageMedia(): ?Media
+    {
+        $images = $this->getMedias()->filter(static fn (Media $media): bool => $media->isImage()
+            && ((\is_string($media->getFilename()) && $media->getFilename() !== '') || $media->getUpload() !== null));
+
+        return $images->findFirst(static fn (int $key, Media $media): bool => $media->isCover() === true)
+            ?? $images->findFirst(static fn (): bool => true);
+    }
+
+    /**
      * Données médias exposées côté front (cards, galeries). Renvoie images ET vidéos.
      * Chaque item porte son type ('image'|'video'), sa source (filename ou embedUrl)
      * et son URL publique.
