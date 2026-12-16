@@ -149,7 +149,7 @@
 	breadcrumbs: firstCategory ? [
 		{
 			label: firstCategory.title,
-			url: path('app_category', { categoryName: firstCategory.slug })
+			url: path('app_category', { slug: firstCategory.slug })
 		},
 		{ label: product.title }
 	] : [

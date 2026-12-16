@@ -9,6 +9,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
@@ -19,6 +20,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  */
 #[ORM\HasLifecycleCallbacks]
 #[ORM\Entity(repositoryClass: CategoryRepository::class)]
+#[ORM\UniqueConstraint(name: 'uniq_category_slug', columns: ['slug'])]
+#[UniqueEntity(fields: ['slug'], message: 'Ce slug est déjà utilisé par une autre catégorie.')]
 #[Assert\Callback('validateMegaRequiresProducts')]
 class Category
 {
@@ -32,7 +35,15 @@ class Category
     #[ORM\Column(length: 255)]
     private ?string $title = null;
 
+    /**
+     * Segment d'URL de la page catégorie (/categorie/{slug}) : même motif que l'exigence de la route.
+     */
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le slug est obligatoire.')]
+    #[Assert\Regex(
+        pattern: '/^[a-z0-9-]+$/',
+        message: 'Le slug ne doit contenir que des lettres minuscules sans accent, des chiffres et des tirets.'
+    )]
     private ?string $slug = null;
 
     // petit texte au-dessus des produits

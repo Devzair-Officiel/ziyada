@@ -67,7 +67,7 @@ final class SitemapController extends AbstractController
                 continue;
             }
             $urls[] = [
-                'loc'        => $urlGenerator->generate('app_category', ['categoryName' => $category->getSlug()], UrlGeneratorInterface::ABSOLUTE_URL),
+                'loc'        => $urlGenerator->generate('app_category', ['slug' => $category->getSlug()], UrlGeneratorInterface::ABSOLUTE_URL),
                 'lastmod'    => null,
                 'priority'   => '0.8',
                 'changefreq' => 'weekly',
