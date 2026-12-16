@@ -336,7 +336,9 @@ Guide détaillé : `docs/mise-en-production.md`.
 - ⬜ Premier déploiement : ajouter `app:setting:init` aux étapes (après les migrations, avant `app:create-user`) ; en production, la lancer par `exec` dans le conteneur `php` (`var/` n'y est pas un volume : lancée par `run`, son invalidation du cache du storefront n'atteint pas le serveur web)
 - ❓ Migrations automatiques au démarrage en production : oui ou non ?
 - ⬜ DNS `ziyada.fr`, HTTPS, redirection `www` → domaine canonique (`CANONICAL_HOST`, `TRUSTED_HOSTS`, `APP_BASE_URL`)
+- ⬜ `trusted_proxies` couvre les plages privées : vérifier, derrière le proxy de production, qu'un client ne peut pas choisir son IP (login_throttling, limites de débit)
 - ⬜ E-mail : boîte `contact@ziyada.fr`, SPF / DKIM / DMARC (`docs/email-spf-dkim-dmarc.md`), `MAILER_DSN`
+- ⬜ Transport SMTP de production : vérifier le `MAILER_DSN` (avis Symfony Mime sur LF seul en SMTP)
 - ⬜ Stripe live + webhook ; Colissimo production ; Sentry ; sauvegardes vers le stockage distant (**test de restauration** inclus) ; supervision (UptimeRobot, Netdata)
 - ⬜ Pages légales publiées, tests avant ouverture (commande réelle de bout en bout), puis `SITE_INDEXABLE=true`
 - ⬜ Soumission du sitemap (Search Console, Bing)
