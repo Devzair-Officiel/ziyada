@@ -25,15 +25,14 @@ class CompareController extends AbstractController
         $data = $this->compareService->getCompareDetails();
 
         $seo = $this->seoResolver->forStaticPage([
-            'title'       => 'Comparateur de miels — Ziyada',
-            'description' => 'Comparez plusieurs miels côte à côte : caractéristiques, dégustation, données d’analyse laboratoire.',
+            'title'       => 'Comparateur de produits — Ziyada',
+            'description' => 'Comparez les produits côte à côte : prix, contenance, ingrédients, conseils d’utilisation et avis.',
             'route'       => 'app_compare',
             'robots'      => 'noindex,follow',
         ], $request);
 
         return $this->render('compare/index.html.twig', [
             'products' => $data['products'],
-            'labRows'  => $data['labRows'],
             'seo'      => $seo,
         ]);
     }

@@ -251,17 +251,12 @@
 		<p class="nide-pd__accroche">{{ product.accroche }}</p>
 		{% endif %}
 
-		{% if product.originCountry or product.isHasLabAnalysis %}
+		{% if product.originCountry %}
 		<div class="nide-pd__chips">
-			{% if product.originCountry %}
 			<span class="nide-pd__chip nide-pd__chip--origin">
 				<span class="nide-pd__chip-dot" aria-hidden="true"></span>
 				Origine&nbsp;: <strong>{{ product.originCountry }}</strong>
 			</span>
-			{% endif %}
-			{% if product.isHasLabAnalysis %}
-			<span class="nide-pd__chip nide-pd__chip--lab">Analyse labo disponible</span>
-			{% endif %}
 		</div>
 		{% endif %}
 
@@ -280,8 +275,8 @@
 			{% else %}
 				<span class="nide-pd__price">{{ (product.regularPrice / 100)|number_format(2, ',', '\u{202f}') }}&nbsp;€</span>
 			{% endif %}
-			{% if product.weightGrams %}
-			<span class="nide-pd__price-unit">/ pot {% if product.weightGrams >= 1000 %}{{ (product.weightGrams / 1000)|number_format(1, ',') }}&nbsp;kg{% else %}{{ product.weightGrams }}&nbsp;g{% endif %}</span>
+			{% if product.netQuantityLabel %}
+			<span class="nide-pd__price-unit">/ {{ product.netQuantityLabel }}</span>
 			{% endif %}
 		</div>
 
@@ -346,58 +341,12 @@
 		</div>
 		{% endif %}
 
+		{% if product.netQuantityLabel %}
 		<div class="nide-pd__facts">
 			<div class="nide-pd__fact">
-				<span class="nide-pd__fact-label">Texture</span>
-				<span class="nide-pd__fact-val">{{ attrMap['texture'] ?? attrMap['consistance'] ?? '—' }}</span>
+				<span class="nide-pd__fact-label">Contenance</span>
+				<span class="nide-pd__fact-val">{{ product.netQuantityLabel }}</span>
 			</div>
-			<div class="nide-pd__fact">
-				<span class="nide-pd__fact-label">Couleur</span>
-				<span class="nide-pd__fact-val">{{ attrMap['couleur'] ?? '—' }}</span>
-			</div>
-			<div class="nide-pd__fact">
-				<span class="nide-pd__fact-label">Poids net</span>
-				<span class="nide-pd__fact-val">{% if product.weightGrams %}{% if product.weightGrams >= 1000 %}{{ (product.weightGrams / 1000)|number_format(1, ',') }}&nbsp;kg{% else %}{{ product.weightGrams }}&nbsp;g{% endif %}{% else %}—{% endif %}</span>
-			</div>
-		</div>
-
-		{% set hasTasting = product.tastingIntensity or product.tastingAromatic or product.tastingSweetness or product.tastingFluidity %}
-		{% if hasTasting %}
-		<div class="nide-pd__tasting">
-			<div class="nide-pd__tasting-hd">PROFIL GUSTATIF</div>
-			<div class="nide-pd__bars">
-				{% if product.tastingIntensity is not null %}
-				<div class="nide-pd__bar-row">
-					<span class="nide-pd__bar-lbl">Intensité</span>
-					<div class="nide-pd__bar-track"><div class="nide-pd__bar-fill" style="width: {{ product.tastingIntensity }}%"></div></div>
-				</div>
-				{% endif %}
-				{% if product.tastingAromatic is not null %}
-				<div class="nide-pd__bar-row">
-					<span class="nide-pd__bar-lbl">Aromatique</span>
-					<div class="nide-pd__bar-track"><div class="nide-pd__bar-fill" style="width: {{ product.tastingAromatic }}%"></div></div>
-				</div>
-				{% endif %}
-				{% if product.tastingSweetness is not null %}
-				<div class="nide-pd__bar-row">
-					<span class="nide-pd__bar-lbl">Douceur</span>
-					<div class="nide-pd__bar-track"><div class="nide-pd__bar-fill" style="width: {{ product.tastingSweetness }}%"></div></div>
-				</div>
-				{% endif %}
-				{% if product.tastingFluidity is not null %}
-				<div class="nide-pd__bar-row">
-					<span class="nide-pd__bar-lbl">Fluidité</span>
-					<div class="nide-pd__bar-track"><div class="nide-pd__bar-fill" style="width: {{ product.tastingFluidity }}%"></div></div>
-				</div>
-				{% endif %}
-			</div>
-			{% if product.tastingTags %}
-			<div class="nide-pd__tasting-tags">
-				{% for tag in product.tastingTags|split(',') %}
-				<span class="nide-pd__tag">{{ tag|trim }}</span>
-				{% endfor %}
-			</div>
-			{% endif %}
 		</div>
 		{% endif %}
 
@@ -418,7 +367,7 @@
 	<div class="nide-pd__tabs-nav" role="tablist">
 		<button class="nide-pd__tab nide-pd__tab--active" data-tab="desc" role="tab" aria-selected="true">Description</button>
 		<button class="nide-pd__tab" data-tab="infos" role="tab" aria-selected="false">Plus d'infos</button>
-		<button class="nide-pd__tab" data-tab="caract" role="tab" aria-selected="false">Caractéristiques &amp; Analyse</button>
+		<button class="nide-pd__tab" data-tab="caract" role="tab" aria-selected="false">Caractéristiques</button>
 		<button class="nide-pd__tab" data-tab="avis" role="tab" aria-selected="false">Avis</button>
 	</div>
 
@@ -428,6 +377,19 @@
 			{% if product.description %}
 			<div class="nide-pd__desc-body nide-page-content">{{ product.description|normalize_editor_html|raw }}</div>
 			{% endif %}
+			{# Sections renseignées seulement : même rendu que la description (normalize_editor_html). #}
+			{% for _section in [
+				{ id: 'ingredients', title: 'Ingrédients', html: product.ingredients },
+				{ id: 'conseils', title: 'Conseils d\'utilisation', html: product.usageInstructions },
+				{ id: 'precautions', title: 'Précautions d\'emploi', html: product.precautions },
+			] %}
+			{% if _section.html|striptags|trim is not empty %}
+			<section class="nide-pd__desc-body nide-page-content" id="pd-{{ _section.id }}" aria-labelledby="pd-{{ _section.id }}-title">
+				<h2 id="pd-{{ _section.id }}-title">{{ _section.title }}</h2>
+				{{ _section.html|normalize_editor_html|raw }}
+			</section>
+			{% endif %}
+			{% endfor %}
 		</div>
 	</div>
 
@@ -440,18 +402,18 @@
 		</div>
 	</div>
 
-	{# ── Caractéristiques & Analyse ── #}
+	{# ── Caractéristiques ── #}
 	<div class="nide-pd__tab-content" id="nide-tab-caract" role="tabpanel" hidden>
 		<div class="nide-pd__caract-layout">
 
 			{# ── Gauche : Caractéristiques produit ── #}
-			{% if product.weightGrams or product.originCountry or attrMap|length > 0 %}
+			{% if product.netQuantityLabel or product.originCountry or attrMap|length > 0 %}
 			<div class="nide-pd__charac-card">
 				<div class="nide-pd__charac-hd">CARACTÉRISTIQUES PRODUIT</div>
-				{% if product.weightGrams %}
+				{% if product.netQuantityLabel %}
 				<div class="nide-pd__charac-row">
-					<span class="nide-pd__charac-key"><span class="nide-pd__charac-icon">◆</span>Poids net</span>
-					<span class="nide-pd__charac-val">{% if product.weightGrams >= 1000 %}{{ (product.weightGrams / 1000)|number_format(1, ',') }}&nbsp;kg{% else %}{{ product.weightGrams }}&nbsp;g{% endif %}</span>
+					<span class="nide-pd__charac-key"><span class="nide-pd__charac-icon">◆</span>Contenance</span>
+					<span class="nide-pd__charac-val">{{ product.netQuantityLabel }}</span>
 				</div>
 				{% endif %}
 				{% set _displayOrigin = attrMap['origine'] ?? attrMap['origin'] ?? product.originCountry ?? null %}
@@ -461,7 +423,7 @@
 					<span class="nide-pd__charac-val">{{ _displayOrigin }}</span>
 				</div>
 				{% endif %}
-				{% set _hiddenKeys = ['poids net', 'poids', 'origine', 'origin', 'analyse', 'analysis'] %}
+				{% set _hiddenKeys = ['origine', 'origin']|merge(product.netQuantityLabel ? ['contenance'] : []) %}
 				{% for key, val in attrMap %}
 				{% if key not in _hiddenKeys %}
 				<div class="nide-pd__charac-row">
@@ -470,105 +432,6 @@
 				</div>
 				{% endif %}
 				{% endfor %}
-			</div>
-			{% endif %}
-
-			{# ── Droite : Analyse laboratoire ── #}
-			{% set lab = product.labAnalysisDecoded %}
-			{% if product.isHasLabAnalysis and lab and lab.available is defined and lab.available %}
-			<div class="nide-pd__lab-widget">
-				<div class="nide-pd__lab-widget-hd">
-					<span class="nide-pd__lab-widget-title">◇ ANALYSE LABORATOIRE</span>
-					{% if lab.reference is defined %}<span class="nide-pd__lab-widget-ref">réf. {{ lab.reference }}</span>{% endif %}
-				</div>
-				<div class="nide-pd__lab-widget-grid">
-
-					{% set hum = lab.parameters.humidity ?? null %}
-					{% if hum is not null and hum.requested %}
-					<div class="nide-pd__lab-widget-cell">
-						<span class="nide-pd__lab-widget-lbl">Humidité</span>
-						<div class="nide-pd__lab-widget-val">{{ hum.value|number_format(1, ',') }}&nbsp;%</div>
-						{% if hum.note is defined and hum.note %}<span class="nide-pd__lab-widget-note">{{ hum.note }}</span>{% endif %}
-					</div>
-					{% endif %}
-
-					{% set cond = lab.parameters.conductivity ?? null %}
-					{% if cond is not null and cond.requested %}
-					<div class="nide-pd__lab-widget-cell">
-						<span class="nide-pd__lab-widget-lbl">Conductivité</span>
-						<div class="nide-pd__lab-widget-val">{{ cond.value|number_format(2, ',') }}&nbsp;mS/cm</div>
-						{% if cond.note is defined and cond.note %}<span class="nide-pd__lab-widget-note">{{ cond.note }}</span>{% endif %}
-					</div>
-					{% endif %}
-
-					{% set ph = lab.parameters.ph ?? null %}
-					{% if ph is not null and ph.requested %}
-					<div class="nide-pd__lab-widget-cell">
-						<span class="nide-pd__lab-widget-lbl">pH</span>
-						<div class="nide-pd__lab-widget-val">{{ ph.value|number_format(2, ',') }}</div>
-						{% if ph.note is defined and ph.note %}<span class="nide-pd__lab-widget-note">{{ ph.note }}</span>{% endif %}
-					</div>
-					{% endif %}
-
-					{% set pollen = lab.pollenAnalysis ?? null %}
-					{% if pollen is not null and pollen.available is not defined and pollen.pollenPercentages is defined and pollen.pollenPercentages|length > 0 %}
-					<div class="nide-pd__lab-widget-cell">
-						<span class="nide-pd__lab-widget-lbl">Pollen dominant</span>
-						<div class="nide-pd__lab-widget-val">{{ pollen.pollenPercentages[0].pollen }} {{ pollen.pollenPercentages[0].value }}&nbsp;%</div>
-					</div>
-					{% endif %}
-
-					{% if cond is not null and cond.classification is defined and cond.classification %}
-					<div class="nide-pd__lab-widget-cell">
-						<span class="nide-pd__lab-widget-lbl">Classification</span>
-						<div class="nide-pd__lab-widget-val">{{ cond.classification }}</div>
-					</div>
-					{% endif %}
-
-					{% set mgo = lab.parameters.mgo ?? null %}
-					{% if mgo is not null and mgo.requested %}
-					<div class="nide-pd__lab-widget-cell">
-						<span class="nide-pd__lab-widget-lbl">MGO</span>
-						<div class="nide-pd__lab-widget-val">{{ mgo.value|number_format(0, ',', '') }}&nbsp;mg/kg</div>
-					</div>
-					{% endif %}
-
-					{% set npa = lab.parameters.npa ?? null %}
-					{% if npa is not null and npa.requested %}
-					<div class="nide-pd__lab-widget-cell">
-						<span class="nide-pd__lab-widget-lbl">NPA</span>
-						<div class="nide-pd__lab-widget-val">{{ npa.value|number_format(1, ',') }}&nbsp;% Phénol&nbsp;Éq.</div>
-					</div>
-					{% endif %}
-
-					{% set dha = lab.parameters.dha ?? null %}
-					{% if dha is not null and dha.requested %}
-					<div class="nide-pd__lab-widget-cell">
-						<span class="nide-pd__lab-widget-lbl">DHA</span>
-						<div class="nide-pd__lab-widget-val">{{ dha.value|number_format(0, ',', '') }}&nbsp;mg/kg</div>
-					</div>
-					{% endif %}
-
-					{% set hmf = lab.parameters.hmf ?? null %}
-					{% if hmf is not null and hmf.requested %}
-					<div class="nide-pd__lab-widget-cell">
-						<span class="nide-pd__lab-widget-lbl">HMF</span>
-						<div class="nide-pd__lab-widget-val">{{ hmf.value|number_format(1, ',') }}&nbsp;mg/kg</div>
-					</div>
-					{% endif %}
-
-				</div>
-
-				{% if lab.limits is defined and lab.limits|length > 0 %}
-				<p class="nide-pd__lab-widget-disclaimer">{{ lab.limits[0] }}</p>
-				{% endif %}
-
-				{% if lab.labName is defined %}
-				<div class="nide-pd__lab-widget-footer">
-					<span class="nide-pd__lab-widget-labname">Analyse : {{ lab.labName }}</span>
-					{% if lab.reportDate is defined %}<span class="nide-pd__lab-widget-labdate">{{ lab.reportDate }}</span>{% endif %}
-				</div>
-				{% endif %}
 			</div>
 			{% endif %}
 
@@ -623,8 +486,8 @@
 				<span class="nide-card__origin">{{ related.originCountry|country_name('fr') }}</span>
 				{% endif %}
 				<h3 class="nide-card__title">{{ related.title }}</h3>
-				{% if related.tastingProfile %}
-				<p class="nide-card__tasting">{{ related.tastingProfile }}</p>
+				{% if related.accroche %}
+				<p class="nide-card__tasting">{{ related.accroche }}</p>
 				{% endif %}
 				<div class="nide-card__footer">
 					<div class="nide-card__price">

@@ -5,6 +5,7 @@
  *   - Product_description       (CodeMirror, min 10)
  *   - Product_more_description  (CodeMirror, max 10000)
  *   - Product_additional_infos  (Trix, max 10000)
+ *   - Product_ingredients, Product_usageInstructions, Product_precautions (Trix, max 5000)
  */
 
 const CODEMIRROR_FIELDS = {
@@ -13,7 +14,10 @@ const CODEMIRROR_FIELDS = {
 };
 
 const TRIX_FIELDS = {
-    'Product_additional_infos': { max: 10000 },
+    'Product_additional_infos':  { max: 10000 },
+    'Product_ingredients':       { max: 5000 },
+    'Product_usageInstructions': { max: 5000 },
+    'Product_precautions':       { max: 5000 },
 };
 
 document.addEventListener('DOMContentLoaded', () => {

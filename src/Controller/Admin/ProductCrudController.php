@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Media;
 use App\Entity\Product;
+use App\Enum\NetQuantityUnit;
 use App\Form\MediaType;
 use App\Service\MediaFileManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,6 +19,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\CountryField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -32,7 +34,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\NumericFilter;
 
 /**
- * Contrôleur EasyAdmin pour la gestion CRUD des produits (miels), incluant les médias, le stock, le prix et les champs SEO.
+ * Contrôleur EasyAdmin pour la gestion CRUD des produits, incluant les médias, le stock, le prix et les champs SEO.
  */
 final class ProductCrudController extends AbstractCrudController
 {
@@ -140,17 +142,18 @@ final class ProductCrudController extends AbstractCrudController
 
 
         // yield TextField::new('brand', 'Marque')->setColumns(4);
-        yield IntegerField::new('weightGrams', 'Poid')
-            ->setHelp('Mettre le poid net en gramme')
+        yield IntegerField::new('netQuantity', 'Contenance')
+            ->setHelp('Quantité affichée sur la fiche, avec son unité (ex. : 100 ml, 60 gélules).')
+            ->setColumns(3);
+        // L'enum fournit son libellé (TranslatableInterface) : EasyAdmin bascule sur EnumType,
+        // qui échange la valeur de l'enum (« ml », « gelules ») dans le formulaire.
+        yield ChoiceField::new('netQuantityUnit', 'Unité de contenance')
+            ->setColumns(3);
+        yield IntegerField::new('weightGrams', "Poids d'expédition (g)")
+            ->setHelp('En grammes. Sert au calcul de la livraison ; distinct de la contenance.')
             ->setColumns(3);
 
-        
-        yield CountryField::new('originCountry', "Pays d'origine")->setColumns(4);
-        yield TextField::new('tastingProfile', 'Profil gustatif')
-            ->setHelp("Max 120 caractères. Ex. : Un miel dense et aromatique, aux notes herbacées franches, avec une douceur chaude et une belle persistance en bouche.")
-            ->setMaxLength(120)
-            ->setColumns(5);
-
+        yield CountryField::new('originCountry', "Pays d'origine")->setColumns(3);
 
 
         // ----- TAB Contenu
@@ -173,57 +176,22 @@ final class ProductCrudController extends AbstractCrudController
             ->setColumns(12)
             ->setLanguage('xml');
 
-        yield FormField::addFieldset('Profil gustatif')
-            ->setIcon('fa fa-chart-bar')
+        yield FormField::addFieldset('Composition et utilisation')
+            ->setIcon('fa fa-list-ul')
             ->collapsible()
-            ->renderCollapsed();
+            ->setHelp('Sections de la fiche, affichées seulement si elles sont renseignées.');
 
-        yield IntegerField::new('tastingIntensity', 'Intensité')->setColumns(3)->setHelp('0 – 100');
-        yield IntegerField::new('tastingAromatic', 'Aromatique')->setColumns(3)->setHelp('0 – 100');
-        yield IntegerField::new('tastingSweetness', 'Douceur')->setColumns(3)->setHelp('0 – 100');
-        yield IntegerField::new('tastingFluidity', 'Fluidité')->setColumns(3)->setHelp('0 – 100');
-        yield TextField::new('tastingTags', 'Tags aromatiques')
-            ->setColumns(12)
-            ->setHelp('Tags séparés par des virgules — ex : Réglisse, Anis, Épices douces, Finale longue');
+        yield TextEditorField::new('ingredients', 'Ingrédients')->setColumns(12);
+        yield TextEditorField::new('usageInstructions', "Conseils d'utilisation")->setColumns(12);
+        yield TextEditorField::new('precautions', "Précautions d'emploi")->setColumns(12);
 
-        yield FormField::addFieldset('Fiche descriptive (comparateur)')
-            ->setIcon('fa fa-table-list')
-            ->collapsible()
-            ->renderCollapsed()
-            ->setHelp('Ces champs sont affichés dans le comparateur produit et sur la fiche.');
-
-        yield TextField::new('textureLabel', 'Texture')
-            ->setColumns(6)
-            ->setHelp('Ex. : Crémeuse, douce et fondante');
-        yield TextField::new('colorLabel', 'Couleur')
-            ->setColumns(6)
-            ->setHelp('Ex. : Blanc ivoire, Ambré foncé, Doré à ambré');
-        yield TextareaField::new('aromaticNotes', 'Notes aromatiques (phrase)')
-            ->setColumns(12)
-            ->setNumOfRows(2)
-            ->setHelp('Phrase courte descriptive — ex : Douceur florale, note lactée, arrière-goût léger de vanille');
-        yield TextareaField::new('tastingSuggestion', 'Suggestions de dégustation')
-            ->setColumns(12)
-            ->setNumOfRows(2)
-            ->setHelp('Comment consommer ce miel — ex : À la cuillère, dans un lait chaud ou sur des tartines');
-
-        yield FormField::addFieldset('Infos additionnelles')
+        yield FormField::addFieldset('Caractéristiques complémentaires')
             ->setIcon('fa fa-circle-info')
             ->collapsible()
-            ->renderCollapsed();
+            ->renderCollapsed()
+            ->setHelp('Une caractéristique par ligne, au format « Libellé : valeur ». Affichées dans l\'onglet « Caractéristiques » de la fiche.');
 
-        yield TextEditorField::new('additional_infos', '')->setColumns(12);
-
-        yield FormField::addFieldset('Analyse laboratoire')
-            ->setIcon('fa fa-flask')
-            ->collapsible()
-            ->renderCollapsed();
-
-        yield BooleanField::new('hasLabAnalysis', 'Analyse disponible')->setColumns(4);
-        yield CodeEditorField::new('labAnalysis', "Données d'analyse (JSON)")
-            ->setColumns(12)
-            ->setLanguage('yaml')
-            ->setHelp('Exemple : {"labName":"Michel Bocquet","humidity":{"value":"14,1 %","note":"très basse"},"ph":{"value":"4,38","note":"acide"},"conductivity":{"value":"0,42 mS/cm"},"pollenDominant":"Nigelle 10 %","ref":"11 046","method":"réfractométrie / pHmètre","reportUrl":"/assets/pdf/rapport.pdf"}');
+        yield TextEditorField::new('additional_infos', 'Caractéristiques complémentaires')->setColumns(12);
 
         // ----- TAB Prix & Stock
         yield FormField::addTab('Prix & Stock')->setIcon('fa fa-euro-sign');

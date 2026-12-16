@@ -21,7 +21,7 @@
 				<div class="nide-compare__empty">
 					<svg class="icon" aria-hidden="true"><use href="#icon-shuffle"></use></svg>
 					<h2 class="nide-compare__empty-title">Votre comparateur est vide</h2>
-					<p class="nide-compare__empty-lead">Ajoutez des miels depuis la boutique pour les comparer côte à côte : caractéristiques, dégustation, analyse laboratoire.</p>
+					<p class="nide-compare__empty-lead">Comparez les produits côte à côte : prix, contenance, ingrédients, conseils d'utilisation et avis.</p>
 					<a href="{{ path('app_home') }}" class="btn btn-fill-out">Découvrir nos miels</a>
 				</div>
 
@@ -30,7 +30,7 @@
 				<div class="nide-compare__intro">
 					<p class="nide-compare__kicker">Comparaison</p>
 					<h2 class="nide-compare__title">Vue d'ensemble de {{ products|length }} miel{{ products|length > 1 ? 's' }}</h2>
-					<p class="nide-compare__lead">Caractéristiques produit, notes de dégustation et données d'analyse laboratoire — tout est aligné pour choisir en connaissance de cause.</p>
+					<p class="nide-compare__lead">Comparez les produits côte à côte : prix, contenance, ingrédients, conseils d'utilisation et avis.</p>
 				</div>
 
 				<div class="nide-compare__table-wrap">
@@ -110,9 +110,16 @@
 							</tr>
 
 							<tr class="nide-compare__row">
-								<th scope="row" class="nide-compare__label">Poids net</th>
+								<th scope="row" class="nide-compare__label">Prix</th>
 								{% for p in products %}
-									<td class="nide-compare__cell">{{ p.weightGrams ? p.weightGrams ~ ' g' : '—' }}</td>
+									<td class="nide-compare__cell">{{ (p.effectivePrice / 100)|number_format(2, ',', ' ') }}&nbsp;€</td>
+								{% endfor %}
+							</tr>
+
+							<tr class="nide-compare__row">
+								<th scope="row" class="nide-compare__label">Contenance</th>
+								{% for p in products %}
+									<td class="nide-compare__cell">{{ p.netQuantityLabel ?: '—' }}</td>
 								{% endfor %}
 							</tr>
 
@@ -123,176 +130,41 @@
 								{% endfor %}
 							</tr>
 
+							{# Extraits en texte brut (CompareService::excerpt()), échappés : pas de |raw ici. #}
+							{% for _row in [
+								{ key: 'ingredients', label: 'Ingrédients', anchor: 'pd-ingredients' },
+								{ key: 'usageInstructions', label: 'Conseils d\'utilisation', anchor: 'pd-conseils' },
+							] %}
 							<tr class="nide-compare__row">
-								<th scope="row" class="nide-compare__label">Texture</th>
+								<th scope="row" class="nide-compare__label">{{ _row.label }}</th>
 								{% for p in products %}
-									<td class="nide-compare__cell">{{ p.textureLabel ?: '—' }}</td>
-								{% endfor %}
-							</tr>
-
-							<tr class="nide-compare__row">
-								<th scope="row" class="nide-compare__label">Intensité gustative</th>
-								{% for p in products %}
-									<td class="nide-compare__cell">{{ p.intensityLabel ?: '—' }}</td>
-								{% endfor %}
-							</tr>
-
-							<tr class="nide-compare__row">
-								<th scope="row" class="nide-compare__label">Couleur</th>
-								{% for p in products %}
-									<td class="nide-compare__cell">{{ p.colorLabel ?: '—' }}</td>
-								{% endfor %}
-							</tr>
-
-							<tr class="nide-compare__row">
-								<th scope="row" class="nide-compare__label">Notes aromatiques</th>
-								{% for p in products %}
-									<td class="nide-compare__cell nide-compare__cell--text">{{ p.aromaticNotes ?: '—' }}</td>
-								{% endfor %}
-							</tr>
-
-							<tr class="nide-compare__row">
-								<th scope="row" class="nide-compare__label">Dégustation</th>
-								{% for p in products %}
-									<td class="nide-compare__cell nide-compare__cell--text">{{ p.tastingSuggestion ?: '—' }}</td>
-								{% endfor %}
-							</tr>
-
-							{# ── Section : Analyse laboratoire ── #}
-							<tr class="nide-compare__section">
-								<th colspan="{{ products|length + 1 }}" scope="colgroup">Analyse laboratoire</th>
-							</tr>
-
-							<tr class="nide-compare__row">
-								<th scope="row" class="nide-compare__label">Réf. / Date</th>
-								{% for p in products %}
-									<td class="nide-compare__cell nide-compare__cell--meta">
-										{% if p.lab and (p.lab.reference or p.lab.reportDate) %}
-											{% if p.lab.reference %}réf.&nbsp;{{ p.lab.reference }}{% endif %}
-											{% if p.lab.reference and p.lab.reportDate %} · {% endif %}
-											{% if p.lab.reportDate %}{{ p.lab.reportDate|date('d/m/Y') }}{% endif %}
+									{% set _excerpt = attribute(p, _row.key) %}
+									<td class="nide-compare__cell nide-compare__cell--text">
+										{% if _excerpt %}
+											{{ _excerpt.text }}
+											{% if _excerpt.truncated %}
+												<a href="{{ path('app_product_by_slug', {slug: p.slug}) }}#{{ _row.anchor }}">Lire la suite sur la fiche</a>
+											{% endif %}
 										{% else %}—{% endif %}
 									</td>
 								{% endfor %}
 							</tr>
+							{% endfor %}
 
 							<tr class="nide-compare__row">
-								<th scope="row" class="nide-compare__label">Humidité</th>
+								<th scope="row" class="nide-compare__label">Note moyenne</th>
 								{% for p in products %}
 									<td class="nide-compare__cell">
-										{% if p.lab and p.lab.humidity %}
-											<strong>{{ p.lab.humidity.value }}</strong>
-											{% if p.lab.humidity.note %}<span class="nide-compare__cell-note">{{ p.lab.humidity.note }}</span>{% endif %}
+										{% if p.rating %}
+											{{ p.rating.average|number_format(1, ',') }}/5
+											<span class="nide-compare__cell-note">{{ p.rating.count }} avis</span>
 										{% else %}—{% endif %}
 									</td>
 								{% endfor %}
 							</tr>
-
-							<tr class="nide-compare__row">
-								<th scope="row" class="nide-compare__label">Conductivité</th>
-								{% for p in products %}
-									<td class="nide-compare__cell">
-										{% if p.lab and p.lab.conductivity %}
-											<strong>{{ p.lab.conductivity.value }}</strong>
-											{% if p.lab.conductivity.note %}<span class="nide-compare__cell-note">{{ p.lab.conductivity.note }}</span>{% endif %}
-										{% else %}—{% endif %}
-									</td>
-								{% endfor %}
-							</tr>
-
-							<tr class="nide-compare__row">
-								<th scope="row" class="nide-compare__label">pH</th>
-								{% for p in products %}
-									<td class="nide-compare__cell">
-										{% if p.lab and p.lab.ph %}
-											<strong>{{ p.lab.ph.value }}</strong>
-											{% if p.lab.ph.note %}<span class="nide-compare__cell-note">{{ p.lab.ph.note }}</span>{% endif %}
-										{% else %}—{% endif %}
-									</td>
-								{% endfor %}
-							</tr>
-
-							{% if labRows.pollen %}
-							<tr class="nide-compare__row">
-								<th scope="row" class="nide-compare__label">Pollen dominant</th>
-								{% for p in products %}
-									<td class="nide-compare__cell">
-										{{ p.lab.pollenDominant ?: '—' }}
-									</td>
-								{% endfor %}
-							</tr>
-							{% endif %}
-
-							{% if labRows.classification %}
-							<tr class="nide-compare__row">
-								<th scope="row" class="nide-compare__label">Classification</th>
-								{% for p in products %}
-									<td class="nide-compare__cell">
-										{{ p.lab.classification ?: '—' }}
-									</td>
-								{% endfor %}
-							</tr>
-							{% endif %}
-
-							{% if labRows.mgo %}
-							<tr class="nide-compare__row">
-								<th scope="row" class="nide-compare__label">MGO (méthylglyoxal)</th>
-								{% for p in products %}
-									<td class="nide-compare__cell">
-										{% if p.lab and p.lab.mgo %}
-											<strong>{{ p.lab.mgo.value }}</strong>
-										{% else %}—{% endif %}
-									</td>
-								{% endfor %}
-							</tr>
-							{% endif %}
-
-							{% if labRows.npa %}
-							<tr class="nide-compare__row">
-								<th scope="row" class="nide-compare__label">NPA (activité non peroxydique)</th>
-								{% for p in products %}
-									<td class="nide-compare__cell">
-										{% if p.lab and p.lab.npa %}
-											<strong>{{ p.lab.npa.value }}</strong>
-										{% else %}—{% endif %}
-									</td>
-								{% endfor %}
-							</tr>
-							{% endif %}
-
-							{% if labRows.dha %}
-							<tr class="nide-compare__row">
-								<th scope="row" class="nide-compare__label">DHA (dihydroxyacétone)</th>
-								{% for p in products %}
-									<td class="nide-compare__cell">
-										{% if p.lab and p.lab.dha %}
-											<strong>{{ p.lab.dha.value }}</strong>
-										{% else %}—{% endif %}
-									</td>
-								{% endfor %}
-							</tr>
-							{% endif %}
-
-							{% if labRows.hmf %}
-							<tr class="nide-compare__row">
-								<th scope="row" class="nide-compare__label">HMF</th>
-								{% for p in products %}
-									<td class="nide-compare__cell">
-										{% if p.lab and p.lab.hmf %}
-											<strong>{{ p.lab.hmf.value }}</strong>
-										{% else %}—{% endif %}
-									</td>
-								{% endfor %}
-							</tr>
-							{% endif %}
 						</tbody>
 					</table>
 				</div>
-
-				<p class="nide-compare__disclaimer">
-					Le pourcentage de pollen ne doit pas être présenté comme un pourcentage exact de nectar.
-					Analyses réalisées par Michel Bocquet — Le Laboratoire.
-				</p>
 
 			{% endif %}
 
