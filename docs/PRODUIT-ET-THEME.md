@@ -27,11 +27,11 @@ Relevé sur les 12 visuels fournis. Les intitulés sont ceux des étiquettes ; l
 | Capsules | Capsules à l'huile de nigelle | 60 capsules (flacon ambré) | — |
 | Gummies | Gummies Collagène+ | 60 gummies | — |
 | Gummies | Gummies Huile de nigelle | 60 gummies | — |
-| Déodorants | *(références à fournir)* | — | — |
+| Déodorants | 3 produits, un par senteur (références à fournir) | — | — |
 
 > ⚠️ Les mentions « éclaircissant » et « anti âge » sont des **allégations** : voir la section 7 avant de les reprendre sur le site.
 
-### Arborescence de catégories proposée (à valider)
+### Arborescence de catégories proposée (validée le 2026-12-16)
 
 1. **Huiles** — huile de nigelle
 2. **Gélules et capsules** — costus indien, spiruline, shilajit, moringa, capsules d'huile de nigelle
