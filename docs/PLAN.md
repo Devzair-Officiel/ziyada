@@ -1,6 +1,6 @@
 # Plan du projet Ziyada — avancement
 
-> **Dernière mise à jour : 2026-12-16.** Ce document est la référence de l'avancement. Il se met à jour **à chaque tâche terminée** (case cochée + ligne dans le [journal](#journal-davancement)).
+> **Dernière mise à jour : 2026-12-20.** Ce document est la référence de l'avancement. Il se met à jour **à chaque tâche terminée** (case cochée + ligne dans le [journal](#journal-davancement)).
 > Légende : ✅ fait · 🟡 en cours · ⬜ à faire · ❓ à décider
 
 ## 1. Vision et objectifs
@@ -60,13 +60,16 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 | 2026-12-16 | **Catégories** : 6 catégories à plat, saisies plus tard dans l'admin, sans donnée semée ; URL `/categorie/{slug}` (route `app_category`), slug unique `[a-z0-9-]+` ; **pas de redirection**, `/category/{categoryName}` répond 404. |
 | 2026-12-16 | **Photos produit** : image envoyée de 1200 × 1200 px minimum et texte alternatif obligatoire sur l'image principale, pour les seuls médias produit (le blog et les vidéos gardent leurs règles). |
 | 2026-12-16 | **Titre de la page catégorie neutre** : `{nom de la catégorie} \| {nom du site}`. |
+| 2026-12-17 | **6 catégories maintenues** (Huiles, Gélules et capsules, Gummies, Savons, Résines, Déodorants). |
+| 2026-12-17 | **Catalogue réel saisi en production** (phase 7, item « Contenu de lancement »), directement dans l'admin de production, pas en dev ; la base locale ne garde qu'un jeu d'essai. |
+| 2026-12-17 | **Item « Documentation et instructions » de la phase 0 scindé** : `CLAUDE.md`, `docs/PLAN.md` et `docs/ARCHITECTURE.md` validés ; validation de `docs/PRODUIT-ET-THEME.md` (palette, typographie) déplacée en phase 2. |
 
 ## 3. Vue d'ensemble des phases
 
 | Phase | Sujet | Statut |
 |---|---|---|
-| 0 | Fondations, nettoyage et documentation | 🟡 |
-| 1 | Catalogue et modèle produit bien-être | 🟡 |
+| 0 | Fondations, nettoyage et documentation | ✅ |
+| 1 | Catalogue et modèle produit bien-être | ✅ |
 | 2 | Design et thème Ziyada | ⬜ |
 | 3 | Commande, paiement, livraison, juridique | ⬜ |
 | 4 | SEO technique et contenu | ⬜ |
@@ -79,11 +82,11 @@ Principe directeur : **pas de date butoir, la qualité d'abord** — chaque phas
 
 ---
 
-## Phase 0 — Fondations, nettoyage et documentation
+## Phase 0 — Fondations, nettoyage et documentation — ✅ terminée (2026-12-17)
 
 - ✅ Copier `my-commerce` dans le dépôt `ziyada` sans historique (2026-11-19)
 - ✅ Renommer la marque et les domaines Nidemiel → Ziyada / ziyada.fr (`.env`, Caddyfile, compose prod, SEO, scripts, tests, docs). Migrations non touchées (2026-11-19)
-- 🟡 Documentation et instructions : `CLAUDE.md`, `docs/PLAN.md`, `docs/ARCHITECTURE.md`, `docs/PRODUIT-ET-THEME.md` — **version 1 rédigée, à valider**
+- ✅ Documentation et instructions : `CLAUDE.md`, `docs/PLAN.md` et `docs/ARCHITECTURE.md` validés (2026-12-17) ; validation de `docs/PRODUIT-ET-THEME.md` (palette, typographie) déplacée en phase 2
 - ✅ `.clinerules` remplacé par un renvoi vers `CLAUDE.md`, `STRUCTURE.md` (fichier vide) supprimé (2026-11-19)
 - ✅ Méthode de travail documentée dans `CLAUDE.md` (rôles, branche + PR, jamais de commit direct sur `main`) (2026-11-19)
 
@@ -184,26 +187,31 @@ Résumé (2026-12-02) :
 - ✅ `composer audit` en CI : job « Audit des dépendances » (`.github/workflows/audit.yaml`), sans exception ; première exécution verte confirmée par Aurélien (2026-12-02)
 - ✅ Re-passe ciblée du parcours manuel (EasyAdmin 5 : design, menu, badges, modales ; Dompdf, URL renommées, actions de l'admin en POST et modale de confirmation de « Créer étiquette ») : recette navigateur de la PR F OK (2026-12-02)
 
-## Phase 1 — Catalogue et modèle produit bien-être
+## Phase 1 — Catalogue et modèle produit bien-être — ✅ terminée (2026-12-17)
 
-- ✅ Arborescence des catégories validée : 6 catégories à plat (Huiles, Gélules et capsules, Gummies, Savons, Résines, Déodorants), saisies plus tard dans l'admin, sans donnée semée (2026-12-16)
+- ✅ Arborescence des catégories validée : 6 catégories à plat (Huiles, Gélules et capsules, Gummies, Savons, Résines, Déodorants), saisies plus tard dans l'admin, sans donnée semée (2026-12-16) ; les 6 catégories sont créées en local, comme jeu d'essai (2026-12-17)
 - ✅ Refonte de l'entité `Product` : `tasting*`, `textureLabel`, `colorLabel`, `aromaticNotes`, `tastingSuggestion`, `hasLabAnalysis` et `labAnalysis` retirés (12 champs, aucune analyse de laboratoire à ce jour) ; fiche, cartes, comparateur et admin adaptés (2026-12-16)
 - ✅ Champs bien-être : ingrédients, conseils d'utilisation et précautions d'emploi (texte riche, sections de la fiche masquées si vides), contenance (valeur et unité : ml, g, gélules, capsules, gummies) affichée près du prix ; origine déjà présente ; pas de labels ni d'allergènes ; numéro de lot et date de durabilité reportés en phase 3 (2026-12-16)
 - ✅ Variantes de produit (ex. 60 / 120 gélules) : pas de variantes ni de déclinaisons au lancement, 10 à 20 produits uniques (décision du 2026-12-03)
-- ⬜ Saisir le catalogue initial dans l'admin (12 produits identifiés sur les visuels + déodorants, voir `docs/PRODUIT-ET-THEME.md`)
-- 🟡 Photos produit : contrôle en place dans l'admin (image envoyée de 1200 × 1200 px minimum, texte alternatif obligatoire sur l'image principale, médias produit seulement, vidéos inchangées ; les images déjà en base ne sont pas recontrôlées) (2026-12-16) ; reste à normaliser les photos du catalogue (carré, ordre de la galerie)
-- ⬜ Rédiger les fiches produit (réponse d'abord, factuelles, **sans allégation non validée**)
+- ✅ Saisir le catalogue initial dans l'admin (12 produits identifiés sur les visuels + déodorants, voir `docs/PRODUIT-ET-THEME.md`) : reporté en phase 7, item « Contenu de lancement » (saisie directe dans l'admin de production) (2026-12-17)
+- ✅ Photos produit : contrôle en place dans l'admin (image envoyée de 1200 × 1200 px minimum, texte alternatif obligatoire sur l'image principale, médias produit seulement, vidéos inchangées ; les images déjà en base ne sont pas recontrôlées) (2026-12-16) ; normalisation des photos du catalogue (carré, ordre de la galerie) reportée en phase 7, item « Contenu de lancement » (2026-12-17)
+- ✅ Rédiger les fiches produit (réponse d'abord, factuelles, **sans allégation non validée**) : reporté en phase 7, item « Contenu de lancement » (2026-12-17)
 - ✅ Catégorie FAQ « Usage, dégustation et habitudes » (`FaqCrudController:52`) : renommée « Utilisation et conseils pratiques » (2026-12-03)
 - ✅ « Quality hold » : textes « Miel » en dur (`quality_hold_modal.html.twig:12`, `show_product_by_slug.html.twig:293`, `ProductCrudController:286` et `:291`) ; bouton « Ajouter au panier » des produits liés encore affiché pendant la pause (`show_product_by_slug.html.twig:607-609`) : libellé neutre « Produit actuellement indisponible », bouton masqué, refus serveur prouvé par `QualityHoldTest` (2026-12-03)
 - ✅ Slug produit : `Product::slug` n'a ni `UniqueEntity` ni `Assert\Regex` (seulement l'index unique `uniq_product_slug`). Un doublon saisi dans l'admin lève une exception SQL ; un slug hors `[a-z0-9-]+` rend la fiche inaccessible et fait échouer `generate()` (sitemap). Depuis la 0.4b, les gabarits génèrent les liens produit par `path()` : **slug invalide → 500 en dev, lien vide journalisé en prod** (constaté sur projet jetable). Ajouter les deux contraintes (et un contrôle des slugs existants) : `UniqueEntity`, `NotBlank` et `Regex` ajoutés, erreur de formulaire 422 au lieu d'une 500, `ProductSlugAdminTest` ; requête de contrôle des slugs existants fournie hors dépôt (2026-12-03)
-- ✅ URL des catégories : `/categorie/{slug}` (route `app_category`), slug unique au format `[a-z0-9-]+` ; `/category/{categoryName}` répond 404, sans redirection (2026-12-16). Page `/produits` : toujours 404, non tranchée
+- ✅ URL des catégories : `/categorie/{slug}` (route `app_category`), slug unique au format `[a-z0-9-]+` ; `/category/{categoryName}` répond 404, sans redirection (2026-12-16). Page `/produits` : déplacée en phase 4 (2026-12-17)
 - ✅ Textes « miel » restants hors fiches : section FAQ « Choisir un miel » (`FaqCrudController:48`), sujets du formulaire de contact (`ContactType:50-51`), exemple d'aide des liens FAQ (`FaqLinkCrudController:38`) : libellés neutres, valeurs stockées telles quelles en base (requêtes `UPDATE faq` fournies hors dépôt) (2026-12-03)
 - ✅ Édition d'une catégorie sans média dans l'admin : le formulaire répondait 500 (`media.filename` lu sur un média absent) ; média vide ajouté à l'édition, comme à la création (2026-12-16)
-- Découpage : PR 1/3 assainissement du catalogue, sans changement de schéma (2026-12-03, #39) ; PR 2/3 modèle produit bien-être, catégories et URL, photos (2026-12-16, #40) ; PR 3/3, ajoutée après la PR 2 : correctif de l'édition d'une catégorie sans média dans l'admin (2026-12-16)
+- Découpage : PR 1/3 assainissement du catalogue, sans changement de schéma (2026-12-03, #39) ; PR 2/3 modèle produit bien-être, catégories et URL, photos (2026-12-16, #40) ; PR 3/3, ajoutée après la PR 2 : correctif de l'édition d'une catégorie sans média dans l'admin (2026-12-16, #42)
+- ✅ Recette navigateur unique de la phase faite par Aurélien le 2026-12-17 : OK (rapport en bloc, sans détail par ligne)
 
 ## Phase 2 — Design et thème Ziyada
 
 - ⬜ Recevoir le logo (SVG ou PNG fond transparent) et fixer la charte (couleurs, typos) — voir `docs/PRODUIT-ET-THEME.md`
+- ⬜ Valider `docs/PRODUIT-ET-THEME.md` (palette, typographie) : déplacé de la phase 0 (2026-12-17)
+- ⬜ Fiche produit : l'image en grand est la première de la galerie par position (`productImages|first`), pas l'image cochée « principale » (`show_product_by_slug.html.twig:181-213`), alors que la carte et le contrôle du texte alternatif utilisent la principale (relevé à la clôture de la phase 1)
+- ⬜ Image de catégorie affichée nulle part : elle ne sert qu'à l'`og:image` de la page catégorie (`SeoResolver.php:728-735`) ; à afficher ou à retirer avec le design (relevé à la clôture de la phase 1)
+- ⬜ Contenance non affichée sur les cartes produit (`templates/product/display_product.html.twig`) : à décider (relevé à la clôture de la phase 1)
 - ⬜ Logo : la facture n'embarque que du raster (PNG, JPEG, WebP) ou convertit le SVG, à trancher avec le logo
 - ⬜ Définir les **variables de design** (couleurs, typographie, espacements, rayons) et les centraliser en CSS
 - ⬜ Audit du CSS/JS hérité (`style.css` ≈ 146 Ko, `style.refactor.css` ≈ 384 Ko, jQuery UI ≈ 520 Ko) : supprimer l'inutile, viser un budget de poids ; dont les règles du profil gustatif et de l'analyse labo, sans balisage depuis la phase 1
@@ -240,7 +248,8 @@ Résumé (2026-12-02) :
 - ⬜ Vérifier TVA, numérotation des factures, facture PDF et envoi par e-mail
 - ⬜ Recette navigateur des actions admin et des factures à rejouer quand Stripe et Colissimo sont configurés
 - ⬜ TVA : `taxe_rate` est un entier global (ne peut pas porter 5,5) ; décider si le taux se porte par produit ou par catégorie, avec validation comptable
-- ⬜ Vérifier le cycle de stock (réservation de 30 min, libération par cron, décrément, restauration)
+- ⬜ Vérifier le cycle de stock (réservation de 30 min, libération par cron, décrément, restauration) ; stock vide = illimité pour le panier et la réservation (`CartService.php:205-209`, `StockAllocator.php:84`), mais `decrementStockForPaidOrder` le convertit en 0 et lève « Stock insuffisant » (`StockAllocator.php:42-43`, appelé par `StripeWebhookController.php:158`) ; chemin non vérifié
+- ⬜ Pas d'état brouillon : un produit enregistré est visible tout de suite ; `isAvailable` ne filtre que la liste de l'accueil, la recherche, le sitemap et le panier, pas la fiche, la page catégorie, le méga-menu ni les best-sellers et nouveautés (`ProductController.php:49-55`, `ProductRepository.php:42-52` et `:118-137`, `HomeController.php:33-35`) : à trancher avant la saisie des produits au statut réglementaire à vérifier
 - ⬜ Tests automatisés des règles de prix, panier, stock et statuts (voir phase 6)
 - ⬜ Action dédiée « marquer livrée » (transporteur sans suivi automatique) : aucune sortie manuelle depuis le retrait de l'édition d'Order en D1 (relevé PR D)
 - ⬜ Annuler une commande impayée (en attente ou en échec) : aucune sortie manuelle depuis le retrait de l'édition d'Order en D1
@@ -271,6 +280,7 @@ Socle déjà présent hérité : `SeoResolver` (JSON-LD Product, Organization, W
 - ⬜ Données structurées : fiche produit complète (offre, disponibilité, avis, marque, GTIN s'il existe), politique de retour et détails de livraison (éligibilité aux résultats marchands Google)
 - ⬜ URLs propres, canonicals, `robots.txt` et sitemap vérifiés après le renommage ; pages à `noindex` (panier, compte, recherche, checkout…)
 - ⬜ Maillage interne (catégories ↔ produits ↔ blog ↔ FAQ) et fil d'Ariane
+- ⬜ Page `/produits` : 404, non tranchée (déplacée de la phase 1, 2026-12-17)
 - ⬜ Stratégie de mots-clés et **calendrier éditorial du blog**
 - ⬜ Google Search Console, Bing Webmaster Tools, Google Merchant Center (fiches gratuites)
 - ⬜ Core Web Vitals mesurés et tenus (LCP < 2,5 s, INP < 200 ms, CLS < 0,1)
@@ -301,12 +311,16 @@ Socle déjà présent hérité : `SeoResolver` (JSON-LD Product, Organization, W
 
 **Robustesse des données**
 - ⬜ `Setting` est un singleton de fait : `SettingCrudController` permet d'en créer un second (action NEW active) alors que les recherches divergent (tri croissant, décroissant, sans tri) : désactiver NEW ou ajouter une contrainte
+- ⬜ Média en `OneToOne` d'un CRUD sans garde à l'édition : `ImageField::new('<relation>.filename')` sans garde dans `SettingCrudController:99` (`logoMedia`), `SlidersCrudController:80` (`mediaSlider`) et `PaymentMethodCrudController:79` (`mediaPayment`) ; 500 si le média est nul ; appliquer la garde de `CategoryCrudController::createEditFormBuilder()`
+- ⬜ Trix : le bouton « Titre » produit un `<h1>` que le sanitizer supprime avec son texte (comme `<del>` et `<pre>`) dans ingrédients, conseils, précautions et caractéristiques (`html_sanitizer.yaml:42-84`, `EditorHtmlNormalizer.php`)
+- ⬜ `Category::title` : `setRequired(true)` dans l'admin seulement, aucune contrainte côté serveur (`Category.php:35-36`)
 
 **Qualité du code et tests**
 - ⬜ Monter PHPStan **progressivement du niveau 5 vers 8** et réduire les `ignoreErrors`
 - ⬜ Ajouter un formateur (PHP-CS-Fixer ou équivalent, absent aujourd'hui) vérifié en CI
 - ⬜ Étendre les tests : existants sur panier, stock, webhook Stripe, SEO (indexabilité), e-mails, médias ; à ajouter sur calcul des totaux et TVA, checkout, remboursements, facturation, client Colissimo (appels simulés), SEO (`SeoResolver`)
 - ⬜ Tests de bout en bout du parcours d'achat (panier → paiement test → confirmation)
+- ⬜ Aucun test ne couvre la connexion Google (redirection, échange du code contre le jeton sur `oauth2.googleapis.com`, lecture du profil) ; le seul client Guzzle de l'application en dépend
 - ⬜ `admin-tour.js` inopérant sur les URL pretty : il lit `crudAction` dans la requête (`public/assets/js/admin-tour.js:38`)
 
 **Performance**
@@ -336,11 +350,19 @@ Guide détaillé : `docs/mise-en-production.md`.
   - `UPLOADS_FILE` jamais produit (code mort, l. 63 et 166)
 - ⬜ Premier déploiement : ajouter `app:setting:init` aux étapes (après les migrations, avant `app:create-user`) ; en production, la lancer par `exec` dans le conteneur `php` (`var/` n'y est pas un volume : lancée par `run`, son invalidation du cache du storefront n'atteint pas le serveur web)
 - ❓ Migrations automatiques au démarrage en production : oui ou non ?
+- ⬜ Retirer l'en-tête `Proxy` des requêtes entrantes au niveau du proxy frontal (défense en profondeur de l'avis Guzzle GHSA-jxpx-53gf-mvvw ; la sonde du 2026-12-20 montre FrankenPHP seul non exposé, l'hébergement n'est pas choisi)
 - ⬜ DNS `ziyada.fr`, HTTPS, redirection `www` → domaine canonique (`CANONICAL_HOST`, `TRUSTED_HOSTS`, `APP_BASE_URL`)
 - ⬜ `trusted_proxies` couvre les plages privées : vérifier, derrière le proxy de production, qu'un client ne peut pas choisir son IP (login_throttling, limites de débit)
 - ⬜ E-mail : boîte `contact@ziyada.fr`, SPF / DKIM / DMARC (`docs/email-spf-dkim-dmarc.md`), `MAILER_DSN`
 - ⬜ Transport SMTP de production : vérifier le `MAILER_DSN` (avis Symfony Mime sur LF seul en SMTP)
 - ⬜ Stripe live + webhook ; Colissimo production ; Sentry ; sauvegardes vers le stockage distant (**test de restauration** inclus) ; supervision (UptimeRobot, Netdata)
+- ⬜ **Contenu de lancement** (reporté de la phase 1, 2026-12-17), saisi directement dans l'admin de production :
+  - 12 produits de `docs/PRODUIT-ET-THEME.md` § 2, plus 3 déodorants (un par senteur) ;
+  - fiches factuelles, sans allégation : mentions d'étiquette « Éclaircissant », « Purifiant », « Anti Âge » non reprises sans validation ;
+  - photos carrées d'au moins 1200 × 1200 px (face, ambiance, contenu) avec texte alternatif ; image principale en position 1 tant que l'écart de la fiche n'est pas corrigé (phase 2) ;
+  - ne jamais utiliser les boutons « Titre », « Barré », « Code » de Trix tant que le défaut de la phase 6 n'est pas corrigé ;
+  - toujours saisir un stock chiffré (stock vide : voir le cycle de stock, phase 3) ;
+  - ne saisir le costus indien et le shilajit qu'une fois leur statut réglementaire validé ou l'état brouillon en place (phase 3).
 - ⬜ Pages légales publiées, tests avant ouverture (commande réelle de bout en bout), puis `SITE_INDEXABLE=true`
 - ⬜ Soumission du sitemap (Search Console, Bing)
 - ⬜ Revérifier versions et vulnérabilités le jour de la mise en production (voir [Veille sécurité](#veille-sécurité))
@@ -428,10 +450,10 @@ Un tag exact n'est pas immuable : l'éditeur peut le republier (correctifs de la
 2. **Statistiques / analytics** : outil respectueux de la vie privée sans bannière (ex. Matomo, Plausible) ou Google Analytics avec consentement ?
 3. (tranchée le 2026-11-29 : ProductLot retiré)
 4. (tranchée le 2026-12-03 : pas de variantes ni de déclinaisons au lancement)
-5. **Déodorants** : 3 produits distincts (décision du 2026-12-16) ; références exactes, formats, visuels (aucun visuel fourni pour l'instant).
+5. **Déodorants** : 3 produits distincts (décision du 2026-12-16) ; références exactes, formats, visuels (aucun visuel fourni pour l'instant) ; noms des 3 senteurs à fournir pour la saisie en production (phase 7, 2026-12-17).
 6. **Moyens de paiement** à activer en plus de la carte.
 7. **Niveau PHPStan cible** et adoption d'un formateur de code.
-8. **Statut réglementaire** de chaque produit (compléments alimentaires / cosmétiques) : qui le valide ?
+8. **Statut réglementaire** de chaque produit (compléments alimentaires / cosmétiques) : le statut réglementaire des produits et les précautions d'emploi sont validés par Aurélien (2026-12-17).
 
 ## Journal d'avancement
 
@@ -481,4 +503,5 @@ Un tag exact n'est pas immuable : l'éditeur peut le republier (correctifs de la
 | 2026-12-16 | Phase 1, PR 2/2 (modèle produit bien-être, catégories et URL, photos). **Catégories** : `Category::slug` unique (`UniqueEntity`, `NotBlank`, `Regex` `^[a-z0-9-]+$`, index `uniq_category_slug`, migration `Version20261216091142`), route `app_category` en `/categorie/{slug}`, `/category/{categoryName}` en 404 sans redirection, sitemap, canonical et fil d'Ariane suivent ; titre neutre « catégorie \| site ». **Produit** : 12 champs retirés, ingrédients, conseils d'utilisation, précautions d'emploi (texte riche passé par `normalize_editor_html`) et contenance (`netQuantity`, enum `NetQuantityUnit`) ajoutés (migration `Version20261216091701`, renommages erronés proposés par le diff remplacés par des ajouts et suppressions explicites) ; fiche : sections ancrées masquées si vides, contenance près du prix, onglet « Caractéristiques » ; cartes : accroche ; comparateur : 7 lignes, extraits en texte brut de 200 caractères avec lien vers la fiche, note moyenne des avis approuvés. **Photos** : option `product_media` de `MediaType` (1200 × 1200 px minimum pour une image envoyée), texte alternatif de l'image principale contrôlé par une contrainte `Callback` du `CollectionField` (ADMIN et SUPER_ADMIN ; l'opérateur, qui ne voit pas les médias, n'est pas bloqué). **Vérifié** : 378 tests (320 sur main, +58), PHPStan, `lint:twig`, `lint:container`, cache prod ; cycle des migrations sur projet jetable `ziyada-modele` (migrate, `schema:validate`, diff vide, retour à `Version20261129140016` puis remontée, contre-épreuve d'une colonne ajoutée à la main), projet supprimé ; 58 nouveaux tests rejoués sur le code de main : 53 en échec ou en erreur, tous dus au code absent ou à l'ancien comportement visé, 5 passent (non-régressions : slug valide, vidéo, opérateur, slug inconnu, `/categorie/Huiles`). **Plan** : lot et date de durabilité reportés en phase 3 (conformité, avec costus indien, shilajit, mentions des visuels et « Produit certifié »), poids JSON-LD en phase 4, analyses de laboratoire en phases 2 et 5, GET du comparateur en phase 2. |
 | 2026-12-16 | Mises à jour de sécurité (job « Audit des dépendances » rouge sur la PR #40). L'audit du 2026-12-16 comptait 24 avis (22 EasyAdmin, 2 Guzzle) ; aucun ne concernait nos routes, mise à jour par précaution : EasyAdmin 5.10.4 → 5.11.2 (`composer.json` en `^5.11.2`), Guzzle 7.17.0 → 7.17.4 (le minimum corrigé ; ne sert qu'à la connexion Google), `guzzlehttp/psr7` 2.13.6 → 2.13.8, `guzzlehttp/promises` inchangé (2.6.2). Garde-fou `AdminEntityIdRoutesTest` (GHSA-2jh6) : échoue si une route de l'admin déclare `{id}` en plus de `{entityId}` ; il prouve notre exposition, pas la vulnérabilité. Puis 61 avis Symfony publiés vers 08:45 UTC : 47 composants `symfony/*` de 7.4.18–7.4.25 → 7.4.26/7.4.27, Symfony reste en 7.4 ; aucun autre paquet modifié, aucun ajouté ni retiré ; `composer.json` et `symfony.lock` inchangés ; `config/reference.php` régénéré (phpdoc seule). Analyse d'impact (lecture du code et de la configuration) : non exposés au critique GHSA-2gcx (pont PSR-7 requis par Sentry dans le sens HttpFoundation → PSR-7 seulement, ni `HttpCache` ni `UriSigner` derrière ce pont), au remember-me multi-fournisseurs (un seul fournisseur), à HtmlSanitizer `srcset`, `xlink:href` et SVG (attributs et éléments absents de nos listes) ; exposés en principe, corrigés : FileBag (formulaires multipart), HtmlSanitizer sur PHP 8.4 (contenu saisi par l'admin, rendu en `|raw`), Mime (sujet et adresse du formulaire de contact public), en-têtes transférés de confiance (plages privées), mot de passe de plus de 4 096 octets en mode worker, validation `UriSigner` des liens de vérification d'e-mail. Tableau des exceptions à `composer audit` : vide. Vérifié dans un clone neuf : `composer audit --locked` 0 avis, 0 paquet abandonné ; `composer test` 321 tests, 2 361 assertions (graines 4242 et 20261216) ; PHPStan sans erreur ; `lint:twig`, `lint:container`, `lint:yaml` ; `cache:clear` et `cache:warmup --env=prod` ; `debug:router` identique à main ; dépréciations indirectes identiques à main (1, `UrlType`). Non vérifié : aucun parcours navigateur. |
 | 2026-12-16 | Phase 1, PR 3/3 (ajoutée après la PR 2) : édition d'une catégorie sans média dans l'admin. **Cause** : sur une catégorie dont `media` est nul (créée hors de l'admin : `createEntity()` ajoute toujours un `Media` vide), l'affichage du formulaire d'édition levait `UnexpectedTypeException` (« PropertyAccessor requires a graph of objects or arrays to operate on, but it found type "NULL" while trying to traverse path "media.filename" », `PropertyAccessor.php:330`, depuis `AbstractCrudController::createEditForm()` dans `edit()`), soit une 500 dès le GET. **Correctif** : `CategoryCrudController::createEditFormBuilder()` ajoute un `Media` vide avant de construire le formulaire, comme `createEntity()` ; rien n'est écrit sur un GET, le média vide est persisté en cascade à l'enregistrement. Pas de changement de schéma, de route ni de droits. Tests `CategoryMediaAdminTest` (8) : édition d'une catégorie sans média (formulaire affiché sans écriture, enregistrement sans et avec image), avec un média vide, retrait de l'image (fichier supprimé, `filename` nul), création sans et avec image, liste et fiche d'une catégorie sans média ; fichiers envoyés dans `public/assets/images/categories/` (dossier ignoré par Git) sous un préfixe aléatoire, supprimés au `tearDown()`. Vérifié : `composer test` 387 tests, 2 687 assertions (379 → 387), graines 4242 et 20261216 vertes ; PHPStan sans erreur. Contre-épreuve (nouveaux tests sur le code de `main`) : 3 échecs sur 8, tous de vrais défauts (500 sur l'édition sans média), aucun de code absent ; les 5 autres sont des non-régressions. Même schéma, non reproduit : `ImageField` sur `logoMedia.filename` (`SettingCrudController:99`), `mediaSlider.filename` (`SlidersCrudController:80`), `mediaPayment.filename` (`PaymentMethodCrudController:79`), sans garde à l'édition. Non vérifié : aucun parcours navigateur. |
+| 2026-12-17 | **Phases 0 et 1 closes** (documentation seule, aucun changement de code, de schéma ni de test). Phase 1 livrée en 3 PR : #39 (assainissement du catalogue), #40 (modèle produit bien-être, catégories en `/categorie/{slug}`, photos produit) et #42 (édition d'une catégorie sans média) ; #41 (mises à jour de sécurité) hors phase. Recette navigateur unique de la phase faite par Aurélien : OK, rapport en bloc. 6 catégories créées en local comme jeu d'essai. **Reports** : saisie du catalogue, rédaction des fiches et normalisation des photos en phase 7 (nouvel item « Contenu de lancement », saisie directe dans l'admin de production) ; page `/produits` en phase 4 ; validation de `docs/PRODUIT-ET-THEME.md` (palette, typographie) en phase 2. **Ajouts au plan**, issus de l'inventaire en lecture seule du 2026-12-17 : phase 2 (image en grand de la fiche, image de catégorie, contenance des cartes) ; phase 3 (pas d'état brouillon, stock vide au décrément) ; phase 6 (médias `OneToOne` sans garde dans 3 CRUD, `<h1>` de Trix supprimé par le sanitizer, `Category::title` sans contrainte serveur). Questions ouvertes n° 5 (noms des senteurs) et n° 8 (validation par Aurélien) complétées. `CLAUDE.md` § 9 et `docs/PRODUIT-ET-THEME.md` (catégories validées, déodorants) mis à jour. |
 | 2026-12-20 | Hors phase, sécurité : avis Guzzle GHSA-jxpx-53gf-mvvw (PKSA-m2sm-vwsc-j9wy, élevé, publié le 2026-12-17 ; versions `>=7.0.0,<7.19.1` et `>=8.0.0,<8.8.1`), seul avis relevé par `composer audit --locked` sur `main`, qui faisait échouer le job « Audit des dépendances ». `guzzlehttp/guzzle` 7.17.4 → 7.19.1, seul paquet modifié dans `composer.lock` (`composer update guzzlehttp/guzzle --with guzzlehttp/guzzle:7.19.1 --no-install --no-scripts`) ; `composer.json` inchangé (Guzzle n'y figure pas : dépendance de `league/oauth2-client`) ; psr7 et promises inchangés. **Analyse d'impact : non exposé.** Un seul client Guzzle, celui du fournisseur Google de la connexion OAuth (`AbstractProvider.php:151` de `league/oauth2-client`, créé paresseusement pendant une requête, sans option `proxy` : `knpu_oauth2_client.yaml`), qui n'appelle que des URI `https` (`Google.php:41-51` de `league/oauth2-google`) ; Sentry utilise son propre client cURL (aucun paquet `php-http/*`), Stripe le sien. Guzzle 7.17.4 ne lit `HTTP_PROXY` que si `PHP_SAPI === 'cli'` (`Client.php:356`) ; or le site tourne sous FrankenPHP en mode worker (`frankenphp/Caddyfile:9-12`, `Dockerfile:64`). Sonde dans un conteneur jetable de la même image, en-tête `Proxy:` envoyé en mode classique et en mode worker : `PHP_SAPI` vaut `frankenphp` et `$_SERVER['HTTP_PROXY']` est absent (l'en-tête témoin `X-Test` arrive), donc aucun proxy dans le client ; contrôle en CLI avec `$_SERVER['HTTP_PROXY']` renseigné : proxy pris en 7.17.4, ignoré en 7.19.1. `messenger-worker` (CLI) ne reçoit aucun en-tête HTTP et aucune variable `*_PROXY` n'est définie dans `compose*.yaml`, `.env` ni le `Dockerfile`. Vérifié dans un clone neuf : `composer validate`, `composer audit --locked` (0 avis, 0 abandonné), 387 tests et 2 687 assertions verts (ordre par défaut, graines 4242 et 20261219), PHPStan sans erreur, `lint:twig`, `lint:container`, `lint:yaml`, `cache:warmup --env=prod`. Aucun test ne couvre la connexion Google. |

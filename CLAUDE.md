@@ -129,7 +129,7 @@ Statuts établis par l'audit de la documentation héritée (2026-11-28). Un docu
 |---|---|---|
 | `docs/PLAN.md` | **Plan, phases, avancement, décisions, questions ouvertes** | À jour |
 | `docs/ARCHITECTURE.md` | Structure du code, modèle de données, flux commande/paiement/livraison | À jour (relevé dans le code ; modèle produit mis à jour en phase 1, 2026-12-16) |
-| `docs/PRODUIT-ET-THEME.md` | Marque, catalogue, identité visuelle, ton, conformité des allégations | v1 à valider (palette, typographie, catégories) |
+| `docs/PRODUIT-ET-THEME.md` | Marque, catalogue, identité visuelle, ton, conformité des allégations | v1 ; catégories validées le 2026-12-16 ; palette et typographie à valider (phase 2) |
 | `docs/seo-guide.md` | Règles SEO génériques | Hérité, à réécrire (phase 4) : principes généraux seulement ; ne pas s'y fier pour les exemples (miel, allégations de santé, logo, réseaux sociaux fictifs, `robots.txt`) |
 | `docs/audit-seo-*.md` | Rapports d'audit SEO (politique robots/IA incluse) | Constats datés (juillet 2026) sur l'ancien site Nidemiel : ne pas s'y fier pour l'état actuel (`ziyada.fr`, routes `/miels/…`, configuration serveur) ; politique des robots d'IA (phase 3.1, § 2) à revalider en phase 5 |
 | `docs/product-lifecycle-seo.md` | Cycle de vie des produits et SEO | Partiellement à jour (phase 4) : ne pas s'y fier pour le guide sensoriel |
