@@ -1,6 +1,6 @@
 # Plan du projet Ziyada — avancement
 
-> **Dernière mise à jour : 2026-12-17.** Ce document est la référence de l'avancement. Il se met à jour **à chaque tâche terminée** (case cochée + ligne dans le [journal](#journal-davancement)).
+> **Dernière mise à jour : 2026-12-20.** Ce document est la référence de l'avancement. Il se met à jour **à chaque tâche terminée** (case cochée + ligne dans le [journal](#journal-davancement)).
 > Légende : ✅ fait · 🟡 en cours · ⬜ à faire · ❓ à décider
 
 ## 1. Vision et objectifs
@@ -320,6 +320,7 @@ Socle déjà présent hérité : `SeoResolver` (JSON-LD Product, Organization, W
 - ⬜ Ajouter un formateur (PHP-CS-Fixer ou équivalent, absent aujourd'hui) vérifié en CI
 - ⬜ Étendre les tests : existants sur panier, stock, webhook Stripe, SEO (indexabilité), e-mails, médias ; à ajouter sur calcul des totaux et TVA, checkout, remboursements, facturation, client Colissimo (appels simulés), SEO (`SeoResolver`)
 - ⬜ Tests de bout en bout du parcours d'achat (panier → paiement test → confirmation)
+- ⬜ Aucun test ne couvre la connexion Google (redirection, échange du code contre le jeton sur `oauth2.googleapis.com`, lecture du profil) ; le seul client Guzzle de l'application en dépend
 - ⬜ `admin-tour.js` inopérant sur les URL pretty : il lit `crudAction` dans la requête (`public/assets/js/admin-tour.js:38`)
 
 **Performance**
@@ -349,6 +350,7 @@ Guide détaillé : `docs/mise-en-production.md`.
   - `UPLOADS_FILE` jamais produit (code mort, l. 63 et 166)
 - ⬜ Premier déploiement : ajouter `app:setting:init` aux étapes (après les migrations, avant `app:create-user`) ; en production, la lancer par `exec` dans le conteneur `php` (`var/` n'y est pas un volume : lancée par `run`, son invalidation du cache du storefront n'atteint pas le serveur web)
 - ❓ Migrations automatiques au démarrage en production : oui ou non ?
+- ⬜ Retirer l'en-tête `Proxy` des requêtes entrantes au niveau du proxy frontal (défense en profondeur de l'avis Guzzle GHSA-jxpx-53gf-mvvw ; la sonde du 2026-12-20 montre FrankenPHP seul non exposé, l'hébergement n'est pas choisi)
 - ⬜ DNS `ziyada.fr`, HTTPS, redirection `www` → domaine canonique (`CANONICAL_HOST`, `TRUSTED_HOSTS`, `APP_BASE_URL`)
 - ⬜ `trusted_proxies` couvre les plages privées : vérifier, derrière le proxy de production, qu'un client ne peut pas choisir son IP (login_throttling, limites de débit)
 - ⬜ E-mail : boîte `contact@ziyada.fr`, SPF / DKIM / DMARC (`docs/email-spf-dkim-dmarc.md`), `MAILER_DSN`
