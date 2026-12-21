@@ -1,6 +1,6 @@
 # Produits, marque et thème — Ziyada
 
-> Document de référence pour le catalogue, l'identité visuelle, le ton éditorial et la conformité des textes. **Version 1 (2026-11-19)**, établie à partir des visuels produits fournis. Les éléments marqués **(à valider)** sont des propositions ; le logo et la charte définitifs remplaceront les valeurs indicatives.
+> Document de référence pour le catalogue, l'identité visuelle, le ton éditorial et la conformité des textes. **Version 2 (2026-12-21)** : palette, boutons et typographie validés sur la maquette (section 3). Version 1 (2026-11-19) établie à partir des visuels produits fournis.
 
 ## 1. La marque
 
@@ -42,7 +42,7 @@ Relevé sur les 12 visuels fournis. Les intitulés sont ceux des étiquettes ; l
 
 Chaque catégorie aura une page avec une introduction courte et utile (SEO/GEO) et ses produits. Une catégorie ne doit pas être vide au lancement.
 
-## 3. Identité visuelle (à valider avec le logo)
+## 3. Identité visuelle (charte validée le 2026-12-21)
 
 ### Univers observé sur les packagings
 
@@ -52,28 +52,37 @@ Chaque catégorie aura une page avec une introduction courte et utile (SEO/GEO) 
 
 Le site doit rester **sobre, chaleureux et naturel** : beaucoup d'espace, des fonds crème, peu de couleurs à la fois, les packshots au premier plan.
 
-### Palette proposée (valeurs **indicatives**, à remplacer par la charte)
+### Palette (validée le 2026-12-21)
 
-| Rôle | Couleur | Valeur indicative |
+| Rôle | Couleur | Valeur |
 |---|---|---|
-| Fond principal | Crème / ivoire | `#F6EFE3` |
-| Fond de sections | Kraft clair | `#E9DCC6` |
-| Couleur principale | Bleu nuit | `#1F2A5C` |
-| Accent | Or | `#B58E3C` |
+| Fond de page | Crème | `#F6EFE3` |
+| Fond de sections | Kraft | `#E9DCC6` |
+| Fond de carte | — | `#FBF8F1` |
 | Texte et contrastes forts | Noir chaud | `#1C1A17` |
+| Texte courant | Gris chaud | `#6B6256` |
+| Filets | — | `#D8CBB2` et `#E3D6BD` |
+| Décoration seulement | Or | `#B58E3C` |
+| Décoration seulement | Or clair | `#D9B96B` |
+| Bouton principal | Noir chaud, texte crème | fond `#1C1A17`, texte `#F6EFE3` |
 | Succès / alerte / erreur | À définir selon le contraste | — |
 
-Règles : **contraste suffisant** (WCAG AA : 4,5:1 pour le texte courant) ; l'or sert d'accent (filets, icônes, survols) et non de couleur de texte sur fond clair ; boutons principaux en bleu nuit.
+Le **bleu nuit** des étiquettes n'est **pas repris** sur le site.
 
-### Typographie (à valider)
+Règles de contraste (WCAG AA : 4,5:1 pour le texte courant ; rapports calculés avec la formule WCAG 2.1) :
+- **Gris chaud** pour le texte courant sur crème (5,24:1) et sur fond de carte (5,65:1) ; **pas de texte courant gris chaud sur kraft** (4,43:1, sous le seuil).
+- Noir chaud sur crème : 15,19:1 ; texte crème sur bouton noir chaud : 15,19:1.
+- **Or et or clair : décoration seulement** (filets, motifs, icônes décoratives), **jamais pour du texte porteur d'information** (or sur crème : 2,66:1).
 
-- Marque et titres : capitales fines et espacées pour le logotype ; un **serif élégant** pour les titres de sections.
-- Texte courant : une **sans-serif lisible**.
-- Contraintes techniques : **2 familles maximum**, fichiers `woff2` **hébergés sur le site** (performance et vie privée), `font-display: swap`, uniquement les graisses utilisées. Le dossier `public/assets/fonts/` pèse environ 7 Mo : à auditer et alléger (phase 2).
+### Typographie (validée le 2026-12-21)
+
+- **Josefin Sans** 300, 400 et 600 : titres, navigation, prix, capitales espacées.
+- **Jost** 400, 500 et 600 : texte.
+- Contraintes techniques : **2 familles maximum**, fichiers `woff2` **hébergés sur le site** (performance et vie privée), `font-display: swap`, uniquement les graisses ci-dessus. Le dossier `public/assets/fonts/` pèse environ 7 Mo : à auditer et alléger (phase 2).
 
 ### Composants et gabarits (phase 2)
 
-Variables CSS pour couleurs, typographies, espacements et rayons ; boutons, cartes produit, badges (nouveau, meilleure vente, rupture), formulaires, bandeau d'annonce, fil d'Ariane, avis (étoiles). Mobile d'abord. Les mêmes variables servent aux **e-mails** et à la **facture PDF**.
+Variables CSS pour couleurs, typographies, espacements et rayons ; boutons, cartes produit, badges (nouveau, meilleure vente, rupture), formulaires, fil d'Ariane, avis (étoiles). Pas de bandeau « livraison » (décision du 2026-12-21, `docs/PLAN.md`). Mobile d'abord. Les mêmes variables servent aux **e-mails** et à la **facture PDF**.
 
 ### Photographie
 
@@ -106,7 +115,7 @@ Title : « Nom du produit, format | Ziyada » (≈ 60 caractères). Meta descrip
 
 ## 6. Pages de contenu à prévoir
 
-Accueil, catégories, **À propos** (histoire, valeurs, savoir-faire), **Sourcing et fabrication** (origine des matières, méthodes, contrôles, analyses), **FAQ générale** (commande, livraison, retours, conservation), **Livraison et retours**, **Contact**, **Blog** (guides et conseils d'usage factuels), pages légales (voir phase 3 du plan).
+Accueil, catégories, **À propos** (histoire, valeurs, savoir-faire), **Sourcing et fabrication** (origine des matières, méthodes, contrôles), **FAQ générale** (commande, livraison, retours, conservation), **Livraison et retours**, **Contact**, **Blog** (guides et conseils d'usage factuels), pages légales (voir phase 3 du plan).
 
 ## 7. Allégations santé et conformité
 
