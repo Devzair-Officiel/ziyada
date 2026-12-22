@@ -401,11 +401,19 @@
 						{% set unit_price_cents = item.product.displayPrice ?? 0 %}
 						<li class="nide-checkout__item">
 							<div class="nide-checkout__item-img-wrap">
-								{% set _checkoutImg = item.product.image[0].filename %}
-								<img src="/assets/images/products/{{ _checkoutImg|split('.')|slice(0, -1)|join('.') ~ '-thumb.webp' }}"
-									 width="52" height="52" loading="lazy"
-									 alt="{{ item.product.image[0].alt }}"
-									 class="nide-checkout__item-img">
+								{# Première image avec fichier (pas une vidéo, même téléversée) ; aucune : image de repli #}
+								{% set _checkoutImg = item.product.image|filter(m => m.type == 'image' and m.filename)|first %}
+								{% if _checkoutImg %}
+									<img src="/assets/images/products/{{ _checkoutImg.filename|split('.')|slice(0, -1)|join('.') ~ '-thumb.webp' }}"
+										 width="52" height="52" loading="lazy"
+										 alt="{{ _checkoutImg.alt }}"
+										 class="nide-checkout__item-img">
+								{% else %}
+									<img src="/assets/images/placeholder.png"
+										 width="52" height="52" loading="lazy"
+										 alt=""
+										 class="nide-checkout__item-img">
+								{% endif %}
 								<span class="nide-checkout__item-qty">{{ item.quantity }}</span>
 							</div>
 							<div class="nide-checkout__item-info">
