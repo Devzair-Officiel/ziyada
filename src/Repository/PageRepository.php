@@ -17,28 +17,25 @@ class PageRepository extends ServiceEntityRepository
     }
 
     /**
-     * Pages header (scalaires uniquement)
+     * Parmi les slugs demandés, ceux qui ont une page, dans l'ordre demandé.
+     *
+     * @param list<string> $slugs
+     *
+     * @return list<string>
      */
-    public function findHeaderPagesForLayout(): array
+    public function findExistingSlugs(array $slugs): array
     {
-        return $this->createQueryBuilder('p')
-            ->select('p.title AS title, p.slug AS slug, p.content AS content')
-            ->andWhere('p.isHead = true')
-            ->orderBy('p.id', 'ASC')
-            ->getQuery()
-            ->getArrayResult();
-    }
+        if ($slugs === []) {
+            return [];
+        }
 
-    /**
-     * Pages footer (scalaires uniquement)
-     */
-    public function findFooterPagesForLayout(): array
-    {
-        return $this->createQueryBuilder('p')
-            ->select('p.title AS title, p.slug AS slug, p.content AS content')
-            ->andWhere('p.isFoot = true')
-            ->orderBy('p.id', 'ASC')
+        $existing = $this->createQueryBuilder('p')
+            ->select('p.slug')
+            ->andWhere('p.slug IN (:slugs)')
+            ->setParameter('slugs', $slugs)
             ->getQuery()
-            ->getArrayResult();
+            ->getSingleColumnResult();
+
+        return array_values(array_intersect($slugs, $existing));
     }
 }

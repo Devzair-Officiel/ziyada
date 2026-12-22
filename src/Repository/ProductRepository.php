@@ -114,25 +114,4 @@ class ProductRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
-
-    public function findByCategoriesForLayout(array $categoryIds): array
-    {
-        return $this->createQueryBuilder('p')
-            ->select('
-            p.id AS id,
-            p.title AS title,
-            p.slug AS slug,
-            p.regular_price AS price,
-            c.id AS category_id,
-            MIN(m.filename) AS media_filename
-        ')
-            ->innerJoin('p.categories', 'c')
-            ->leftJoin('p.medias', 'm')
-            ->andWhere('c.id IN (:categoryIds)')
-            ->setParameter('categoryIds', $categoryIds)
-            ->groupBy('p.id, c.id')
-            ->orderBy('p.id', 'ASC')
-            ->getQuery()
-            ->getArrayResult();
-    }
 }

@@ -9,7 +9,6 @@ use App\Entity\Media;
 use App\Entity\Setting;
 use App\Repository\CategoryRepository;
 use App\Repository\PageRepository;
-use App\Repository\ProductRepository;
 use App\Repository\SettingRepository;
 use App\Storefront\StorefrontGlobalsProvider;
 use Doctrine\ORM\EntityManagerInterface;
@@ -126,7 +125,6 @@ class InitSettingCommandTest extends TestCase
             $repo,
             $this->createStub(PageRepository::class),
             $this->createStub(CategoryRepository::class),
-            $this->createStub(ProductRepository::class),
             $this->cache,
         );
 

@@ -37,7 +37,7 @@
 {% if isDelivered %}{% set progressLevel = 4 %}{% endif %}
 {% if shipment.shippedAt and progressLevel == 0 %}{% set progressLevel = 1 %}{% endif %}
 
-<main id="main-content">
+<div>
 	<section class="nide-account">
 		<div class="container">
 			<div style="max-width: 720px; margin: 0 auto;">
@@ -178,6 +178,6 @@
 			</div>
 		</div>
 	</section>
-</main>
+</div>
 
 {% endblock %}

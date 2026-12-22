@@ -1,225 +1,161 @@
-<header class="nide-header header_wrap fixed-top active" role="banner">
+{#
+	En-tête Ziyada (maquette du 2026-12-21) : une rangée, navigation à gauche, logo compact centré,
+	icônes à droite ; sous 992 px, bouton menu (tiroir <dialog>), logo, loupe et panier.
+	Comportements : public/assets/js/modules/header.js ; autocomplétion : modules/search.js.
+	header_variant : '' (en-tête crème collé) ou 'transparent' (zy-header--overlay, posé sur le haut de la page).
+#}
+{% set header_variant = header_variant|default('') %}
+{% set current_route = app.request.attributes.get('_route') %}
+{% set current_slug = app.request.attributes.get('_route_params').slug|default(null) %}
+{% set account_url = app.user ? (is_granted('ROLE_OPERATOR') ? '/admin' : path('app_account')) : path('app_login') %}
+{% set account_label = app.user ? 'Mon compte' : 'Connexion' %}
 
-	{# ── Bandeau promo ── #}
-	<div class="nide-header__promo">
-		<div class="container">
-			<p class="nide-header__promo-text">
-				<svg class="icon" aria-hidden="true"><use href="#icon-truck"></use></svg>
-				Livraison offerte dès 50&nbsp;€ d'achat
-			</p>
-		</div>
-	</div>
+<header class="zy-header{{ header_variant == 'transparent' ? ' zy-header--overlay' }}" id="zy-header" data-zy-header>
+	<div class="zy-header__bar">
 
-	{# ── Barre principale ── #}
-	<div class="nide-header__bar bottom_header dark_skin main_menu_uppercase">
-		<div class="container">
-			<nav class="nide-header__nav" role="navigation" aria-label="Navigation principale">
+		<button type="button" class="zy-header__icon zy-header__menu-button" aria-label="Ouvrir le menu"
+				aria-haspopup="dialog" aria-controls="zy-drawer" aria-expanded="false" data-zy-drawer-open>
+			<svg class="icon" aria-hidden="true"><use href="#icon-menu"></use></svg>
+		</button>
 
-				{# Logo #}
-				<a href="/" class="nide-header__logo navbar-brand" aria-label="Retour à l'accueil">
-					{% if globalSetting.logo_filename %}
-						<img src="/assets/images/setting/{{ globalSetting.logo_filename }}"
-							 alt="{{ globalSetting.logo_alt ?? globalSetting.website_name }}"
-							 width="160" height="48" fetchpriority="high" decoding="async">
-					{% else %}
-						<span class="nide-header__logo-text">{{ globalSetting.website_name }}</span>
-					{% endif %}
-				</a>
-
-				{# Menu desktop #}
-				<ul class="nide-header__menu navbar-nav">
-					<li class="nide-header__menu-item">
-						<a class="nide-header__menu-link nav-link" href="/">Nos miels</a>
-					</li>
-					<li class="nide-header__menu-item">
-						<a class="nide-header__menu-link nav-link" href="/page/qualite-et-analyses">Qualité &amp; analyses</a>
-					</li>
-					<li class="nide-header__menu-item dropdown">
-						<a href="#" class="nide-header__menu-link nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-							À propos
-							<svg class="icon nide-header__chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
-						</a>
-						<div class="nide-header__dropdown dropdown-menu">
-							<ul>
-								<li><a class="nide-header__dropdown-link dropdown-item nav-link nav_item" href="/page/notre-boutique">Notre boutique</a></li>
-								<li><a class="nide-header__dropdown-link dropdown-item nav-link nav_item" href="/page/notre-selection">Notre sélection</a></li>
-								<li><a class="nide-header__dropdown-link dropdown-item nav-link nav_item" href="/page/provenance">Provenance</a></li>
-								<li><a class="nide-header__dropdown-link dropdown-item nav-link nav_item" href="{{ path('app_faq') }}">FAQ</a></li>
-							</ul>
-						</div>
-					</li>
-					<li class="nide-header__menu-item">
-						<a class="nide-header__menu-link nav-link" href="/blog">Blog</a>
-					</li>
-					<li class="nide-header__menu-item">
-						<a class="nide-header__menu-link nav-link" href="/contact">Contact</a>
-					</li>
-				</ul>
-
-				{# Actions #}
-				<ul class="nide-header__actions navbar-nav attr-nav align-items-center">
-
-					{# Téléphone #}
-					{% if globalSetting.phone %}
-					<li class="nide-header__action nide-header__action--phone">
-						<a href="tel:{{ globalSetting.phone|replace({' ': ''}) }}" class="nide-header__action-link" aria-label="Nous appeler">
-							<svg class="icon" aria-hidden="true"><use href="#icon-phone"></use></svg>
-							<span class="nide-header__phone-label">{{ globalSetting.phone }}</span>
-						</a>
-					</li>
-					{% endif %}
-
-					{# Recherche #}
-					<li class="nide-header__action">
-						<a href="#" class="nide-header__action-link nav-link search_trigger" aria-label="Rechercher">
-							<svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
-						</a>
-						<div class="search_wrap">
-							<form action="/product/search" method="get">
-								<input type="text" name="term" placeholder="Rechercher un miel…" class="form-control" aria-label="Champ de recherche">
-								<button type="submit" class="search_icon" aria-label="Valider">
-									<svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
-								</button>
-							</form>
-						</div>
-					</li>
-
-					{# Comparateur #}
-					<li class="nide-header__action nide-header__action--desktop-only">
-						<a href="/compare" class="nide-header__action-link" aria-label="Comparateur">
-							<svg class="icon" aria-hidden="true"><use href="#icon-shuffle"></use></svg>
-						</a>
-					</li>
-
-					{# Wishlist #}
-					<li class="nide-header__action nide-header__action--desktop-only">
-						<a href="/wishlist" class="nide-header__action-link" aria-label="Liste d'envies">
-							<svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg>
-						</a>
-					</li>
-
-					{# Compte #}
-					<li class="nide-header__action">
-						{% if app.user %}
-							<a href="{{ is_granted('ROLE_OPERATOR') ? '/admin' : '/account' }}" class="nide-header__action-link" aria-label="Mon compte">
-								<svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg>
-							</a>
-						{% else %}
-							<a href="/login" class="nide-header__action-link" aria-label="Connexion">
-								<svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg>
-							</a>
-						{% endif %}
-					</li>
-
-					{# Panier #}
-					<li class="nide-header__action nide-header__action--cart dropdown cart_dropdown">
-						<a href="#" class="nide-header__cart-btn nav-link cart_trigger" data-bs-toggle="dropdown" aria-label="Panier">
-							<svg class="icon" aria-hidden="true"><use href="#icon-cart"></use></svg>
-							<span class="cart_count"></span>
-						</a>
-						<div class="cart_box dropdown-menu dropdown-menu-right">
-							<ul class="cart_list"></ul>
-							<div class="cart_footer">
-								<p class="cart_total_ht cart_total">
-									<strong>Sous-total HT :</strong>
-									<span class="cart_price_value_ht"></span>
-								</p>
-								<p class="cart_taxe cart_total">
-									<strong>Taxe :</strong>
-									<span class="cart_taxe_value"></span>
-								</p>
-								<p class="cart_total_ttc cart_total">
-									<strong>Sous-total TTC :</strong>
-									<span class="cart_price_value_ttc"></span>
-								</p>
-								<p class="cart_buttons">
-									<a class="btn btn-fill-line view-cart" href="/cart">Mon panier</a>
-									<a class="btn btn-fill-out checkout" href="/checkout">Paiement</a>
-								</p>
-							</div>
-						</div>
-					</li>
-
-					{# Burger mobile #}
-					<li class="nide-header__action nide-header__action--burger">
-						<button type="button" class="nide-header__burger" id="nideBurger"
-								aria-expanded="false" aria-label="Ouvrir le menu">
-							<span class="nide-burger__bar"></span>
-							<span class="nide-burger__bar"></span>
-							<span class="nide-burger__bar"></span>
+		<nav class="zy-header__nav" aria-label="Navigation principale">
+			<ul class="zy-header__menu">
+				<li class="zy-header__item">
+					<a class="zy-header__link" href="{{ path('app_home') }}"{% if current_route == 'app_home' %} aria-current="page"{% endif %}>Accueil</a>
+				</li>
+				{% if globalCategories is not empty %}
+					<li class="zy-header__item zy-header__item--categories" data-zy-disclosure>
+						<button type="button" class="zy-header__link zy-header__toggle" aria-expanded="false" aria-controls="zy-header-categories">
+							Catégories
+							<svg class="icon zy-header__chevron" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
 						</button>
+						<ul class="zy-header__dropdown" id="zy-header-categories" hidden>
+							{% for category in globalCategories %}
+								<li>
+									<a class="zy-header__dropdown-link" href="{{ path('app_category', {slug: category.slug}) }}"{% if current_route == 'app_category' and current_slug == category.slug %} aria-current="page"{% endif %}>{{ category.title }}</a>
+								</li>
+							{% endfor %}
+						</ul>
 					</li>
-
-				</ul>
-			</nav>
-		</div>
-	</div>
-
-	{# ── Overlay + Drawer mobile (hors container pour couvrir tout l'écran) ── #}
-	<div class="nide-nav-overlay" id="nideOverlay" aria-hidden="true"></div>
-
-	<nav class="nide-nav-drawer" id="nideDrawer" aria-label="Menu mobile" aria-hidden="true">
-		<div class="nide-nav-drawer__header">
-			<a href="/" class="nide-nav-drawer__brand">
-				{% if globalSetting.logo_filename %}
-					<img src="/assets/images/setting/{{ globalSetting.logo_filename }}"
-						 alt="{{ globalSetting.website_name }}" width="120" height="36" loading="lazy">
-				{% else %}
-					<strong>{{ globalSetting.website_name }}</strong>
 				{% endif %}
-			</a>
-			<button type="button" class="nide-nav-drawer__close" id="nideDrawerClose" aria-label="Fermer le menu">
-				<svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
-			</button>
-		</div>
+				<li class="zy-header__item">
+					<a class="zy-header__link" href="{{ path('app_blog') }}"{% if current_route == 'app_blog' %} aria-current="page"{% endif %}>Blog</a>
+				</li>
+				<li class="zy-header__item">
+					<a class="zy-header__link" href="{{ path('app_faq') }}"{% if current_route == 'app_faq' %} aria-current="page"{% endif %}>FAQ</a>
+				</li>
+			</ul>
+		</nav>
 
-		<ul class="nide-nav-drawer__menu">
-			<li class="nide-nav-drawer__item">
-				<a class="nide-nav-drawer__link" href="/">Nos miels</a>
-			</li>
-			<li class="nide-nav-drawer__item">
-				<a class="nide-nav-drawer__link" href="/page/qualite-et-analyses">Qualité &amp; analyses</a>
-			</li>
-			<li class="nide-nav-drawer__item nide-nav-drawer__item--has-sub">
-				<button class="nide-nav-drawer__link nide-nav-drawer__toggle" type="button" aria-expanded="false">
-					À propos
-					<svg class="icon nide-nav-drawer__arrow" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+		<a class="zy-header__logo" href="{{ path('app_home') }}">
+			<img class="zy-header__logo-img" src="/assets/images/brand/ziyada-logo-compact-noir.webp"
+				 alt="Ziyada, accueil" width="127" height="32" decoding="async">
+			{% if header_variant == 'transparent' %}
+				<img class="zy-header__logo-img zy-header__logo-img--light" src="/assets/images/brand/ziyada-logo-compact-creme.webp"
+					 alt="" width="127" height="32" decoding="async">
+			{% endif %}
+		</a>
+
+		<ul class="zy-header__actions">
+			<li>
+				<button type="button" class="zy-header__icon" aria-label="Rechercher" aria-expanded="false" aria-controls="zy-search" data-zy-search-open>
+					<svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
 				</button>
-				<ul class="nide-nav-drawer__sub" hidden>
-					<li><a class="nide-nav-drawer__sub-link" href="/page/notre-boutique">Notre boutique</a></li>
-					<li><a class="nide-nav-drawer__sub-link" href="/page/notre-selection">Notre sélection</a></li>
-					<li><a class="nide-nav-drawer__sub-link" href="/page/provenance">Provenance</a></li>
-					<li><a class="nide-nav-drawer__sub-link" href="{{ path('app_faq') }}">FAQ</a></li>
-				</ul>
 			</li>
-			<li class="nide-nav-drawer__item">
-				<a class="nide-nav-drawer__link" href="/blog">Blog</a>
+			<li class="zy-header__action--desktop">
+				<a class="zy-header__icon" href="{{ account_url }}" aria-label="{{ account_label }}"{% if current_route in ['app_account', 'app_login'] %} aria-current="page"{% endif %}>
+					<svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg>
+				</a>
 			</li>
-			<li class="nide-nav-drawer__item">
-				<a class="nide-nav-drawer__link" href="/contact">Contact</a>
+			<li class="zy-header__action--desktop">
+				<a class="zy-header__icon" href="{{ path('app_wish_list') }}" aria-label="Favoris"{% if current_route == 'app_wish_list' %} aria-current="page"{% endif %}>
+					<svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg>
+				</a>
+			</li>
+			<li class="zy-header__action--desktop">
+				<a class="zy-header__icon" href="{{ path('app_compare') }}" aria-label="Comparer"{% if current_route == 'app_compare' %} aria-current="page"{% endif %}>
+					<svg class="icon" aria-hidden="true"><use href="#icon-shuffle"></use></svg>
+				</a>
+			</li>
+			<li>
+				<a class="zy-header__icon zy-header__cart" href="{{ path('app_cart') }}" aria-label="Panier" data-zy-cart-link{% if current_route == 'app_cart' %} aria-current="page"{% endif %}>
+					<svg class="icon" aria-hidden="true"><use href="#icon-cart"></use></svg>
+					<span class="zy-header__badge" aria-hidden="true" data-zy-cart-count hidden></span>
+				</a>
 			</li>
 		</ul>
+	</div>
 
-		<div class="nide-nav-drawer__footer">
-			<a href="/compare" class="nide-nav-drawer__quick">
-				<svg class="icon" aria-hidden="true"><use href="#icon-shuffle"></use></svg>
-				<span>Comparateur</span>
-			</a>
-			<a href="/wishlist" class="nide-nav-drawer__quick">
-				<svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg>
-				<span>Wishlist</span>
-			</a>
-			<a href="/cart" class="nide-nav-drawer__quick">
-				<svg class="icon" aria-hidden="true"><use href="#icon-cart"></use></svg>
-				<span>Panier</span>
-			</a>
-			{% if globalSetting.phone %}
-			<a href="tel:{{ globalSetting.phone|replace({' ': ''}) }}" class="nide-nav-drawer__quick">
-				<svg class="icon" aria-hidden="true"><use href="#icon-phone"></use></svg>
-				<span>{{ globalSetting.phone }}</span>
-			</a>
-			{% endif %}
-		</div>
-	</nav>
-
+	<div class="zy-search" id="zy-search" data-zy-search hidden>
+		<form class="zy-search__form" action="{{ path('app_search') }}" method="get" role="search">
+			<label class="visually-hidden" for="zy-search-input">Rechercher un produit</label>
+			<input class="zy-search__input" id="zy-search-input" type="search" name="term"
+				   placeholder="Rechercher un produit…" autocomplete="off" enterkeyhint="search">
+			<button type="submit" class="zy-search__button" aria-label="Lancer la recherche">
+				<svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+			</button>
+			<button type="button" class="zy-search__button" aria-label="Fermer la recherche" data-zy-search-close>
+				<svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+			</button>
+		</form>
+	</div>
 </header>
+
+<dialog class="zy-drawer" id="zy-drawer" aria-labelledby="zy-drawer-title" data-zy-drawer>
+	<div class="zy-drawer__head">
+		<p class="zy-drawer__title" id="zy-drawer-title">Menu</p>
+		<button type="button" class="zy-drawer__close" data-zy-drawer-close>
+			<svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+			Fermer
+		</button>
+	</div>
+	<nav aria-label="Navigation mobile">
+		<ul class="zy-drawer__menu">
+			<li>
+				<a class="zy-drawer__link" href="{{ path('app_home') }}"{% if current_route == 'app_home' %} aria-current="page"{% endif %}>Accueil</a>
+			</li>
+			{% if globalCategories is not empty %}
+				<li data-zy-disclosure>
+					<button type="button" class="zy-drawer__link zy-drawer__toggle" aria-expanded="false" aria-controls="zy-drawer-categories">
+						Catégories
+						<svg class="icon zy-drawer__chevron" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+					</button>
+					<ul class="zy-drawer__sub" id="zy-drawer-categories" hidden>
+						{% for category in globalCategories %}
+							<li>
+								<a class="zy-drawer__sub-link" href="{{ path('app_category', {slug: category.slug}) }}"{% if current_route == 'app_category' and current_slug == category.slug %} aria-current="page"{% endif %}>{{ category.title }}</a>
+							</li>
+						{% endfor %}
+					</ul>
+				</li>
+			{% endif %}
+			<li>
+				<a class="zy-drawer__link" href="{{ path('app_blog') }}"{% if current_route == 'app_blog' %} aria-current="page"{% endif %}>Blog</a>
+			</li>
+			<li>
+				<a class="zy-drawer__link" href="{{ path('app_faq') }}"{% if current_route == 'app_faq' %} aria-current="page"{% endif %}>FAQ</a>
+			</li>
+		</ul>
+		<hr class="zy-drawer__rule">
+		<ul class="zy-drawer__menu zy-drawer__menu--secondary">
+			<li>
+				<a class="zy-drawer__link" href="{{ account_url }}"{% if current_route in ['app_account', 'app_login'] %} aria-current="page"{% endif %}>
+					<svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg>
+					{{ account_label }}
+				</a>
+			</li>
+			<li>
+				<a class="zy-drawer__link" href="{{ path('app_wish_list') }}"{% if current_route == 'app_wish_list' %} aria-current="page"{% endif %}>
+					<svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg>
+					Favoris
+				</a>
+			</li>
+			<li>
+				<a class="zy-drawer__link" href="{{ path('app_compare') }}"{% if current_route == 'app_compare' %} aria-current="page"{% endif %}>
+					<svg class="icon" aria-hidden="true"><use href="#icon-shuffle"></use></svg>
+					Comparer
+				</a>
+			</li>
+		</ul>
+	</nav>
+</dialog>

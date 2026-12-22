@@ -53,10 +53,9 @@ Les données communes au site public (header, footer, menus, paramètres génér
 - **Aucune entité Doctrine en cache** (tableaux scalaires uniquement)
 
 ### Variables Twig disponibles (partout)
-- `globalSetting`
-- `globalHeaderPages`
-- `globalFooterPages`
-- `globalMegaCategories`
+- `globalSetting` : réglages de la boutique (nom, contact, réseaux sociaux, copyright…)
+- `globalCategories` : toutes les catégories (titre, slug), par ordre de création (en-tête, pied de page)
+- `globalFooterPageSlugs` : parmi les 4 pages fixes du pied de page (`StorefrontGlobalsProvider::FOOTER_PAGE_SLUGS`), celles qui existent
 
 Exemple :
 ```twig
