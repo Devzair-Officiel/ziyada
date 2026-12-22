@@ -49,8 +49,8 @@ html { scroll-behavior: auto !important; }
 	--nm-shadow-md: 0 5px 20px rgba(0, 0, 0, .1);
 
 	/* Fonts */
-	--nm-font-body: 'Poppins', sans-serif;
-	--nm-font-heading: 'Roboto', sans-serif;
+	--nm-font-body: var(--zy-font-text); /* polices de la charte : theme.css */
+	--nm-font-heading: var(--zy-font-title);
 }
 
 
@@ -5940,7 +5940,7 @@ footer .widget_title {
 .countdown_time .countdown_box {
 	float: left;
 	width: 25%;
-	font-family: 'Roboto';
+	font-family: var(--nm-font-heading);
 	padding: 0 15px;
 }
 
@@ -12652,7 +12652,7 @@ input[type="radio"] {
 /* ── Headings : harmoniser la police ── */
 h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6 {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--nm-font-heading);
     color: #1a1208;
 }
 
@@ -12660,7 +12660,7 @@ h1, h2, h3, h4, h5, h6,
 body,
 p,
 li {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--nm-font-body);
     color: #4a3f33;
 }
 
@@ -12728,7 +12728,7 @@ hr,
     max-width: 820px;
     margin: 0 auto;
     color: #4a3f33;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--nm-font-body);
     font-size: 1rem;
     line-height: 1.8;
 }
@@ -12740,7 +12740,7 @@ hr,
 .nide-page-content h4,
 .nide-page-content h5,
 .nide-page-content h6 {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--nm-font-heading);
     color: #1a1208;
     font-weight: 600;
     margin-top: 2rem;
