@@ -23,6 +23,15 @@
         </testsuite>
     </testsuites>
 
+    <!-- « pre-launch » : contrôles bloquants avant la mise en ligne, exclus de la suite
+         par défaut et lancés à part avec l'option group de PHPUnit (commande dans
+         tests/Unit/Storefront/StorefrontPlaceholderTest.php ; docs/PLAN.md, phase 7). -->
+    <groups>
+        <exclude>
+            <group>pre-launch</group>
+        </exclude>
+    </groups>
+
     <source ignoreSuppressionOfDeprecations="true"
             ignoreIndirectDeprecations="true"
             restrictNotices="true"
