@@ -1,0 +1,77 @@
+{#
+	Carte produit Ziyada (style C) : image 4:5 en arche, « + » d'ajout rapide, cœur favoris.
+	Paramètres :
+	  - product (requis)
+	  - position (0 par défaut) : rang dans la grille. Les 4 premières cartes (première rangée en
+	    4 colonnes) se chargent normalement, la 1re en priorité (image LCP, préchargée par la page) ;
+	    les suivantes en différé.
+	  - wishlist_ids (facultatif) : identifiants en favoris, sinon wishlist_product_ids().
+	  - heading_level (3 par défaut) : niveau du titre, 2 quand la grille suit directement le <h1>.
+	Un seul lien focalisable vers la fiche : le titre, étendu à toute la carte (::after).
+	Le texte précède l'image dans le DOM (nom du produit d'abord pour les lecteurs d'écran ; ordre de
+	tabulation titre, « + », cœur) ; l'image est remontée visuellement par CSS (order: -1).
+#}
+{% set position = position|default(0) %}
+{% set _h = heading_level|default(3) == 2 ? 'h2' : 'h3' %}
+{% set _wishlistIds = wishlist_ids ?? wishlist_product_ids() %}
+{% set _inWishlist = product.id in _wishlistIds %}
+{% set _isOnQualityHold = product.isOnQualityHold %}
+{% set _isOutOfStock = product.stock is same as(0) %}
+{% set _coverName = product.coverFilename %}
+{% set _thumbName = _coverName ? _coverName|split('.')|slice(0, -1)|join('.') ~ '-thumb.webp' : null %}
+{% set _price = product.effectivePrice %}
+{% set _quantity = product.netQuantityLabel %}
+
+<article class="zy-card{% if _isOnQualityHold or _isOutOfStock %} zy-card--unavailable{% endif %}">
+	<div class="zy-card__body">
+		<{{ _h }} class="zy-card__title">
+			<a href="{{ path('app_product_by_slug', {slug: product.slug}) }}" class="zy-card__link">{{ product.title }}</a>
+		</{{ _h }}>
+
+		{% if product.accroche %}
+			<p class="zy-card__accroche">{{ product.accroche }}</p>
+		{% endif %}
+
+		{% if _price is not null %}
+			<p class="zy-card__price">
+				<span class="zy-card__amount">{{ (_price / 100)|number_format(2, ',', ' ') }}&nbsp;€</span>
+				{%- if _quantity %}<span class="zy-card__quantity"> · {{ _quantity }}</span>{% endif %}
+			</p>
+		{% endif %}
+	</div>
+
+	<div class="zy-card__media">
+		<span class="zy-card__frame" aria-hidden="true"></span>
+		<div class="zy-card__arch">
+			<img
+				class="zy-card__img"
+				src="{{ _thumbName ? '/assets/images/products/' ~ _thumbName : '/assets/images/placeholder.png' }}"
+				alt="{{ product.mainImageMedia ? product.mainImageMedia.alt|default('') : '' }}"
+				width="650" height="650"
+				{% if position < 4 %}loading="eager"{% if position == 0 %} fetchpriority="high"{% endif %}{% else %}loading="lazy"{% endif %}
+				decoding="async"
+			>
+		</div>
+
+		{% if product.isNewArrival %}
+			<span class="zy-card__badge">Nouveau</span>
+		{% endif %}
+
+		{% if _isOnQualityHold %}
+			{# Même modale et mêmes attributs que le ruban de l'ancienne carte (quality_hold_ribbon) #}
+			{% set _qhLabel = product.qualityHoldLabel|default('') %}
+			<button type="button" class="zy-card__status zy-card__status--button" data-quality-modal data-quality-title="{{ product.title }}" data-quality-label="{{ _qhLabel }}" data-quality-reason="{{ product.qualityHoldReason }}" aria-label="Voir pourquoi {{ product.title }} n'est pas disponible">{{ _qhLabel != '' ? _qhLabel : 'Indisponible' }}</button>
+		{% elseif _isOutOfStock %}
+			<span class="zy-card__status">Rupture de stock</span>
+		{% else %}
+			{# Lien GET hérité : le mécanisme d'ajout passe en POST + CSRF en 2.3 #}
+			<a href="/cart/add/{{ product.id }}/1" class="zy-card__add add-to-cart" data-product-id="{{ product.id }}" rel="nofollow" aria-label="Ajouter {{ product.title }} au panier">
+				<svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+			</a>
+		{% endif %}
+
+		<button type="button" class="zy-card__wish add-to-wishlist" data-product-id="{{ product.id }}" aria-pressed="{{ _inWishlist ? 'true' : 'false' }}" aria-label="Mettre {{ product.title }} en favori">
+			<svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg>
+		</button>
+	</div>
+</article>

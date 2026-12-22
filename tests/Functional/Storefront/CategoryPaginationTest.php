@@ -282,7 +282,7 @@ final class CategoryPaginationTest extends AdminWebTestCase
      */
     private function productSlugs(Crawler $crawler): array
     {
-        return $crawler->filter('.shop_container a.nide-card__body')->each(
+        return $crawler->filter('.zy-grid a.zy-card__link')->each(
             static fn (Crawler $link): string => basename((string) $link->attr('href')),
         );
     }
