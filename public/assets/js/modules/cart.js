@@ -77,36 +77,6 @@ function renderCartRow(item) {
     `;
 }
 
-// ── Item mini-panier (header dropdown) ────────────────────────────────────────
-
-function renderMiniCartItem({ product, quantity }) {
-    const qty    = quantity ?? 0;
-    const canAdd = typeof product.stock === "number" ? qty < product.stock : true;
-
-    return `
-        <li class="mini_cart_item">
-            <a href="/produits/${product.slug ?? ""}" class="mini_cart_link">
-                <img width="50" height="50" alt="${productImageAlt(product)}" src="${productImageSrc(product)}">
-                <span class="mini_cart_title">${product.title ?? ""}</span>
-            </a>
-            <div class="mini_cart_controls">
-                <a href="/cart/remove/${product.id}/1" class="mini_btn mini_cart_minus" aria-label="Diminuer">−</a>
-                <input class="mini_qty" name="quantity" type="text" value="${qty}" readonly aria-label="Quantité">
-                ${canAdd
-                    ? `<a href="/cart/add/${product.id}/1" class="mini_btn mini_cart_plus" aria-label="Augmenter">+</a>`
-                    : `<span class="mini_btn mini_btn--disabled" aria-label="Stock épuisé" style="display:inline-flex;align-items:center;justify-content:center;opacity:0.45;cursor:not-allowed;"><svg class="icon" aria-hidden="true" style="width:14px;height:14px;"><use href="#icon-ban"></use></svg></span>`
-                }
-                <a href="/cart/remove/${product.id}/${qty}" class="mini_cart_remove item_remove" aria-label="Retirer">
-                    <svg width="25" height="25" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path class="remove-icon-bottom" d="M11.5 9v4.25M8.5 9v4.25M5.75 12.2V6h8.5c0 2.421 0 3.779 0 6.2 0 .853 0 1.447-.038 1.91-.037.453-.106.714-.207.911a2.498 2.498 0 0 1-.983 1.017c-.197.1-.458.17-.911.207-.463.037-1.057.038-1.91.038h-.4c-.853 0-1.447 0-1.91-.038-.453-.037-.714-.106-.911-.207a2.498 2.498 0 0 1-.984-1.017c-.1-.197-.17-.458-.207-.911C5.75 13.647 5.75 13.053 5.75 12.2z" stroke="currentColor" stroke-width="var(--icon-stroke-width)" stroke-linecap="round"></path>
-                        <path class="remove-icon-top" d="M4.25 6h11.5M8 5.25a2 2 0 1 1 4 0" stroke="currentColor" stroke-width="var(--icon-stroke-width)" stroke-linecap="round" stroke-linejoin="round"></path>
-                    </svg>
-                </a>
-            </div>
-        </li>
-    `;
-}
-
 // ── Gestion des clics (délégation sur document) ───────────────────────────────
 
 export function initCart() {
@@ -177,29 +147,25 @@ export function displayCart(cart) {
     setText(".cart_total_amount", formatPrice((cart.sub_total ?? 0) / 100));
 }
 
-/** Met à jour le mini-panier dans le header */
+/** Met à jour la pastille et le libellé du lien panier de l'en-tête */
 export async function updateHeaderCart(cart = null) {
     if (!cart) {
         try {
             cart = await fetchJson("/cart/get");
         } catch (e) {
-            console.error("[Cart] Impossible de charger le panier header :", e);
+            console.error("[Cart] Impossible de charger le panier de l'en-tête :", e);
             return;
         }
     }
 
-    const count = cart?.cart_count ?? 0;
-    setText(".cart_count", String(count));
-    const trigger = document.querySelector(".cart_trigger");
-    if (trigger) trigger.setAttribute("aria-label", count > 0 ? `Panier (${count} article${count > 1 ? "s" : ""})` : "Panier");
-    setText(".cart_price_value_ht",  formatPrice((cart.sub_total_ht ?? 0) / 100));
-    setText(".cart_taxe_value",       formatPrice((cart.taxe         ?? 0) / 100));
-    setText(".cart_price_value_ttc",  formatPrice((cart.sub_total    ?? 0) / 100));
+    const count = Number(cart?.cart_count ?? 0);
+    const label = count > 0 ? `Panier, ${count} article${count > 1 ? "s" : ""}` : "Panier, vide";
 
-    const cartList = document.querySelector(".cart_list");
-    if (!cartList) return;
-
-    cartList.innerHTML = (cart.items ?? []).map(renderMiniCartItem).join("");
+    document.querySelectorAll("[data-zy-cart-link]").forEach((link) => link.setAttribute("aria-label", label));
+    document.querySelectorAll("[data-zy-cart-count]").forEach((badge) => {
+        badge.textContent = count > 99 ? "99+" : String(count);
+        badge.hidden = count <= 0;
+    });
 }
 
 // ── Utilitaire local ──────────────────────────────────────────────────────────

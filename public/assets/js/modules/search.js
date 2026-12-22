@@ -62,7 +62,7 @@ function closeDropdown(dropdown) {
 }
 
 export function initSearch() {
-    const wrap  = document.querySelector(".search_wrap");
+    const wrap  = document.querySelector("[data-zy-search]");
     const input = wrap?.querySelector("input[name='term']");
     const form  = wrap?.querySelector("form");
 
@@ -76,21 +76,16 @@ export function initSearch() {
     let lastTerm = "";
     let abortController = null;
 
-    // Ferme si on clique ailleurs ou sur le bouton close de l'overlay
+    // Ferme si on clique ailleurs
     document.addEventListener("click", (e) => {
         if (!wrap.contains(e.target)) {
             closeDropdown(dropdown);
         }
     });
 
-    wrap.querySelector(".close-search")?.addEventListener("click", () => {
-        closeDropdown(dropdown);
-        input.value = "";
-        lastTerm = "";
-    });
-
-    // Navigation clavier dans les suggestions
-    input.addEventListener("keydown", (e) => {
+    // Navigation clavier dans les suggestions : écoutée sur le formulaire, car le focus
+    // passe de l'input aux liens des suggestions
+    form.addEventListener("keydown", (e) => {
         if (!dropdown.classList.contains("is-open")) return;
 
         const items = [...dropdown.querySelectorAll(".search-dropdown__link")];
@@ -104,6 +99,8 @@ export function initSearch() {
             e.preventDefault();
             idx <= 0 ? input.focus() : items[idx - 1]?.focus();
         } else if (e.key === "Escape") {
+            // Premier Échap : ferme les suggestions seulement ; le second ferme le panneau (header.js)
+            e.stopPropagation();
             closeDropdown(dropdown);
             input.focus();
         }

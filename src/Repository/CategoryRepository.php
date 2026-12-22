@@ -17,17 +17,17 @@ class CategoryRepository extends ServiceEntityRepository
     }
 
     /**
-     * Catégories mega menu (scalaires uniquement)
+     * Catégories du menu et du pied de page, par ordre de création (scalaires uniquement).
+     *
+     * @return list<array{title: string, slug: string}>
      */
-    public function findMegaCategoriesForLayout(): array
+    public function findForLayout(): array
     {
         return $this->createQueryBuilder('c')
-            ->select('c', 'm')
-            ->leftJoin('c.media', 'm')
-            ->andWhere('c.isMega = true')
-            ->orderBy('c.id', 'ASC')
+            ->select('c.title AS title, c.slug AS slug')
+            ->orderBy('c.createdAt', 'ASC')
+            ->addOrderBy('c.id', 'ASC')
             ->getQuery()
-            ->getResult();
+            ->getArrayResult();
     }
-
 }

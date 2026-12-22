@@ -113,4 +113,763 @@
 
 	/* Cible tactile minimale (WCAG 2.5.5 : 44 px) */
 	--zy-tap-target: 44px;
+
+	/* Hauteur de l'en-tête collé (72 px à partir de 992 px) : décalage des ancres */
+	--zy-header-h: 56px;
+}
+
+@media (min-width: 992px) {
+	:root {
+		--zy-header-h: 72px;
+	}
+}
+
+/* Ancres : la cible ne passe pas sous l'en-tête collé */
+[id] {
+	scroll-margin-top: calc(var(--zy-header-h) + var(--zy-space-4));
+}
+
+/* ── Lien d'évitement ── */
+
+.zy-skip-link {
+	position: absolute;
+	top: var(--zy-space-2);
+	left: var(--zy-space-2);
+	z-index: 1100;
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--zy-tap-target);
+	padding: 0 var(--zy-space-4);
+	border-radius: var(--zy-radius-sm);
+	background: var(--zy-color-ink);
+	color: var(--zy-color-cream);
+	font-family: var(--zy-font-text);
+	font-weight: var(--zy-weight-medium);
+	text-decoration: none;
+	transform: translateY(-200%);
+}
+
+.zy-skip-link:focus {
+	transform: none;
+	color: var(--zy-color-cream);
+	outline: var(--zy-focus-ring-on-dark);
+	outline-offset: var(--zy-focus-offset);
+}
+
+/* Cible du lien d'évitement : reçoit le focus par programme, sans contour */
+#contenu:focus {
+	outline: none;
+}
+
+/* ==========================================================
+   EN-TÊTE (header/index.html.twig, js/modules/header.js)
+   ========================================================== */
+
+.zy-header-sentinel {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 1px;
+	height: 1px;
+	pointer-events: none;
+}
+
+.zy-header {
+	position: sticky;
+	top: 0;
+	z-index: 1030;
+	border-bottom: 1px solid transparent;
+	background: var(--zy-color-cream);
+	color: var(--zy-color-ink);
+	font-family: var(--zy-font-title);
+	transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.zy-header.is-scrolled {
+	border-bottom-color: var(--zy-color-rule);
+}
+
+.zy-header ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* style.refactor.css colore « body, p, li » en #4a3f33 : les éléments de liste reprennent la couleur du composant */
+.zy-header li {
+	color: inherit;
+}
+
+.zy-header__bar {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	max-width: 1320px;
+	height: var(--zy-header-h);
+	margin: 0 auto;
+	padding: 0 var(--zy-space-2);
+}
+
+.zy-header__menu-button,
+.zy-header__nav {
+	grid-row: 1;
+	grid-column: 1;
+	justify-self: start;
+}
+
+.zy-header__nav {
+	display: none;
+}
+
+.zy-header__menu {
+	display: flex;
+	align-items: center;
+}
+
+.zy-header__link {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--zy-space-1);
+	min-height: var(--zy-tap-target);
+	padding: 0 var(--zy-space-3);
+	border: 0;
+	background: none;
+	color: inherit;
+	font-family: var(--zy-font-title);
+	font-size: .8125rem;
+	font-weight: var(--zy-weight-regular);
+	letter-spacing: var(--zy-letter-spacing-caps);
+	text-decoration: none;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+.zy-header__link:hover,
+.zy-header__link[aria-current="page"] {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 6px;
+}
+
+.zy-header__link[aria-current="page"] {
+	font-weight: var(--zy-weight-semibold);
+}
+
+.zy-header__chevron {
+	width: 12px;
+	height: 12px;
+	transform: rotate(90deg);
+	transition: transform .2s ease;
+}
+
+[aria-expanded="true"] > .zy-header__chevron {
+	transform: rotate(-90deg);
+}
+
+.zy-header__item--categories {
+	position: relative;
+}
+
+.zy-header__dropdown {
+	position: absolute;
+	top: calc(100% + var(--zy-space-2));
+	left: 0;
+	z-index: 2;
+	min-width: 240px;
+	padding: var(--zy-space-2) 0;
+	border: 1px solid var(--zy-color-rule);
+	border-radius: var(--zy-radius-md);
+	background: var(--zy-color-card);
+	box-shadow: 0 12px 32px rgba(28, 26, 23, .12);
+}
+
+.zy-header__dropdown-link {
+	display: flex;
+	align-items: center;
+	min-height: var(--zy-tap-target);
+	padding: 0 var(--zy-space-4);
+	color: var(--zy-color-ink);
+	font-family: var(--zy-font-text);
+	font-size: .9375rem;
+	text-decoration: none;
+}
+
+.zy-header__dropdown-link:hover {
+	background: var(--zy-color-kraft);
+	color: var(--zy-color-ink);
+}
+
+.zy-header__dropdown-link[aria-current="page"] {
+	font-weight: var(--zy-weight-semibold);
+	box-shadow: inset 3px 0 0 currentColor;
+}
+
+.zy-header__logo {
+	position: relative;
+	grid-row: 1;
+	grid-column: 2;
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--zy-tap-target);
+}
+
+.zy-header__logo-img {
+	display: block;
+	width: auto;
+	height: 24px;
+}
+
+.zy-header__logo-img--light {
+	position: absolute;
+	top: 50%;
+	left: 0;
+	transform: translateY(-50%);
+	opacity: 0;
+}
+
+.zy-header__actions {
+	grid-row: 1;
+	grid-column: 3;
+	justify-self: end;
+	display: flex;
+	align-items: center;
+}
+
+.zy-header__action--desktop {
+	display: none;
+}
+
+.zy-header__icon {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--zy-tap-target);
+	height: var(--zy-tap-target);
+	padding: 0;
+	border: 0;
+	border-radius: var(--zy-radius-pill);
+	background: none;
+	color: inherit;
+	cursor: pointer;
+}
+
+.zy-header__icon:hover {
+	color: inherit;
+	background: rgba(28, 26, 23, .06);
+}
+
+.zy-header__icon .icon {
+	width: 22px;
+	height: 22px;
+	stroke-width: 1.6;
+}
+
+.zy-header__icon[aria-current="page"]::after {
+	position: absolute;
+	right: 12px;
+	bottom: 4px;
+	left: 12px;
+	height: 2px;
+	border-radius: 1px;
+	background: currentColor;
+	content: "";
+}
+
+/* Pastille du panier : masquée (hidden) quand le panier est vide */
+.zy-header__badge {
+	position: absolute;
+	top: 3px;
+	right: 1px;
+	min-width: 18px;
+	height: 18px;
+	padding: 0 5px;
+	border-radius: var(--zy-radius-pill);
+	background: var(--zy-color-ink);
+	color: var(--zy-color-cream);
+	font-family: var(--zy-font-text);
+	font-size: 11px;
+	font-weight: var(--zy-weight-semibold);
+	line-height: 18px;
+	text-align: center;
+}
+
+/* ── Recherche (panneau sous l'en-tête, suggestions : js/modules/search.js) ── */
+
+.zy-search {
+	border-top: 1px solid var(--zy-color-rule);
+	background: var(--zy-color-cream);
+	color: var(--zy-color-ink);
+	padding: var(--zy-space-3) var(--zy-space-4);
+}
+
+.zy-search__form {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: var(--zy-space-1);
+	max-width: 720px;
+	margin: 0 auto;
+}
+
+.zy-search__input {
+	flex: 1;
+	min-width: 0;
+	min-height: var(--zy-tap-target);
+	padding: 0 var(--zy-space-4);
+	border: 1px solid var(--zy-color-text);
+	border-radius: var(--zy-radius-pill);
+	background: var(--zy-color-card);
+	color: var(--zy-color-ink);
+	font-family: var(--zy-font-text);
+	font-size: 1rem;
+}
+
+.zy-search__input::placeholder {
+	color: var(--zy-color-text);
+	opacity: 1;
+}
+
+.zy-search__button {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: var(--zy-tap-target);
+	height: var(--zy-tap-target);
+	padding: 0;
+	border: 0;
+	border-radius: var(--zy-radius-pill);
+	background: none;
+	color: var(--zy-color-ink);
+	cursor: pointer;
+}
+
+.zy-search__button:hover {
+	background: rgba(28, 26, 23, .06);
+}
+
+.zy-search .search-dropdown {
+	top: calc(100% + var(--zy-space-1));
+	right: calc(2 * var(--zy-tap-target) + var(--zy-space-2));
+	border: 1px solid var(--zy-color-rule);
+	border-radius: var(--zy-radius-md);
+	background: var(--zy-color-card);
+	box-shadow: 0 12px 32px rgba(28, 26, 23, .12);
+}
+
+.zy-search .search-dropdown__item {
+	border-bottom-color: var(--zy-color-rule-light);
+}
+
+.zy-search .search-dropdown__link,
+.zy-search .search-dropdown__link:hover,
+.zy-search .search-dropdown__link:focus {
+	color: var(--zy-color-ink);
+	font-family: var(--zy-font-text);
+}
+
+.zy-search .search-dropdown__link:hover,
+.zy-search .search-dropdown__link:focus-visible {
+	background: var(--zy-color-kraft);
+}
+
+.zy-search .search-dropdown__price {
+	color: var(--zy-color-ink);
+	font-family: var(--zy-font-title);
+}
+
+.zy-search .search-dropdown__empty,
+.zy-search .search-dropdown__loading {
+	color: var(--zy-color-text);
+	font-family: var(--zy-font-text);
+}
+
+.zy-search .search-dropdown__all {
+	border-top-color: var(--zy-color-rule);
+}
+
+.zy-search .search-dropdown__all-link,
+.zy-search .search-dropdown__all-link:hover {
+	color: var(--zy-color-ink);
+	font-family: var(--zy-font-text);
+}
+
+.zy-search .search-dropdown__all-link:hover {
+	background: var(--zy-color-kraft);
+}
+
+/* ── Tiroir mobile (<dialog> natif ouvert par showModal) ── */
+
+.zy-drawer {
+	position: fixed;
+	inset: 0 auto 0 0;
+	width: min(86vw, 360px);
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: var(--zy-color-cream);
+	color: var(--zy-color-ink);
+	font-family: var(--zy-font-title);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.zy-drawer[open] {
+	animation: zy-drawer-in .2s ease-out;
+}
+
+.zy-drawer::backdrop {
+	background: rgba(28, 26, 23, .45);
+}
+
+@keyframes zy-drawer-in {
+	from {
+		transform: translateX(-100%);
+	}
+}
+
+body:has(.zy-drawer[open]) {
+	overflow: hidden;
+}
+
+.zy-drawer ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.zy-drawer li {
+	color: inherit;
+}
+
+.zy-drawer__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 56px;
+	padding: 0 var(--zy-space-2) 0 var(--zy-space-5);
+	border-bottom: 1px solid var(--zy-color-rule);
+}
+
+.zy-drawer__title {
+	margin: 0;
+	color: inherit;
+	font-size: .8125rem;
+	font-weight: var(--zy-weight-semibold);
+	letter-spacing: var(--zy-letter-spacing-caps);
+	text-transform: uppercase;
+}
+
+.zy-drawer__close {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--zy-space-2);
+	min-height: var(--zy-tap-target);
+	padding: 0 var(--zy-space-3);
+	border: 0;
+	border-radius: var(--zy-radius-pill);
+	background: none;
+	color: var(--zy-color-ink);
+	font-family: var(--zy-font-text);
+	font-size: .9375rem;
+	cursor: pointer;
+}
+
+.zy-drawer__menu {
+	padding: var(--zy-space-2) 0;
+}
+
+.zy-drawer__link {
+	display: flex;
+	align-items: center;
+	gap: var(--zy-space-3);
+	width: 100%;
+	min-height: 48px;
+	padding: 0 var(--zy-space-5);
+	border: 0;
+	background: none;
+	color: var(--zy-color-ink);
+	font-family: var(--zy-font-title);
+	font-size: .875rem;
+	letter-spacing: var(--zy-letter-spacing-caps);
+	text-align: left;
+	text-decoration: none;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+.zy-drawer__toggle {
+	justify-content: space-between;
+}
+
+.zy-drawer__link:hover,
+.zy-drawer__sub-link:hover {
+	background: var(--zy-color-kraft);
+	color: var(--zy-color-ink);
+}
+
+.zy-drawer__link[aria-current="page"],
+.zy-drawer__sub-link[aria-current="page"] {
+	font-weight: var(--zy-weight-semibold);
+	box-shadow: inset 3px 0 0 currentColor;
+}
+
+.zy-drawer__chevron {
+	width: 14px;
+	height: 14px;
+	transform: rotate(90deg);
+	transition: transform .2s ease;
+}
+
+[aria-expanded="true"] > .zy-drawer__chevron {
+	transform: rotate(-90deg);
+}
+
+.zy-drawer__sub-link {
+	display: flex;
+	align-items: center;
+	min-height: var(--zy-tap-target);
+	padding: 0 var(--zy-space-5) 0 var(--zy-space-7);
+	color: var(--zy-color-ink);
+	font-family: var(--zy-font-text);
+	font-size: .9375rem;
+	text-decoration: none;
+}
+
+.zy-drawer__rule {
+	margin: 0 var(--zy-space-5);
+	border: 0;
+	border-top: 1px solid var(--zy-color-rule);
+	opacity: 1;
+}
+
+.zy-drawer__menu--secondary .zy-drawer__link {
+	font-family: var(--zy-font-text);
+	font-size: .9375rem;
+	letter-spacing: normal;
+	text-transform: none;
+}
+
+.zy-drawer .icon {
+	width: 20px;
+	height: 20px;
+	stroke-width: 1.6;
+}
+
+/* ── Ordinateur (à partir de 992 px) : navigation visible, plus de bouton menu ── */
+
+@media (min-width: 992px) {
+	.zy-header__bar {
+		padding: 0 var(--zy-space-5);
+	}
+
+	.zy-header__menu-button {
+		display: none;
+	}
+
+	.zy-header__nav {
+		display: block;
+		margin-left: calc(-1 * var(--zy-space-3));
+	}
+
+	.zy-header__logo-img {
+		height: 32px;
+	}
+
+	.zy-header__action--desktop {
+		display: block;
+	}
+}
+
+/* ── Variante transparente (bloc Twig header_variant = transparent) : posée sur le haut
+   de la page, texte et logo crème ; fond crème dès le défilement (is-scrolled) ou
+   quand un panneau est ouvert. Activée sur aucune page à ce jour. ── */
+
+.zy-header--overlay {
+	position: fixed;
+	right: 0;
+	left: 0;
+}
+
+.zy-header--overlay:not(.is-scrolled):not(:has([aria-expanded="true"])) {
+	background: transparent;
+	color: var(--zy-color-cream);
+}
+
+.zy-header--overlay:not(.is-scrolled):not(:has([aria-expanded="true"])) .zy-header__logo-img {
+	opacity: 0;
+}
+
+.zy-header--overlay:not(.is-scrolled):not(:has([aria-expanded="true"])) .zy-header__logo-img--light {
+	opacity: 1;
+}
+
+.zy-header--overlay:not(.is-scrolled):not(:has([aria-expanded="true"])) .zy-header__icon:hover {
+	background: rgba(246, 239, 227, .12);
+}
+
+.zy-header--overlay:not(.is-scrolled):not(:has([aria-expanded="true"])) .zy-header__badge {
+	background: var(--zy-color-cream);
+	color: var(--zy-color-ink);
+}
+
+.zy-header--overlay:not(.is-scrolled):not(:has([aria-expanded="true"])) .zy-header__bar :focus-visible {
+	outline: var(--zy-focus-ring-on-dark);
+}
+
+/* ==========================================================
+   PIED DE PAGE (footer/index.html.twig)
+   Noir chaud ; titres crème (15,19:1), liens kraft (12,83:1).
+   ========================================================== */
+
+.zy-footer {
+	padding: var(--zy-space-7) 0 var(--zy-space-5);
+	background: var(--zy-color-ink);
+	color: var(--zy-color-kraft);
+	font-family: var(--zy-font-text);
+}
+
+.zy-footer ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.zy-footer li {
+	color: inherit;
+}
+
+.zy-footer__grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: var(--zy-space-6);
+}
+
+.zy-footer__logo {
+	display: inline-block;
+}
+
+.zy-footer__logo img {
+	display: block;
+	width: auto;
+	height: 112px;
+}
+
+.zy-footer .zy-footer__social {
+	display: flex;
+	gap: var(--zy-space-2);
+	margin-top: var(--zy-space-4);
+}
+
+.zy-footer__social-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--zy-tap-target);
+	height: var(--zy-tap-target);
+	border: 1px solid var(--zy-color-kraft);
+	border-radius: var(--zy-radius-pill);
+	color: var(--zy-color-kraft);
+}
+
+.zy-footer__social-link:hover {
+	background: var(--zy-color-kraft);
+	color: var(--zy-color-ink);
+}
+
+.zy-footer__heading {
+	margin: 0 0 var(--zy-space-3);
+	color: var(--zy-color-cream);
+	font-family: var(--zy-font-title);
+	font-size: .8125rem;
+	font-weight: var(--zy-weight-semibold);
+	letter-spacing: var(--zy-letter-spacing-caps);
+	text-transform: uppercase;
+}
+
+.zy-footer__links a,
+.zy-footer__cookie-button {
+	display: inline-flex;
+	align-items: center;
+	min-width: var(--zy-tap-target);
+	min-height: var(--zy-tap-target);
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--zy-color-kraft);
+	font-family: var(--zy-font-text);
+	font-size: .9375rem;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.zy-footer__links a:hover,
+.zy-footer__cookie-button:hover,
+.zy-footer__copy a:hover {
+	color: var(--zy-color-cream);
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
+.zy-footer__copy {
+	margin: var(--zy-space-6) 0 0;
+	padding-top: var(--zy-space-4);
+	border-top: 1px solid rgba(233, 220, 198, .2);
+	color: var(--zy-color-kraft);
+	font-size: .8125rem;
+}
+
+.zy-footer__copy a {
+	color: inherit;
+}
+
+@media (min-width: 576px) {
+	.zy-footer__grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+
+	.zy-footer__brand {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (min-width: 992px) {
+	.zy-footer__grid {
+		grid-template-columns: 1.4fr repeat(3, 1fr);
+	}
+
+	.zy-footer__brand {
+		grid-column: auto;
+	}
+}
+
+/* ── Focus visible : noir chaud sur fond clair, crème sur noir chaud ── */
+
+.zy-header :focus-visible,
+.zy-drawer :focus-visible {
+	outline: var(--zy-focus-ring);
+	outline-offset: var(--zy-focus-offset);
+}
+
+.zy-footer :focus-visible {
+	outline: var(--zy-focus-ring-on-dark);
+	outline-offset: var(--zy-focus-offset);
+}
+
+/* ── Mouvement réduit ── */
+
+@media (prefers-reduced-motion: reduce) {
+	.zy-header,
+	.zy-header *,
+	.zy-drawer,
+	.zy-drawer *,
+	.zy-drawer::backdrop {
+		transition: none !important;
+		animation: none !important;
+	}
 }

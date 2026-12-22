@@ -4,13 +4,12 @@ namespace App\Storefront;
 
 use App\Repository\CategoryRepository;
 use App\Repository\PageRepository;
-use App\Repository\ProductRepository;
 use App\Repository\SettingRepository;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 /**
- * Fournit les données globales du storefront (header, footer, settings)
+ * Fournit les données globales du storefront (réglages, catégories du menu, pages du pied de page)
  * sous forme de tableaux scalaires, avec cache taggable.
  *
  * Objectifs :
@@ -25,21 +24,34 @@ final class StorefrontGlobalsProvider
     public const TAG_SETTING    = 'storefront.setting';
     public const TAG_PAGES      = 'storefront.pages';
     public const TAG_CATEGORIES = 'storefront.categories';
-    public const TAG_PRODUCTS   = 'storefront.products';
 
     // Clé versionnée : incrémenter la version si la structure change
-    private const CACHE_KEY = 'storefront.globals.v9.objects';
+    private const CACHE_KEY = 'storefront.globals.v10';
 
-    private const MEGA_MENU_PRODUCTS_PER_CATEGORY = 6;
+    /**
+     * Pages liées par le pied de page, chacune affichée seulement si elle existe (décision du 2026-12-22).
+     */
+    public const FOOTER_PAGE_SLUGS = [
+        'livraison-et-retours',
+        'conditions-generales-de-vente',
+        'mentions-legales',
+        'politique-de-confidentialite',
+    ];
 
     public function __construct(
         private readonly SettingRepository $settings,
         private readonly PageRepository $pages,
         private readonly CategoryRepository $categories,
-        private readonly ProductRepository $products,
         private readonly TagAwareCacheInterface $cacheStorefront,
     ) {}
 
+    /**
+     * @return array{
+     *     globalSetting: array<string, mixed>,
+     *     globalCategories: list<array{title: string, slug: string}>,
+     *     globalFooterPageSlugs: list<string>,
+     * }
+     */
     public function getGlobals(): array
     {
         return $this->cacheStorefront->get(self::CACHE_KEY, function (ItemInterface $item): array {
@@ -50,40 +62,12 @@ final class StorefrontGlobalsProvider
                 self::TAG_SETTING,
                 self::TAG_PAGES,
                 self::TAG_CATEGORIES,
-                self::TAG_PRODUCTS,
             ]);
 
-            $megaCategories = $this->categories->findMegaCategoriesForLayout();
-            $categoryIds = array_map(
-                static fn(\App\Entity\Category $c): int => (int) $c->getId(),
-                $megaCategories
-            );
-            $categoryIds = array_values(array_filter($categoryIds, static fn(int $id) => $id > 0));
-
-            $productsRows = $this->products->findByCategoriesForLayout($categoryIds);
-
-            // Regroupement + limite par catégorie côté PHP (simple et robuste)
-            $productsByCategory = [];
-            foreach ($productsRows as $row) {
-                $catId = (int) $row['category_id'];
-
-                if (!isset($productsByCategory[$catId])) {
-                    $productsByCategory[$catId] = [];
-                }
-
-                if (\count($productsByCategory[$catId]) >= self::MEGA_MENU_PRODUCTS_PER_CATEGORY) {
-                    continue;
-                }
-
-                $productsByCategory[$catId][] = $row;
-            }
-
             return [
-                'globalSetting'        => $this->settings->findOneForLayout() ?? $this->defaultSetting(),
-                'globalHeaderPages'    => $this->pages->findHeaderPagesForLayout(),
-                'globalFooterPages'    => $this->pages->findFooterPagesForLayout(),
-                'globalMegaCategories' => $megaCategories,
-                'globalMegaProducts'   => $productsByCategory,
+                'globalSetting'         => $this->settings->findOneForLayout() ?? $this->defaultSetting(),
+                'globalCategories'      => $this->categories->findForLayout(),
+                'globalFooterPageSlugs' => $this->pages->findExistingSlugs(self::FOOTER_PAGE_SLUGS),
             ];
         });
     }
@@ -131,11 +115,6 @@ final class StorefrontGlobalsProvider
     public function invalidateCategories(): void
     {
         $this->cacheStorefront->invalidateTags([self::TAG_CATEGORIES]);
-    }
-
-    public function invalidateProducts(): void
-    {
-        $this->cacheStorefront->invalidateTags([self::TAG_PRODUCTS]);
     }
 
     public function invalidateAll(): void
