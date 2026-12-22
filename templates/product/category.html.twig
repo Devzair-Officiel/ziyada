@@ -3,7 +3,10 @@
 {# Titre unique par page (« … — page 2 | Ziyada ») : SeoResolver::forCategory #}
 {% block title %}{{ seo.title }}{% endblock %}
 
+{% block body_class %}zy-page-cream{% endblock %}
+
 {% block stylesheets %}
+	{# Image de la 1re carte (LCP) : préchargée, et fetchpriority="high" sur la carte (_product_card, position 0) #}
 	{% set _catCover = pagination.items|length > 0 ? pagination.items|first.coverFilename : null %}
 	{% if _catCover %}
 		<link rel="preload" as="image" href="/assets/images/products/{{ _catCover|split('.')|slice(0, -1)|join('.') }}-thumb.webp" fetchpriority="high">
@@ -11,39 +14,55 @@
 {% endblock %}
 
 {% block body %}
+	<div class="category-page zy-category">
+		<section class="container zy-category__head" aria-labelledby="category-title">
+			<nav class="zy-breadcrumb" aria-label="Fil d'Ariane">
+				<ol class="zy-breadcrumb__list">
+					<li class="zy-breadcrumb__item">
+						<a href="{{ path('app_home') }}" class="zy-breadcrumb__link">Accueil</a>
+					</li>
+					<li class="zy-breadcrumb__item">
+						{% if pagination.page > 1 %}
+							<a href="{{ path('app_category', {slug: category.slug}) }}" class="zy-breadcrumb__link">{{ category.title }}</a>
+						{% else %}
+							<span aria-current="page">{{ category.title }}</span>
+						{% endif %}
+					</li>
+				</ol>
+			</nav>
 
-    {% include 'page_head/index.html.twig' with {
-        page_name: category.title,
-        breadcrumbs: [
-            {
-				label: category.title
-			}
-        ]
-    } %}
+			<h1 id="category-title" class="zy-category__title">{{ category.title }}</h1>
 
-
-	<div class="category-page">
-		<section class="container my-5" aria-labelledby="category-title">
-			<div class="row justify-content-center">
-				<div class="col-lg-10 col-xl-8 text-center mb-4">
-					<h1 id="category-title">{{ category.title }}</h1>
-
-					{# Intro et description : page 1 seulement, pour ne pas dupliquer le texte sur les pages suivantes #}
-					{% if pagination.page == 1 %}
-						{{ category.intro|normalize_editor_html|raw }}
-					{% endif %}
+			{# Intro et description : page 1 seulement, pour ne pas dupliquer le texte sur les pages suivantes #}
+			{% if pagination.page == 1 and category.intro %}
+				<div class="zy-category__intro zy-richtext">
+					{{ category.intro|normalize_editor_html|raw }}
 				</div>
-			</div>
+			{% endif %}
 
-			<div class="row shop_container">
-				{% for product in pagination.items %}
-					{% include "product/display_product.html.twig" %}
-				{% else %}
-					<div class="col-12">
-						<p class="text-center">Aucun produit disponible dans cette catégorie pour le moment.</p>
-					</div>
-				{% endfor %}
-			</div>
+			{% if pagination.total > 0 %}
+				<p class="zy-category__count">{{ pagination.total }} produit{{ pagination.total > 1 ? 's' }}</p>
+			{% endif %}
+		</section>
+
+		<section class="container zy-category__products" aria-label="Produits">
+			{% if pagination.items|length > 0 %}
+				{% set _wishlistIds = wishlist_product_ids() %}
+				<ul class="zy-grid" role="list">
+					{% for product in pagination.items %}
+						<li class="zy-grid__item">
+							{% include 'components/_product_card.html.twig' with {
+								product: product,
+								position: loop.index0,
+								heading_level: 2,
+								wishlist_ids: _wishlistIds
+							} only %}
+						</li>
+					{% endfor %}
+				</ul>
+			{% else %}
+				<p class="zy-category__empty">Aucun produit disponible dans cette catégorie pour le moment.</p>
+			{% endif %}
 
 			{% include 'components/_pagination.html.twig' with {
 				pagination: pagination,
@@ -52,17 +71,10 @@
 			} only %}
 		</section>
 
-		{% if pagination.page == 1 %}
-		<section class="container pb-5" aria-labelledby="category-seo-title">
-			<div class="row justify-content-center">
-				<div class="col-lg-10 col-xl-8">
-					<h2 id="category-seo-title" class="text-center mb-4">
-						Acheter du miel naturel en ligne
-					</h2>     
-                    {{ category.description|normalize_editor_html|raw }}
-				</div>
-			</div>
-		</section>
+		{% if pagination.page == 1 and category.description %}
+			<section class="container zy-category__description zy-richtext">
+				{{ category.description|normalize_editor_html|raw }}
+			</section>
 		{% endif %}
 	</div>
 {% endblock %}

@@ -21,6 +21,14 @@ function getWishlistAction(pathname) {
 
 
 async function onDocumentClick(event) {
+  // Cœur des cartes produit (components/_product_card) : bouton bascule aria-pressed
+  const toggle = event.target.closest("button.add-to-wishlist[data-product-id]");
+  if (toggle) {
+    event.preventDefault();
+    await toggleWishlistButton(toggle);
+    return;
+  }
+
   const link = event.target.closest("a");
   if (!link || !isWishlistLink(link)) return;
 
@@ -39,6 +47,27 @@ async function onDocumentClick(event) {
   await manageWishlistRequest({ url, action });
 }
 
+async function toggleWishlistButton(button) {
+  const id = Number(button.dataset.productId);
+  if (!Number.isInteger(id) || id <= 0 || button.getAttribute("aria-busy") === "true") return;
+
+  const isPressed = button.getAttribute("aria-pressed") === "true";
+  const action = isPressed ? "remove" : "add";
+  const url = new URL(`/wishlist/${action}/${id}`, window.location.origin);
+
+  // Double clic : une seule requête à la fois par bouton
+  button.setAttribute("aria-busy", "true");
+  try {
+    const wishlist = await manageWishlistRequest({ url, action });
+    if (Array.isArray(wishlist)) {
+      const inWishlist = wishlist.some((product) => Number(product?.id) === id);
+      button.setAttribute("aria-pressed", inWishlist ? "true" : "false");
+    }
+  } finally {
+    button.removeAttribute("aria-busy");
+  }
+}
+
 async function manageWishlistRequest({ url, action }) {
   const method = action === "add" ? "POST" : "DELETE";
 
@@ -46,24 +75,26 @@ async function manageWishlistRequest({ url, action }) {
   try {
     wishlist = await fetchJson(url.toString(), { method });
   } catch (e) {
+    // Visiteur non connecté : le contrôleur répond 403 { message: "Non connecté" }
+    if (e?.status === 403) {
+      window.location.href = "/login";
+      return null;
+    }
     addFlashMessage(e?.message || "Erreur favoris", "danger");
-    return;
-  }
-
-  if (wishlist?.message === "Non connecté") {
-    window.location.href = "/login";
-    return;
+    return null;
   }
 
   if (!Array.isArray(wishlist)) {
     addFlashMessage("Réponse favoris inattendue", "danger");
-    return;
+    return null;
   }
 
   if (action === "add") addFlashMessage("Ajouté aux favoris !");
   if (action === "remove") addFlashMessage("Supprimé des favoris !");
 
   displayWishlist(wishlist);
+
+  return wishlist;
 }
 
 export function displayWishlist(wishlist = []) {

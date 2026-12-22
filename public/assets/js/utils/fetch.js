@@ -41,7 +41,9 @@ export async function fetchJson(input, options = {}) {
             (data && (data.error || data.message)) ||
             `HTTP ${response.status} ${response.statusText}`;
 
-        throw new Error(message);
+        const error = new Error(message);
+        error.status = response.status;
+        throw error;
     }
 
     return data;

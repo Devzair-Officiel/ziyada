@@ -126,7 +126,7 @@ final class ProductPageTest extends AdminWebTestCase
 
         $crawler = $this->client->request('GET', '/categorie/huiles');
         self::assertResponseIsSuccessful();
-        self::assertSame('Savon saponifié à froid.', trim($crawler->filter('.nide-card__tasting')->first()->text()));
+        self::assertSame('Savon saponifié à froid.', trim($crawler->filter('.zy-card__accroche')->first()->text()));
     }
 
     /** @param (callable(Product): void)|null $configure */

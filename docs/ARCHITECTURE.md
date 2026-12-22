@@ -30,7 +30,7 @@ Navigateur ──HTTPS──> FrankenPHP/Caddy ──> Symfony (php)
 | `Seo/` | `SeoResolver` (title, meta, Open Graph, JSON-LD), `SeoPayload`, `IndexabilityPolicy` |
 | `Pagination/` | `Pagination` : une page d'une liste paginée (éléments, numéro, total, liens) ; page catégorie : 16 produits par page, `?page=N`, rendue par `templates/components/_pagination.html.twig` |
 | `Storefront/` | `StorefrontGlobalsProvider` : données communes du layout, mises en cache |
-| `Twig/` | Extensions Twig (globals du storefront, contenu éditorial, notes des produits) |
+| `Twig/` | Extensions Twig (globals du storefront, contenu éditorial, notes des produits, identifiants des favoris du client pour les cartes : `wishlist_product_ids()`, vidé entre deux requêtes du worker) |
 | `Entity/`, `Repository/`, `Enum/` | Modèle de données (Doctrine), requêtes, états métier |
 | `Message/`, `MessageHandler/` | Tâches asynchrones (e-mails transactionnels, notifications admin, alertes) |
 | `EventListener/`, `EventSubscriber/` | Réactions aux événements (stock, médias, expédition, audit, panier, canonical) |
@@ -38,7 +38,7 @@ Navigateur ──HTTPS──> FrankenPHP/Caddy ──> Symfony (php)
 | `Command/` | Commandes console (stock, suivi Colissimo, images, création d'utilisateur) |
 | `Form/`, `Dto/`, `Trait/` | Formulaires, objets d'entrée validés, comportements partagés |
 
-Templates : `templates/` (layout `base.html.twig`, `header/`, `footer/`, `home/`, `product/`, `cart/`, `checkout/`, `account/`, `blog/`, `faq/`, `emails/`, `invoice/pdf.html.twig`, `admin/`…). Assets statiques : `public/assets/` (css, js, images, polices, owlcarousel, bootstrap). Favicons : `public/favicon/`.
+Templates : `templates/` (layout `base.html.twig`, `header/`, `footer/`, `home/`, `product/`, `cart/`, `checkout/`, `account/`, `blog/`, `faq/`, `emails/`, `invoice/pdf.html.twig`, `admin/`…) ; composants réutilisables dans `components/` (dont `_product_card.html.twig`, la carte produit de la vitrine, et `_pagination.html.twig`). Bloc `body_class` du layout : classe posée sur `<body>` par une page (`zy-page-cream` pour le fond crème de la page catégorie). Assets statiques : `public/assets/` (css, js, images, polices, owlcarousel, bootstrap). Favicons : `public/favicon/`.
 
 ## 3. Modèle de données
 
