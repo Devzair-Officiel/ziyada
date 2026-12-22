@@ -12,7 +12,8 @@ use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Site indexable (SITE_INDEXABLE=true, comme la prod publique) : le sitemap et le canonical de la
- * page catégorie suivent la route app_category, en /categorie/{slug} sur APP_BASE_URL.
+ * page catégorie suivent la route app_category, en /categorie/{slug} sur APP_BASE_URL ; robots.txt
+ * bloque les routes JSON du panier visées par le « + » des cartes.
  *
  * Les variables sont posées avant le démarrage du noyau et restaurées ensuite ; les hôtes de
  * confiance, statiques dans Request, sont remis à zéro pour les tests suivants.
@@ -82,6 +83,16 @@ final class CategorySeoIndexableTest extends AdminWebTestCase
         self::assertStringContainsString('<loc>https://ziyada.fr/categorie/huiles</loc>', $xml);
         self::assertStringNotContainsString('/categorie/savons', $xml, 'Catégorie en noindex absente du sitemap.');
         self::assertStringNotContainsString('/category/', $xml);
+    }
+
+    public function testRobotsTxtBlocksCartJsonRoutesButNotTheCartPage(): void
+    {
+        $this->client->request('GET', '/robots.txt');
+
+        self::assertResponseIsSuccessful();
+        $lines = explode("\n", (string) $this->client->getResponse()->getContent());
+        self::assertContains('Disallow: /cart/', $lines, 'Routes JSON du panier (lien « + » des cartes) bloquées.');
+        self::assertNotContains('Disallow: /cart', $lines, 'La page HTML /cart reste accessible.');
     }
 
     private function createCategory(string $title, string $slug, bool $noindex = false): Category

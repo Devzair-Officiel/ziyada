@@ -149,6 +149,8 @@ final class SitemapController extends AbstractController
         // wishlist, account, checkout, reset-password), la désindexation passe uniquement par la
         // meta robots — le crawler doit pouvoir accéder à la page pour lire la directive. Sinon
         // on obtient l'état "Indexed, though blocked by robots.txt" dans Search Console.
+        // `Disallow: /cart/` ne vise que les routes JSON du panier (add, remove, get) : la page
+        // HTML `/cart` (sans barre finale) reste accessible aux robots.
         $content = <<<TXT
         User-agent: *
         Allow: /
@@ -160,6 +162,7 @@ final class SitemapController extends AbstractController
         Disallow: /api/
         Disallow: /product/get/
         Disallow: /product/search
+        Disallow: /cart/
         Disallow: /webhooks/
         Disallow: /stripe/
         Disallow: /verify/
