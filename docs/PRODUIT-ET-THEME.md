@@ -78,7 +78,21 @@ Règles de contraste (WCAG AA : 4,5:1 pour le texte courant ; rapports calculés
 
 - **Josefin Sans** 300, 400 et 600 : titres, navigation, prix, capitales espacées.
 - **Jost** 400, 500 et 600 : texte.
-- Contraintes techniques : **2 familles maximum**, fichiers `woff2` **hébergés sur le site** (performance et vie privée), `font-display: swap`, uniquement les graisses ci-dessus. Le dossier `public/assets/fonts/` pèse environ 7 Mo : à auditer et alléger (phase 2).
+- Contraintes techniques : **2 familles maximum**, fichiers `woff2` **hébergés sur le site** (performance et vie privée), `font-display: swap`, uniquement les graisses ci-dessus.
+- En place depuis la 2.1 (2026-12-22) : 6 fichiers `woff2` du jeu latin dans `public/assets/fonts/` (67 264 octets, @fontsource 5.2.5, licence `OFL.txt`), déclarés avec les variables `--zy-*` dans `public/assets/css/theme.css` ; Jost 400 et Josefin Sans 400 préchargés (`templates/components/_font_preload.html.twig`).
+
+### Logo
+
+Source : un PNG noir sur fond transparent de 1774 × 887 px (ornement, mot ZIYADA, filet), **pas de SVG** à ce jour (à demander). Fichiers du site dans `public/assets/images/brand/`, simples recadrages et réductions de la source, sans retouche ni redessin :
+
+| Fichier | Contenu | Dimensions | Usage |
+|---|---|---|---|
+| `ziyada-logo-compact-noir.webp` | Mot ZIYADA seul | 381 × 96 | En-tête (32 px de haut sur ordinateur, 24 px sur mobile) |
+| `ziyada-logo-compact-creme.webp` | Mot ZIYADA seul, crème `#F6EFE3` | 381 × 96 | En-tête transparent sur le haut de l'accueil |
+| `ziyada-logo-complet-creme.webp` | Ornement, mot et filet, crème | 415 × 224 | Pied de page (112 px de haut) |
+| `ziyada-logo-complet-noir.png` | Ornement, mot et filet | 1172 × 632 | Référence ; future facture PDF (raster, aucun SVG fourni) |
+
+La version crème garde la transparence de la source et remplace seulement la couleur.
 
 ### Composants et gabarits (phase 2)
 
