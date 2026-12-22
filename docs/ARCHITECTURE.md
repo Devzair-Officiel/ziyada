@@ -28,6 +28,7 @@ Navigateur ──HTTPS──> FrankenPHP/Caddy ──> Symfony (php)
 | `Controller/Security/` | Connexion Google (OAuth) |
 | `Service/` | Logique métier : `CartService`, `StockAllocator`, `RefundService`, `StripeService`, `PaymentConfigResolver`, `CompareService`, `WishlistService`, `MediaFileManager`, `EditorHtmlNormalizer` ; sous-dossiers `Carrier/` (Colissimo) et `Invoice/` |
 | `Seo/` | `SeoResolver` (title, meta, Open Graph, JSON-LD), `SeoPayload`, `IndexabilityPolicy` |
+| `Pagination/` | `Pagination` : une page d'une liste paginée (éléments, numéro, total, liens) ; page catégorie : 16 produits par page, `?page=N`, rendue par `templates/components/_pagination.html.twig` |
 | `Storefront/` | `StorefrontGlobalsProvider` : données communes du layout, mises en cache |
 | `Twig/` | Extensions Twig (globals du storefront, contenu éditorial, notes des produits) |
 | `Entity/`, `Repository/`, `Enum/` | Modèle de données (Doctrine), requêtes, états métier |
