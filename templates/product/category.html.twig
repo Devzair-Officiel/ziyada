@@ -1,11 +1,10 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}
-	{{ category.title }} | {{ globalSetting.website_name }}
-{% endblock %}
+{# Titre unique par page (« … — page 2 | Ziyada ») : SeoResolver::forCategory #}
+{% block title %}{{ seo.title }}{% endblock %}
 
 {% block stylesheets %}
-	{% set _catCover = products|length > 0 ? products[0].coverFilename : null %}
+	{% set _catCover = pagination.items|length > 0 ? pagination.items|first.coverFilename : null %}
 	{% if _catCover %}
 		<link rel="preload" as="image" href="/assets/images/products/{{ _catCover|split('.')|slice(0, -1)|join('.') }}-thumb.webp" fetchpriority="high">
 	{% endif %}
@@ -29,12 +28,15 @@
 				<div class="col-lg-10 col-xl-8 text-center mb-4">
 					<h1 id="category-title">{{ category.title }}</h1>
 
-                    {{ category.intro|normalize_editor_html|raw}}
+					{# Intro et description : page 1 seulement, pour ne pas dupliquer le texte sur les pages suivantes #}
+					{% if pagination.page == 1 %}
+						{{ category.intro|normalize_editor_html|raw }}
+					{% endif %}
 				</div>
 			</div>
 
 			<div class="row shop_container">
-				{% for product in products %}
+				{% for product in pagination.items %}
 					{% include "product/display_product.html.twig" %}
 				{% else %}
 					<div class="col-12">
@@ -42,8 +44,15 @@
 					</div>
 				{% endfor %}
 			</div>
+
+			{% include 'components/_pagination.html.twig' with {
+				pagination: pagination,
+				route: 'app_category',
+				route_params: {slug: category.slug}
+			} only %}
 		</section>
 
+		{% if pagination.page == 1 %}
 		<section class="container pb-5" aria-labelledby="category-seo-title">
 			<div class="row justify-content-center">
 				<div class="col-lg-10 col-xl-8">
@@ -54,5 +63,6 @@
 				</div>
 			</div>
 		</section>
+		{% endif %}
 	</div>
 {% endblock %}

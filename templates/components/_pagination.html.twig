@@ -1,0 +1,55 @@
+{#
+	Navigation entre les pages d'une liste (App\Pagination\Pagination).
+
+	Paramètres :
+	- pagination   : l'objet Pagination ;
+	- route        : la route de la liste ;
+	- route_params : ses paramètres, sans « page » (facultatif).
+
+	La page 1 n'a pas de paramètre (?page=1 redirige vers elle) ; les suivantes
+	ont ?page=N. Rien n'est affiché s'il n'y a qu'une page. Sans JavaScript.
+#}
+{% if pagination.pageCount > 1 %}
+	{% set route_params = route_params|default({}) %}
+
+	<nav class="zy-pagination" aria-label="Pagination">
+		<ul class="zy-pagination__list">
+			{# Flèche inactive et « … » : masquées aux lecteurs d'écran, élément de liste compris #}
+			<li{% if not pagination.hasPrevious %} aria-hidden="true"{% endif %}>
+				{% if pagination.hasPrevious %}
+					<a class="zy-pagination__item zy-pagination__arrow" href="{{ path(route, pagination.previous > 1 ? route_params|merge({page: pagination.previous}) : route_params) }}" rel="prev" aria-label="Page précédente">
+						<span aria-hidden="true">‹</span>
+					</a>
+				{% else %}
+					<span class="zy-pagination__item zy-pagination__arrow is-disabled">‹</span>
+				{% endif %}
+			</li>
+
+			{% for link in pagination.links %}
+				<li{% if link is null %} aria-hidden="true"{% endif %}>
+					{% if link is null %}
+						<span class="zy-pagination__gap">…</span>
+					{% elseif link == pagination.page %}
+						<a class="zy-pagination__item is-current" href="{{ path(route, link > 1 ? route_params|merge({page: link}) : route_params) }}" aria-current="page">
+							<span class="visually-hidden">Page </span>{{ link }}
+						</a>
+					{% else %}
+						<a class="zy-pagination__item" href="{{ path(route, link > 1 ? route_params|merge({page: link}) : route_params) }}">
+							<span class="visually-hidden">Page </span>{{ link }}
+						</a>
+					{% endif %}
+				</li>
+			{% endfor %}
+
+			<li{% if not pagination.hasNext %} aria-hidden="true"{% endif %}>
+				{% if pagination.hasNext %}
+					<a class="zy-pagination__item zy-pagination__arrow" href="{{ path(route, route_params|merge({page: pagination.next})) }}" rel="next" aria-label="Page suivante">
+						<span aria-hidden="true">›</span>
+					</a>
+				{% else %}
+					<span class="zy-pagination__item zy-pagination__arrow is-disabled">›</span>
+				{% endif %}
+			</li>
+		</ul>
+	</nav>
+{% endif %}

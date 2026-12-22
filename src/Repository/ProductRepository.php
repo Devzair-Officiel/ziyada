@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\Category;
 use App\Entity\Product;
+use App\Pagination\Pagination;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -13,6 +16,9 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class ProductRepository extends ServiceEntityRepository
 {
+    /** Nombre de produits par page du catalogue (catégories, puis accueil). */
+    public const CATALOG_PAGE_SIZE = 16;
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Product::class);
@@ -36,19 +42,39 @@ class ProductRepository extends ServiceEntityRepository
     }
 
     /**
-     * Produits d'une catégorie avec médias pré-chargés.
-     * Remplace getByCategories() sans eager loading.
+     * Une page des produits d'une catégorie, médias pré-chargés.
+     *
+     * Ordre stable par id : une page donnée montre toujours les mêmes produits,
+     * sans doublon ni oubli d'une page à l'autre. Hors limites, la page est
+     * renvoyée vide sans charger de produits (le contrôleur répond 404).
+     *
+     * @return Pagination<Product>
      */
-    public function getByCategories(int $categoryId): array
+    public function findCategoryPage(Category $category, int $page, int $perPage = self::CATALOG_PAGE_SIZE): Pagination
     {
-        return $this->createQueryBuilder('p')
+        $query = $this->createQueryBuilder('p')
             ->innerJoin('p.categories', 'c')
             ->leftJoin('p.medias', 'm')->addSelect('m')
-            ->where('c.id = :category')
-            ->setParameter('category', $categoryId)
+            ->where('c = :category')
+            ->setParameter('category', $category)
             ->orderBy('p.id', 'ASC')
-            ->getQuery()
-            ->getResult();
+            ->setFirstResult(($page - 1) * $perPage)
+            ->setMaxResults($perPage)
+            ->getQuery();
+
+        // fetchJoinCollection : la limite porte sur les produits, pas sur les lignes produit × média.
+        $paginator = new Paginator($query, fetchJoinCollection: true);
+        $total = \count($paginator);
+
+        $emptyPage = new Pagination([], $page, $perPage, $total);
+        if ($emptyPage->isOutOfRange()) {
+            return $emptyPage;
+        }
+
+        /** @var list<Product> $items */
+        $items = iterator_to_array($paginator, false);
+
+        return new Pagination($items, $page, $perPage, $total);
     }
 
     /**
