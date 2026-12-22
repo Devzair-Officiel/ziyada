@@ -1,0 +1,116 @@
+/* ==========================================================
+   ZIYADA — socle du thème (charte validée le 2026-12-21)
+   - Polices hébergées sur le site : Josefin Sans (titres, navigation,
+     prix, capitales espacées) et Jost (texte), jeu latin, woff2.
+   - Variables --zy-* : seule source des couleurs et polices de la charte.
+   Chargé après style.refactor.css et responsive.css : les composants
+   neufs (préfixe zy-) l'emportent à spécificité égale.
+   Référence : docs/PRODUIT-ET-THEME.md, section 3.
+   ========================================================== */
+
+/* ── Polices (licence : ../fonts/OFL.txt) ── */
+
+@font-face {
+	font-family: 'Josefin Sans';
+	font-style: normal;
+	font-weight: 300;
+	font-display: swap;
+	src: url('../fonts/josefin-sans-latin-300-normal.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: 'Josefin Sans';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../fonts/josefin-sans-latin-400-normal.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: 'Josefin Sans';
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url('../fonts/josefin-sans-latin-600-normal.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: 'Jost';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../fonts/jost-latin-400-normal.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: 'Jost';
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url('../fonts/jost-latin-500-normal.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: 'Jost';
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url('../fonts/jost-latin-600-normal.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ── Variables de design ── */
+
+:root {
+	/* Couleurs (palette validée ; contrastes : docs/PRODUIT-ET-THEME.md) */
+	--zy-color-cream: #F6EFE3;       /* fond de page */
+	--zy-color-kraft: #E9DCC6;       /* fond de sections : pas de texte gris chaud dessus (4,43:1) */
+	--zy-color-card: #FBF8F1;        /* fond de carte */
+	--zy-color-ink: #1C1A17;         /* noir chaud : texte fort, bouton principal */
+	--zy-color-text: #6B6256;        /* gris chaud : texte courant sur crème ou carte, jamais sur noir chaud (2,90:1) */
+	--zy-color-rule: #D8CBB2;        /* filet */
+	--zy-color-rule-light: #E3D6BD;  /* filet clair */
+	--zy-color-gold: #B58E3C;        /* décoration seulement, jamais pour du texte */
+	--zy-color-gold-light: #D9B96B;  /* décoration seulement, jamais pour du texte */
+
+	/* Bouton principal : noir chaud, texte crème (15,19:1) */
+	--zy-button-bg: var(--zy-color-ink);
+	--zy-button-fg: var(--zy-color-cream);
+
+	/* Focus visible : contour noir chaud sur fond clair (15,19:1), crème sur fond sombre */
+	--zy-focus-ring: 2px solid var(--zy-color-ink);
+	--zy-focus-ring-on-dark: 2px solid var(--zy-color-cream);
+	--zy-focus-offset: 2px;
+
+	/* Polices */
+	--zy-font-title: 'Josefin Sans', 'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--zy-font-text: 'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--zy-weight-light: 300;     /* Josefin Sans */
+	--zy-weight-regular: 400;   /* Josefin Sans et Jost */
+	--zy-weight-medium: 500;    /* Jost */
+	--zy-weight-semibold: 600;  /* Josefin Sans et Jost */
+	--zy-letter-spacing-caps: .12em; /* capitales espacées */
+
+	/* Espacements (pas de 4 px) */
+	--zy-space-1: .25rem;
+	--zy-space-2: .5rem;
+	--zy-space-3: .75rem;
+	--zy-space-4: 1rem;
+	--zy-space-5: 1.5rem;
+	--zy-space-6: 2rem;
+	--zy-space-7: 3rem;
+	--zy-space-8: 4rem;
+
+	/* Rayons */
+	--zy-radius-sm: 4px;
+	--zy-radius-md: 8px;
+	--zy-radius-pill: 999px;
+
+	/* Cible tactile minimale (WCAG 2.5.5 : 44 px) */
+	--zy-tap-target: 44px;
+}
