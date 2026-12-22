@@ -87,7 +87,7 @@ Colissimo (`Service/Carrier/ColissimoClient`) : génération d'étiquettes (domi
 
 ## 7. Cache et performance
 
-- **Globals du storefront** (`globalSetting`, `globalHeaderPages`, `globalFooterPages`, `globalMegaCategories`) : fournis par `StorefrontGlobalsProvider`, cache **taggé**, clés versionnées, invalidation automatique par `StorefrontGlobalsCacheInvalidationListener`. Aucune donnée publique en session, aucune entité Doctrine en cache.
+- **Globals du storefront** (`globalSetting`, `globalCategories`, `globalFooterPageSlugs`) : fournis par `StorefrontGlobalsProvider`, cache **taggé**, clés versionnées, invalidation automatique par `StorefrontGlobalsCacheInvalidationListener`. Aucune donnée publique en session, aucune entité Doctrine en cache.
 - Images : variantes générées (`app:regenerate-image-variants`, `app:optimize-images`), nettoyage des orphelines (`app:clean-orphan-images`), en-têtes de cache longs sur les assets statiques dans le Caddyfile.
 
 ## 8. Sécurité en place
