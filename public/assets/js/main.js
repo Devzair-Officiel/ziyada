@@ -3,6 +3,7 @@ import { displayWishlist, initWishlist } from "./modules/wishlist.js";
 import { initCart, displayCart, updateHeaderCart } from "./modules/cart.js";
 import { initSearch } from "./modules/search.js";
 import { initHeader } from "./modules/header.js";
+import { initMiniCart } from "./modules/mini-cart.js";
 import { initCookieConsent, reopenCookieConsent } from "./modules/cookie-consent.js";
 
 function safeJsonParse(value, fallback = null) {
@@ -19,6 +20,7 @@ window.reopenCookieConsent = reopenCookieConsent;
 
 // En-tête utilisable dès l'analyse du document (module différé), sans attendre les images
 initHeader();
+initMiniCart();
 
 window.addEventListener("load", async () => {
   initCart();

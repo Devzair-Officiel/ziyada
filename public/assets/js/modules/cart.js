@@ -100,7 +100,8 @@ async function onDocumentClick(event) {
     await handleCartRequest(url);
 }
 
-async function handleCartRequest(url) {
+/** Appelle une route /cart/add|remove (URL), affiche le message et met à jour le panier affiché */
+export async function handleCartRequest(url) {
     let cart;
     try {
         cart = await fetchJson(url.toString());
@@ -147,7 +148,10 @@ export function displayCart(cart) {
     setText(".cart_total_amount", formatPrice((cart.sub_total ?? 0) / 100));
 }
 
-/** Met à jour la pastille et le libellé du lien panier de l'en-tête */
+/**
+ * Met à jour la pastille et le libellé du lien panier de l'en-tête, puis émet
+ * « zy:cart-updated » (detail : le panier) pour le mini-panier (modules/mini-cart.js).
+ */
 export async function updateHeaderCart(cart = null) {
     if (!cart) {
         try {
@@ -166,6 +170,8 @@ export async function updateHeaderCart(cart = null) {
         badge.textContent = count > 99 ? "99+" : String(count);
         badge.hidden = count <= 0;
     });
+
+    document.dispatchEvent(new CustomEvent("zy:cart-updated", { detail: cart }));
 }
 
 // ── Utilitaire local ──────────────────────────────────────────────────────────

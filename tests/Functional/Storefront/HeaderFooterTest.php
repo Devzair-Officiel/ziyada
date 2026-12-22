@@ -15,7 +15,8 @@ use Symfony\Component\DomCrawler\Crawler;
 /**
  * En-tête et pied de page du storefront (phase 2.1) : catégories par ordre de création, liens
  * /page/{slug} du pied de page affichés seulement si la page existe (cache taggé « pages », invalidé
- * par l'admin), lien d'évitement vers <main id="contenu">, aria-current.
+ * par l'admin), lien d'évitement vers <main id="contenu">, aria-current, mini-panier (balisage ;
+ * comportement vérifié en navigateur).
  *
  * Base SQLite et client de AdminWebTestCase, réutilisés hors de l'admin ; Setting de base créé par
  * app:setting:init, comme sur une base neuve. Le cache du storefront n'est jamais vidé à la main.
@@ -122,6 +123,34 @@ final class HeaderFooterTest extends AdminWebTestCase
         self::assertCount(1, $crawler->filter('header.zy-header [data-zy-cart-count][hidden]'));
     }
 
+    public function testMiniCartPanelIsRenderedHiddenUnderTheCartLink(): void
+    {
+        $crawler = $this->client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+        $minicart = $crawler->filter('header.zy-header li[data-zy-minicart]');
+        self::assertCount(1, $minicart);
+        // L'icône reste un lien vers /cart (tactile, sans JS) ; le panneau suit le lien (ordre de tabulation).
+        self::assertSame('/cart', $minicart->filter('a[data-zy-cart-link]')->attr('href'));
+        self::assertCount(1, $minicart->filter('a[data-zy-cart-link] + #zy-minicart[role="region"][aria-label="Aperçu du panier"][hidden]'));
+        self::assertSame(['Sous-total HT', 'TVA', 'Sous-total TTC'], $this->texts($minicart, '.zy-minicart__totals dt'));
+        self::assertSame(
+            ['/cart' => 'Voir le panier', '/checkout' => 'Paiement'],
+            $this->links($minicart, '.zy-minicart__buttons a'),
+        );
+        self::assertSame(['/' => "Retour à l'accueil"], $this->links($minicart, '[data-zy-minicart-empty][hidden] a'));
+        self::assertSame(['Votre panier est vide'], $this->texts($minicart, '[data-zy-minicart-empty] p'));
+    }
+
+    public function testMiniCartIsAbsentOnTheCartPage(): void
+    {
+        $crawler = $this->client->request('GET', '/cart');
+
+        self::assertResponseIsSuccessful();
+        self::assertCount(0, $crawler->filter('[data-zy-minicart], #zy-minicart'));
+        self::assertCount(1, $crawler->filter('header.zy-header a[data-zy-cart-link][href="/cart"][aria-current="page"]'));
+    }
+
     public function testCurrentPageIsMarkedInHeaderAndDrawer(): void
     {
         $crawler = $this->client->request('GET', '/faq');
@@ -174,8 +203,14 @@ final class HeaderFooterTest extends AdminWebTestCase
         $crawler = $this->client->request('GET', '/');
         self::assertResponseIsSuccessful();
 
+        return $this->links($crawler, 'footer.zy-footer a[href^="/page/"]');
+    }
+
+    /** @return array<string, string> href => texte */
+    private function links(Crawler $crawler, string $selector): array
+    {
         $links = [];
-        $crawler->filter('footer.zy-footer a[href^="/page/"]')->each(function (Crawler $a) use (&$links): void {
+        $crawler->filter($selector)->each(function (Crawler $a) use (&$links): void {
             $links[(string) $a->attr('href')] = trim($a->text());
         });
 
