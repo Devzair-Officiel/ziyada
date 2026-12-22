@@ -848,10 +848,82 @@ body:has(.zy-drawer[open]) {
 	}
 }
 
+/* ==========================================================
+   PAGINATION (components/_pagination.html.twig)
+   Page courante : carré noir chaud, chiffre crème (15,19:1).
+   Autres pages : case à filet, chiffre noir chaud (15,19:1 sur crème) ;
+   le chiffre identifie le lien, le filet n'est qu'un repère.
+   ========================================================== */
+
+.zy-pagination {
+	margin: var(--zy-space-7) 0 var(--zy-space-2);
+	font-family: var(--zy-font-title);
+}
+
+.zy-pagination__list {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--zy-space-2);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.zy-pagination__item,
+.zy-pagination__gap {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--zy-tap-target);
+	height: var(--zy-tap-target);
+	padding: 0 var(--zy-space-2);
+	font-size: 1rem;
+	font-weight: var(--zy-weight-regular);
+	line-height: 1;
+	color: var(--zy-color-ink);
+}
+
+/* « … » n'est pas une cible : pas besoin des 44 px de large */
+.zy-pagination__gap {
+	min-width: 0;
+	padding: 0 var(--zy-space-1);
+}
+
+.zy-pagination__item {
+	border: 1px solid var(--zy-color-rule);
+	border-radius: var(--zy-radius-sm);
+	text-decoration: none;
+	transition: border-color .15s ease;
+}
+
+a.zy-pagination__item:hover {
+	border-color: var(--zy-color-ink);
+	color: var(--zy-color-ink);
+}
+
+.zy-pagination__item.is-current,
+.zy-pagination__item.is-current:hover {
+	border-color: var(--zy-color-ink);
+	background: var(--zy-color-ink);
+	color: var(--zy-color-cream);
+	font-weight: var(--zy-weight-semibold);
+}
+
+.zy-pagination__arrow {
+	font-size: 1.375rem;
+}
+
+/* Flèche sans page derrière : estompée, ni lien ni cible */
+.zy-pagination__arrow.is-disabled {
+	opacity: .35;
+}
+
 /* ── Focus visible : noir chaud sur fond clair, crème sur noir chaud ── */
 
 .zy-header :focus-visible,
-.zy-drawer :focus-visible {
+.zy-drawer :focus-visible,
+.zy-pagination :focus-visible {
 	outline: var(--zy-focus-ring);
 	outline-offset: var(--zy-focus-offset);
 }
@@ -868,7 +940,8 @@ body:has(.zy-drawer[open]) {
 	.zy-header *,
 	.zy-drawer,
 	.zy-drawer *,
-	.zy-drawer::backdrop {
+	.zy-drawer::backdrop,
+	.zy-pagination__item {
 		transition: none !important;
 		animation: none !important;
 	}

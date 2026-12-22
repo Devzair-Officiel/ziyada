@@ -116,18 +116,23 @@ final class SeoResolver
 
     /**
      * Construit le SEO complet pour une page catégorie.
+     *
+     * Page 1 : adresse sans paramètre (ou la canonique imposée dans l'admin).
+     * Pages suivantes : chacune est indexable avec sa propre canonique (?page=N),
+     * un titre et une description qui portent son numéro ; la surcharge de
+     * canonique de l'admin ne s'y applique pas.
      */
-    public function forCategory(Category $category, Request $request): SeoPayload
+    public function forCategory(Category $category, Request $request, int $page = 1): SeoPayload
     {
-        $canonical = $category->getSeoCanonicalOverride()
-            ?: $this->urlGenerator->generate(
-                'app_category',
-                ['slug' => $category->getSlug()],
-                UrlGeneratorInterface::ABSOLUTE_URL
-            );
+        $firstPageUrl = $this->absoluteRoute('app_category', ['slug' => (string) $category->getSlug()]);
 
-        $title = $category->getSeoTitle()
-            ?: sprintf('%s | %s', $category->getTitle(), $this->brandName);
+        if ($page > 1) {
+            $canonical = $this->absoluteRoute('app_category', ['slug' => (string) $category->getSlug(), 'page' => $page]);
+        } else {
+            $canonical = $category->getSeoCanonicalOverride() ?: $firstPageUrl;
+        }
+
+        $title = $this->categoryTitle($category->getSeoTitle() ?: (string) $category->getTitle(), $page);
 
         $description = $category->getSeoDescription();
         if (!$description) {
@@ -136,6 +141,9 @@ final class SeoResolver
                 ?: sprintf('Découvrez notre sélection de %s : miels naturels, artisanaux, d\'origine contrôlée. Livraison offerte dès 50€ chez %s.', $category->getTitle(), $this->brandName);
 
             $description = $this->truncateText($sourceDescription, 160);
+        }
+        if ($page > 1) {
+            $description = $this->truncateText(sprintf('Page %d — %s', $page, $description), 160);
         }
 
         $robots = $this->indexabilityPolicy->resolveRobots($category->isSeoNoindex());
@@ -162,12 +170,35 @@ final class SeoResolver
                 ],
                 [
                     'name' => $category->getTitle(),
-                    'url' => $canonical,
+                    // Le fil d'Ariane désigne la catégorie, c'est-à-dire sa page 1.
+                    'url' => $page > 1 ? $firstPageUrl : $canonical,
                 ],
             ]),
         ];
 
         return new SeoPayload($title, $description, $canonical, $robots, $og, $jsonLd);
+    }
+
+    /**
+     * Titre d'une page catégorie : « Huiles | Ziyada », « Huiles — page 2 | Ziyada ».
+     *
+     * Le titre vient de la surcharge de l'admin ou du nom de la catégorie. Le nom
+     * du site est ajouté s'il n'y figure pas déjà ; le numéro de page s'insère
+     * avant lui, pour que chaque page reste identifiable et unique.
+     */
+    private function categoryTitle(string $base, int $page): string
+    {
+        $suffix = ' | '.$this->brandName;
+        $base = trim($base);
+        if (str_ends_with($base, $suffix)) {
+            $base = substr($base, 0, -\strlen($suffix));
+        }
+
+        if ($page > 1) {
+            $base = sprintf('%s — page %d', $base, $page);
+        }
+
+        return str_contains(mb_strtolower($base), mb_strtolower($this->brandName)) ? $base : $base.$suffix;
     }
 
     /**

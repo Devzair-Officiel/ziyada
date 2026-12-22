@@ -17,6 +17,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -218,26 +219,45 @@ final class ProductController extends AbstractController
         return $this->json(['results' => $results]);
     }
 
+    /**
+     * Page catégorie, paginée : page 1 sans paramètre, pages suivantes en ?page=N.
+     *
+     * ?page=1 redirige (301) vers l'adresse sans paramètre, pour une seule URL
+     * par page. Un numéro invalide (0, négatif, non entier) ou au-delà de la
+     * dernière page répond 404.
+     */
     #[Route('/categorie/{slug}', name: 'app_category', requirements: ['slug' => '[a-z0-9-]+'])]
-    public function getProductByCategory(CategoryRepository $categoryRepository, string $slug, SeoResolver $seoResolver, Request $request)
-    {
-
-        // Récupérez l'objet Category en fonction de son slug
+    public function getProductByCategory(
+        CategoryRepository $categoryRepository,
+        string $slug,
+        SeoResolver $seoResolver,
+        Request $request,
+        #[MapQueryParameter(options: ['min_range' => 1])]
+        ?int $page = null,
+    ): Response {
         $category = $categoryRepository->findOneBy(['slug' => $slug]);
 
-        // Vérifiez si la catégorie existe
         if (!$category) {
             throw $this->createNotFoundException('La catégorie demandée n\'existe pas');
         }
 
-        $products = $this->productRepo->getByCategories((int) $category->getId());
-        $seo = $seoResolver->forCategory($category, $request);
+        if ($page === 1) {
+            $query = $request->query->all();
+            unset($query['page']);
 
-        // Passez les product à votre vue
+            return $this->redirectToRoute('app_category', ['slug' => $slug] + $query, Response::HTTP_MOVED_PERMANENTLY);
+        }
+
+        $pagination = $this->productRepo->findCategoryPage($category, $page ?? 1);
+
+        if ($pagination->isOutOfRange()) {
+            throw $this->createNotFoundException('Cette page de la catégorie n\'existe pas');
+        }
+
         return $this->render('product/category.html.twig', [
-            'products' => $products,
             'category' => $category,
-            'seo' => $seo
+            'pagination' => $pagination,
+            'seo' => $seoResolver->forCategory($category, $request, $pagination->page),
         ]);
     }
 
