@@ -77,11 +77,45 @@
 					<svg class="icon" aria-hidden="true"><use href="#icon-shuffle"></use></svg>
 				</a>
 			</li>
-			<li>
+			{# Mini-panier (modules/mini-cart.js) : au survol à la souris ou au focus clavier, seulement avec
+			   (hover: hover) and (pointer: fine) ; ailleurs, et sur le panier et la caisse, l'icône reste un lien. #}
+			{% set minicart_enabled = current_route not in ['app_cart', 'app_checkout'] %}
+			<li{% if minicart_enabled %} class="zy-minicart" data-zy-minicart{% endif %}>
 				<a class="zy-header__icon zy-header__cart" href="{{ path('app_cart') }}" aria-label="Panier" data-zy-cart-link{% if current_route == 'app_cart' %} aria-current="page"{% endif %}>
 					<svg class="icon" aria-hidden="true"><use href="#icon-cart"></use></svg>
 					<span class="zy-header__badge" aria-hidden="true" data-zy-cart-count hidden></span>
 				</a>
+				{% if minicart_enabled %}
+					<div class="zy-minicart__panel" id="zy-minicart" role="region" aria-label="Aperçu du panier" data-zy-minicart-panel hidden>
+						<div class="zy-minicart__box">
+							<ul class="zy-minicart__list" data-zy-minicart-list></ul>
+							<div class="zy-minicart__footer" data-zy-minicart-footer>
+								<dl class="zy-minicart__totals">
+									<div class="zy-minicart__total">
+										<dt>Sous-total HT</dt>
+										<dd data-zy-minicart-ht></dd>
+									</div>
+									<div class="zy-minicart__total">
+										<dt>TVA</dt>
+										<dd data-zy-minicart-tax></dd>
+									</div>
+									<div class="zy-minicart__total zy-minicart__total--ttc">
+										<dt>Sous-total TTC</dt>
+										<dd data-zy-minicart-ttc></dd>
+									</div>
+								</dl>
+								<div class="zy-minicart__buttons">
+									<a class="zy-minicart__button zy-minicart__button--outline" href="{{ path('app_cart') }}">Voir le panier</a>
+									<a class="zy-minicart__button" href="{{ path('app_checkout') }}">Paiement</a>
+								</div>
+							</div>
+							<div class="zy-minicart__empty" data-zy-minicart-empty hidden>
+								<p class="zy-minicart__empty-text">Votre panier est vide</p>
+								<a class="zy-minicart__empty-link" href="{{ path('app_home') }}">Retour à l'accueil</a>
+							</div>
+						</div>
+					</div>
+				{% endif %}
 			</li>
 		</ul>
 	</div>
