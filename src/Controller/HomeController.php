@@ -9,7 +9,6 @@ use App\Seo\SeoResolver;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -29,7 +28,6 @@ final class HomeController extends AbstractController
      * dernière page répond 404.
      */
     #[Route('/', name: 'app_home')]
-    #[Cache(smaxage: 3600, vary: ['Accept-Language'])]
     public function index(
         SeoResolver $seoResolver,
         Request $request,
