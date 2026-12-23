@@ -8,6 +8,7 @@ use App\Entity\Category;
 use App\Entity\Product;
 use App\Pagination\Pagination;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -16,7 +17,7 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class ProductRepository extends ServiceEntityRepository
 {
-    /** Nombre de produits par page du catalogue (catégories, puis accueil). */
+    /** Nombre de produits par page du catalogue (catégories et accueil). */
     public const CATALOG_PAGE_SIZE = 16;
 
     public function __construct(ManagerRegistry $registry)
@@ -52,11 +53,41 @@ class ProductRepository extends ServiceEntityRepository
      */
     public function findCategoryPage(Category $category, int $page, int $perPage = self::CATALOG_PAGE_SIZE): Pagination
     {
-        $query = $this->createQueryBuilder('p')
+        $qb = $this->createQueryBuilder('p')
             ->innerJoin('p.categories', 'c')
             ->leftJoin('p.medias', 'm')->addSelect('m')
             ->where('c = :category')
-            ->setParameter('category', $category)
+            ->setParameter('category', $category);
+
+        return $this->paginate($qb, $page, $perPage);
+    }
+
+    /**
+     * Une page du catalogue complet (accueil), médias pré-chargés.
+     *
+     * Seuls les produits disponibles (isAvailable) sont listés, comme sur
+     * l'accueil avant la pagination ; même ordre et mêmes règles que
+     * findCategoryPage.
+     *
+     * @return Pagination<Product>
+     */
+    public function findCatalogPage(int $page, int $perPage = self::CATALOG_PAGE_SIZE): Pagination
+    {
+        $qb = $this->createQueryBuilder('p')
+            ->leftJoin('p.medias', 'm')->addSelect('m')
+            ->where('p.isAvailable = true');
+
+        return $this->paginate($qb, $page, $perPage);
+    }
+
+    /**
+     * Pagine une requête de produits par id croissant.
+     *
+     * @return Pagination<Product>
+     */
+    private function paginate(QueryBuilder $qb, int $page, int $perPage): Pagination
+    {
+        $query = $qb
             ->orderBy('p.id', 'ASC')
             ->setFirstResult(($page - 1) * $perPage)
             ->setMaxResults($perPage)

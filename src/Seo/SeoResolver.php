@@ -132,7 +132,7 @@ final class SeoResolver
             $canonical = $category->getSeoCanonicalOverride() ?: $firstPageUrl;
         }
 
-        $title = $this->categoryTitle($category->getSeoTitle() ?: (string) $category->getTitle(), $page);
+        $title = $this->paginatedTitle($category->getSeoTitle() ?: (string) $category->getTitle(), $page);
 
         $description = $category->getSeoDescription();
         if (!$description) {
@@ -180,13 +180,14 @@ final class SeoResolver
     }
 
     /**
-     * Titre d'une page catégorie : « Huiles | Ziyada », « Huiles — page 2 | Ziyada ».
+     * Titre d'une page de liste paginée (catégorie, accueil) : « Huiles | Ziyada »,
+     * « Huiles — page 2 | Ziyada ».
      *
-     * Le titre vient de la surcharge de l'admin ou du nom de la catégorie. Le nom
-     * du site est ajouté s'il n'y figure pas déjà ; le numéro de page s'insère
-     * avant lui, pour que chaque page reste identifiable et unique.
+     * Pour une catégorie, le titre vient de la surcharge de l'admin ou de son nom.
+     * Le nom du site est ajouté s'il n'y figure pas déjà ; le numéro de page
+     * s'insère avant lui, pour que chaque page reste identifiable et unique.
      */
-    private function categoryTitle(string $base, int $page): string
+    private function paginatedTitle(string $base, int $page): string
     {
         $suffix = ' | '.$this->brandName;
         $base = trim($base);
@@ -546,9 +547,11 @@ final class SeoResolver
     }
 
     /**
-     * Construit le SEO de la page d'accueil avec Organisation + WebSite JSON-LD.
+     * Construit le SEO de l'accueil : page 1 avec WebPage, WebSite, Organization et
+     * fil d'Ariane ; pages suivantes (?page=N) avec CollectionPage et fil d'Ariane,
+     * chacune avec son titre, sa description et sa canonique.
      */
-    public function forHome(Request $request): SeoPayload
+    public function forHome(Request $request, int $page = 1): SeoPayload
     {
         $homeUrl = $this->absoluteRoute('app_home');
         $baseUrl = $this->indexabilityPolicy->getBaseUrl($request);
@@ -557,11 +560,43 @@ final class SeoResolver
         }
         $searchUrl = $baseUrl . '/product/search?term={search_term_string}';
 
-        $canonical = $homeUrl;
-        $title = 'Ziyada — Une sélection de miels choisis avec attention';
-        $description = 'Ziyada propose une sélection resserrée de miels choisis pour leur origine, leur profil gustatif et la clarté des informations fournies. Miel de jujubier du Yémen, Manuka, thym, avec analyses disponibles.';
+        // Texte de la maquette, à revalider en 2.4 avec les autres textes réglementés.
+        $description = 'Ziyada, boutique en ligne de produits naturels de bien-être : huiles, gélules, gummies, savons, résines et déodorants.';
         $robots = $this->indexabilityPolicy->getDefaultRobots();
         $image = $this->toAbsoluteIfNeeded($this->defaultOgImage, $request);
+
+        // Pages 2 et suivantes : la suite du catalogue, sans les données qui décrivent le site.
+        if ($page > 1) {
+            $canonical = $this->absoluteRoute('app_home', ['page' => $page]);
+            $title = $this->paginatedTitle('Tous nos produits', $page);
+            $description = $this->truncateText(sprintf('Page %d — %s', $page, $description), 160);
+            $name = sprintf('Tous nos produits — page %d', $page);
+
+            $og = $this->buildOg(
+                title: $title,
+                description: $description,
+                canonical: $canonical,
+                image: $image,
+                type: 'website'
+            );
+
+            $jsonLd = [
+                $this->collectionPageJsonLd(
+                    name: $name,
+                    description: $description,
+                    canonical: $canonical
+                ),
+                $this->breadcrumbJsonLd([
+                    ['name' => 'Accueil', 'url' => $homeUrl],
+                    ['name' => $name, 'url' => $canonical],
+                ]),
+            ];
+
+            return new SeoPayload($title, $description, $canonical, $robots, $og, $jsonLd);
+        }
+
+        $canonical = $homeUrl;
+        $title = $this->paginatedTitle('Produits naturels de bien-être', 1);
 
         $og = $this->buildOg(
             title: $title,
