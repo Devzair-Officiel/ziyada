@@ -90,6 +90,7 @@ Source : un PNG noir sur fond transparent de 1774 × 887 px (ornement, mot ZIYAD
 | `ziyada-logo-compact-noir.webp` | Mot ZIYADA seul | 381 × 96 | En-tête (32 px de haut sur ordinateur, 24 px sur mobile) |
 | `ziyada-logo-compact-creme.webp` | Mot ZIYADA seul, crème `#F6EFE3` | 381 × 96 | En-tête transparent sur le haut de l'accueil |
 | `ziyada-logo-complet-creme.webp` | Ornement, mot et filet, crème | 415 × 224 | Pied de page (112 px de haut) |
+| `ziyada-logo-complet-noir.webp` | Ornement, mot et filet | 415 × 224 | Bloc « À propos de Ziyada » de l'accueil (112 px de haut) ; WebP sans perte tiré du PNG |
 | `ziyada-logo-complet-noir.png` | Ornement, mot et filet | 1172 × 632 | Référence ; future facture PDF (raster, aucun SVG fourni) |
 
 La version crème garde la transparence de la source et remplace seulement la couleur.
@@ -104,6 +105,39 @@ Variables CSS pour couleurs, typographies, espacements et rayons ; boutons, cart
 - Format **carré**, **1200 × 1200 px minimum** ; exporter en haute qualité, le site génère les variantes WebP.
 - Chaque image a un **texte alternatif descriptif** (produit, format, contexte), jamais du bourrage de mots-clés.
 - Prévoir pour chaque produit : 1 packshot de face, 1 vue d'ambiance, 1 vue du contenu (gélules, savon, huile).
+
+### Image d'accueil
+
+Image plein écran du haut de l'accueil, en page 1 seulement, sous l'en-tête transparent (phase 2.2, PR 2b). Tant qu'elle n'est pas déposée, l'accueil garde un haut de page kraft et un en-tête opaque, sans aucune requête vers un fichier absent.
+
+- **Original** : `docs/image/accueil.jpg`, **jamais commité**. **2560 px de large au minimum** (idéalement 3000 × 2000, paysage 3:2). Le **sujet dans le tiers central** : le recadrage portrait 9:16 n'en garde qu'environ 37 % de la largeur. Le haut de l'image passe sous l'en-tête, assombri par un voile.
+- **Variantes** : 6 fichiers WebP, **qualité ~75**, métadonnées retirées, déposés dans `public/assets/images/home/` :
+  - paysage, largeur imposée et proportions gardées : `accueil-960.webp`, `accueil-1280.webp`, `accueil-1920.webp`, `accueil-2560.webp` ;
+  - portrait, recadré au centre : `accueil-portrait-720.webp` (720 × 1280), `accueil-portrait-1080.webp` (1080 × 1920).
+- **Génération** : avec Intervention Image (déjà dans le projet), dans un **projet Docker Compose jetable**, jamais dans la stack de travail. Les 6 fichiers sont exigés : s'il en manque un, ou si l'un n'est pas un WebP lisible, l'accueil fait comme s'il n'y avait pas d'image.
+
+    ```php
+    use Intervention\Image\Drivers\Gd\Driver;
+    use Intervention\Image\Encoders\WebpEncoder;
+    use Intervention\Image\ImageManager;
+
+    $manager = new ImageManager(new Driver());
+    $source = '/app/docs/image/accueil.jpg';
+    $target = '/app/public/assets/images/home';
+    foreach ([960, 1280, 1920, 2560] as $width) {
+        $manager->decode($source)->scale(width: $width)
+            ->encode(new WebpEncoder(quality: 75, strip: true))->save("$target/accueil-$width.webp");
+    }
+    foreach ([[720, 1280], [1080, 1920]] as [$width, $height]) {
+        $manager->decode($source)->cover($width, $height)
+            ->encode(new WebpEncoder(quality: 75, strip: true))->save("$target/accueil-portrait-$width.webp");
+    }
+    ```
+
+- **Mise en ligne** : les variantes sont commitées avec le code et arrivent par un déploiement, qui redémarre les workers. Le site lit le dossier **une fois par worker** (`HomeHeroImageLocator`) : en local, redémarrer le worker après un dépôt ou un retrait (le mode watch ne suit pas les images).
+- **Point focal** : centré par défaut ; à régler par la variable CSS `--zy-hero-focus` (ex. `50% 30%`) si le sujet sort du cadre en portrait.
+- **Vidéo** : le conteneur `.zy-hero__media` est prévu pour accueillir une vidéo plus tard ; c'est un chantier à part (`docs/PLAN.md`).
+- **Mesure du LCP** : l'image couvre tout l'écran, et Chrome ne la retient pas comme élément LCP (constaté en mesure le 2026-12-23 : il retient alors le logo de l'en-tête). Elle reste préchargée et prioritaire ; ne pas réduire sa hauteur pour cette seule raison (décision du 2026-12-23).
 
 ## 4. Ton éditorial
 
