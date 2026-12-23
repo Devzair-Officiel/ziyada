@@ -5,16 +5,49 @@
 
 {% block body_class %}zy-page-cream{% endblock %}
 
+{# En-tête transparent posé sur l'image : page 1 avec image seulement (hero_image est nul ailleurs) #}
+{% block header_variant %}{{ hero_image ? 'transparent' }}{% endblock %}
+
 {% block stylesheets %}
-	{# Image de la 1re carte (LCP) : préchargée, et fetchpriority="high" sur la carte (_product_card, position 0) #}
-	{% set _homeCover = pagination.items|length > 0 ? pagination.items|first.coverFilename : null %}
-	{% if _homeCover %}
-		<link rel="preload" as="image" href="/assets/images/products/{{ _homeCover|split('.')|slice(0, -1)|join('.') }}-thumb.webp" fetchpriority="high">
+	{% if hero_image %}
+		{# Image LCP : un préchargement par orientation, le même choix que le <picture> ; un seul fichier téléchargé #}
+		<link rel="preload" as="image" imagesrcset="{{ hero_image.portraitSrcset }}" imagesizes="100vw" media="(orientation: portrait)" fetchpriority="high">
+		<link rel="preload" as="image" imagesrcset="{{ hero_image.landscapeSrcset }}" imagesizes="100vw" media="(orientation: landscape)" fetchpriority="high">
+	{% elseif pagination.page > 1 %}
+		{# Pages suivantes : image de la 1re carte (LCP) préchargée, comme sur la catégorie (_product_card, position 0) #}
+		{% set _homeCover = pagination.items|length > 0 ? pagination.items|first.coverFilename : null %}
+		{% if _homeCover %}
+			<link rel="preload" as="image" href="/assets/images/products/{{ _homeCover|split('.')|slice(0, -1)|join('.') }}-thumb.webp" fetchpriority="high">
+		{% endif %}
 	{% endif %}
 {% endblock %}
 
 {% block body %}
 	<div class="zy-home">
+		{% if pagination.page == 1 %}
+			{#
+				Haut de page plein écran. Sans image : fond kraft sous l'en-tête crème.
+				.zy-hero__media pourra recevoir une <video> avec poster (chantier à part, docs/PLAN.md).
+			#}
+			<div class="zy-hero {{ hero_image ? 'zy-hero--image' : 'zy-hero--plain' }}">
+				{% if hero_image %}
+					{% set _landscape = hero_image.landscapeFallback %}
+					{% set _portrait = hero_image.portraitFallback %}
+					<div class="zy-hero__media">
+						<picture>
+							<source media="(orientation: portrait)" srcset="{{ hero_image.portraitSrcset }}" sizes="100vw" width="{{ _portrait.width }}" height="{{ _portrait.height }}">
+							<img class="zy-hero__img" src="{{ _landscape.url }}" srcset="{{ hero_image.landscapeSrcset }}" sizes="100vw" width="{{ _landscape.width }}" height="{{ _landscape.height }}" alt="" fetchpriority="high" loading="eager">
+						</picture>
+					</div>
+				{% endif %}
+
+				<a class="zy-hero__next" href="#catalogue">
+					<svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
+					<span class="visually-hidden">Voir les produits</span>
+				</a>
+			</div>
+		{% endif %}
+
 		<section id="catalogue" class="container zy-home__catalogue" aria-labelledby="home-title">
 			<div class="zy-home__head">
 				{% if pagination.page == 1 %}
@@ -46,7 +79,8 @@
 			{% include 'components/_product_grid.html.twig' with {
 				products: pagination.items,
 				empty_message: 'Aucun produit disponible pour le moment.',
-				empty_class: 'zy-home__empty'
+				empty_class: 'zy-home__empty',
+				eager_count: pagination.page == 1 ? 0 : 4
 			} only %}
 
 			{% include 'components/_pagination.html.twig' with {
@@ -55,5 +89,39 @@
 				route_params: {}
 			} only %}
 		</section>
+
+		{% if pagination.page == 1 %}
+			<div class="zy-reassure">
+				<ul class="container zy-reassure__list" role="list">
+					<li class="zy-reassure__item">
+						<svg class="icon zy-reassure__icon" aria-hidden="true"><use href="#icon-truck"></use></svg>
+						<p class="zy-reassure__title">Livraison en France métropolitaine</p>
+						<p class="zy-reassure__text">[Délais et frais de livraison]</p>
+					</li>
+					<li class="zy-reassure__item">
+						<svg class="icon zy-reassure__icon" aria-hidden="true"><use href="#icon-lock"></use></svg>
+						<p class="zy-reassure__title">Paiement sécurisé</p>
+						<p class="zy-reassure__text">Paiement par carte via Stripe.</p>
+					</li>
+					<li class="zy-reassure__item">
+						<svg class="icon zy-reassure__icon" aria-hidden="true"><use href="#icon-package"></use></svg>
+						<p class="zy-reassure__title">Suivi de colis</p>
+						<p class="zy-reassure__text">Suivi de votre commande avec Colissimo.</p>
+					</li>
+				</ul>
+			</div>
+
+			<section class="zy-about" aria-labelledby="home-about-title">
+				<div class="container zy-about__inner">
+					<img class="zy-about__logo" src="/assets/images/brand/ziyada-logo-complet-noir.webp" alt="" width="208" height="112" loading="lazy" decoding="async">
+					<h2 id="home-about-title" class="zy-about__title">À propos de Ziyada</h2>
+					<p class="zy-about__text">[Texte de présentation de Ziyada.]</p>
+					{# Lien seulement si la page existe (globalAboutPageExists, cache taggé « pages ») #}
+					{% if globalAboutPageExists|default(false) %}
+						<a class="zy-about__link" href="{{ path('app_page', {slug: 'a-propos'}) }}">En savoir plus</a>
+					{% endif %}
+				</div>
+			</section>
+		{% endif %}
 	</div>
 {% endblock %}

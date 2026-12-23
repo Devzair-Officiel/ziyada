@@ -3,7 +3,8 @@
 	Paramètres :
 	  - products (requis) : produits de la page ;
 	  - empty_message (requis) : texte affiché quand la liste est vide ;
-	  - empty_class (facultatif) : classe de ce paragraphe.
+	  - empty_class (facultatif) : classe de ce paragraphe ;
+	  - eager_count (facultatif, 4 par défaut) : cartes chargées sans différé (voir _product_card).
 	Titres des cartes en <h2> : la grille suit directement le <h1> de la page.
 #}
 {% if products|length > 0 %}
@@ -15,6 +16,7 @@
 					product: product,
 					position: loop.index0,
 					heading_level: 2,
+					eager_count: eager_count ?? 4,
 					wishlist_ids: _wishlistIds
 				} only %}
 			</li>
