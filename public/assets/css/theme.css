@@ -688,7 +688,8 @@ body:has(.zy-drawer[open]) {
 
 /* ── Variante transparente (bloc Twig header_variant = transparent) : posée sur le haut
    de la page, texte et logo crème ; fond crème dès le défilement (is-scrolled) ou
-   quand un panneau est ouvert. Activée sur aucune page à ce jour. ── */
+   quand un panneau est ouvert. Activée par l'accueil, en page 1 quand son image est
+   déposée (home/index.html.twig). ── */
 
 .zy-header--overlay {
 	position: fixed;
@@ -1339,6 +1340,208 @@ body.zy-page-cream {
 	margin: var(--zy-space-6) 0;
 	text-align: center;
 	color: var(--zy-color-ink);
+}
+
+/* ── Accueil, haut de page (page 1) : image plein écran sous l'en-tête transparent ; sans
+   image, fond kraft sous l'en-tête crème, qui reste dans le flux. svh : pas de saut quand la
+   barre du navigateur mobile apparaît ou disparaît (vh pour les navigateurs plus anciens). ── */
+
+.zy-hero {
+	position: relative;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	min-height: 20rem;
+	background: var(--zy-color-kraft);
+}
+
+.zy-hero--image {
+	height: 100vh;
+	height: 100svh;
+}
+
+.zy-hero--plain {
+	height: calc(100vh - var(--zy-header-h));
+	height: calc(100svh - var(--zy-header-h));
+}
+
+.zy-hero__media {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
+
+/* Point focal : --zy-hero-focus (centre par défaut), à régler selon l'image */
+.zy-hero__img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: var(--zy-hero-focus, 50% 50%);
+}
+
+/* Voile noir chaud sous l'en-tête : opacité 0,70 sur sa hauteur, puis fondu jusqu'à 0 vers 40 %.
+   Pire cas (image blanche) : crème sur le résultat 5,58:1, contour de focus crème compris. */
+.zy-hero__media::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		to bottom,
+		rgba(28, 26, 23, .7) 0,
+		rgba(28, 26, 23, .7) var(--zy-header-h),
+		rgba(28, 26, 23, 0) 40%
+	);
+	pointer-events: none;
+}
+
+/* Flèche vers le catalogue : disque crème, flèche noir chaud (15,19:1, quelle que soit l'image) */
+.zy-hero__next {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--zy-tap-target);
+	height: var(--zy-tap-target);
+	margin-bottom: var(--zy-space-6);
+	border-radius: 50%;
+	background: var(--zy-color-cream);
+	color: var(--zy-color-ink);
+	transition: background-color .2s ease;
+}
+
+.zy-hero__next:hover {
+	background: var(--zy-color-card);
+	color: var(--zy-color-ink);
+}
+
+.zy-hero__next .icon {
+	width: 20px;
+	height: 20px;
+	transform: rotate(-90deg);
+}
+
+/* Focus en double anneau (noir chaud, crème, noir chaud) : visible sur n'importe quelle image */
+.zy-hero .zy-hero__next:focus-visible {
+	outline: var(--zy-focus-ring-on-dark);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 2px var(--zy-color-ink), 0 0 0 6px var(--zy-color-ink);
+}
+
+/* Défilement doux vers #catalogue (style.refactor.css impose « auto » à toutes les pages) */
+@media (prefers-reduced-motion: no-preference) {
+	html:has(.zy-hero) {
+		scroll-behavior: smooth !important;
+	}
+}
+
+/* ── Accueil, rappels (page 1) : noir chaud sur crème 15,19:1, gris chaud 5,24:1 ── */
+
+.zy-reassure {
+	border-top: 1px solid var(--zy-color-rule);
+}
+
+.zy-reassure__list {
+	display: grid;
+	gap: var(--zy-space-5);
+	margin: 0 auto;
+	padding-top: var(--zy-space-6);
+	padding-bottom: var(--zy-space-6);
+	list-style: none;
+}
+
+@media (min-width: 768px) {
+	.zy-reassure__list {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}
+
+.zy-reassure__item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	color: var(--zy-color-ink);
+}
+
+.zy-reassure__icon.icon {
+	width: 28px;
+	height: 28px;
+	margin-bottom: var(--zy-space-3);
+	stroke-width: 1.5;
+	color: var(--zy-color-ink);
+}
+
+.zy-reassure__title {
+	margin: 0 0 var(--zy-space-1);
+	font-family: var(--zy-font-title);
+	font-weight: var(--zy-weight-semibold);
+	letter-spacing: .04em;
+	color: var(--zy-color-ink);
+}
+
+.zy-reassure__text {
+	margin: 0;
+	font-family: var(--zy-font-text);
+	font-size: .9375rem;
+	color: var(--zy-color-text);
+}
+
+/* ── Accueil, « À propos de Ziyada » (page 1) : fond kraft, texte noir chaud seulement
+   (12,83:1 ; le gris chaud fait 4,43:1 sur kraft) ── */
+
+.zy-about {
+	background: var(--zy-color-kraft);
+}
+
+.zy-about__inner {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding-top: var(--zy-space-7);
+	padding-bottom: var(--zy-space-7);
+	text-align: center;
+}
+
+.zy-about__logo {
+	display: block;
+	width: 208px;
+	max-width: 100%;
+	height: auto;
+}
+
+.zy-about__title {
+	margin: var(--zy-space-5) 0 var(--zy-space-3);
+	font-family: var(--zy-font-title);
+	font-size: clamp(1.375rem, 1.125rem + 1vw, 1.75rem);
+	font-weight: var(--zy-weight-light);
+	letter-spacing: var(--zy-letter-spacing-caps);
+	text-transform: uppercase;
+	color: var(--zy-color-ink);
+}
+
+.zy-about__text {
+	max-width: 60ch;
+	margin: 0;
+	font-family: var(--zy-font-text);
+	color: var(--zy-color-ink);
+}
+
+.zy-about__link {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--zy-tap-target);
+	margin-top: var(--zy-space-3);
+	font-family: var(--zy-font-text);
+	font-weight: var(--zy-weight-medium);
+	color: var(--zy-color-ink);
+	text-decoration: underline;
+	text-underline-offset: .2em;
+}
+
+.zy-about__link:hover {
+	color: var(--zy-color-ink);
+	text-decoration-thickness: 2px;
 }
 
 /* Texte riche saisi dans l'admin : liens en noir chaud souligné (l'or hérité #c8963e fait 2,33:1 sur crème) */

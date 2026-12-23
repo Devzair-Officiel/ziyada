@@ -2,9 +2,10 @@
 	Carte produit Ziyada (style C) : image 4:5 en arche, « + » d'ajout rapide, cœur favoris.
 	Paramètres :
 	  - product (requis)
-	  - position (0 par défaut) : rang dans la grille. Les 4 premières cartes (première rangée en
-	    4 colonnes) se chargent normalement, la 1re en priorité (image LCP, préchargée par la page) ;
-	    les suivantes en différé.
+	  - position (0 par défaut) : rang dans la grille. Les eager_count premières cartes se chargent
+	    normalement, la 1re en priorité (image LCP, préchargée par la page) ; les suivantes en différé.
+	  - eager_count (4 par défaut : première rangée en 4 colonnes) : 0 quand une autre image occupe
+	    le premier écran (haut de l'accueil) ; toutes les cartes sont alors en différé, sans priorité.
 	  - wishlist_ids (facultatif) : identifiants en favoris, sinon wishlist_product_ids().
 	  - heading_level (3 par défaut) : niveau du titre, 2 quand la grille suit directement le <h1>.
 	Un seul lien focalisable vers la fiche : le titre, étendu à toute la carte (::after).
@@ -12,6 +13,7 @@
 	tabulation titre, « + », cœur) ; l'image est remontée visuellement par CSS (order: -1).
 #}
 {% set position = position|default(0) %}
+{% set _eagerCount = eager_count ?? 4 %}
 {% set _h = heading_level|default(3) == 2 ? 'h2' : 'h3' %}
 {% set _wishlistIds = wishlist_ids ?? wishlist_product_ids() %}
 {% set _inWishlist = product.id in _wishlistIds %}
@@ -48,7 +50,7 @@
 				src="{{ _thumbName ? '/assets/images/products/' ~ _thumbName : '/assets/images/placeholder.png' }}"
 				alt="{{ product.mainImageMedia ? product.mainImageMedia.alt|default('') : '' }}"
 				width="650" height="650"
-				{% if position < 4 %}loading="eager"{% if position == 0 %} fetchpriority="high"{% endif %}{% else %}loading="lazy"{% endif %}
+				{% if position < _eagerCount %}loading="eager"{% if position == 0 %} fetchpriority="high"{% endif %}{% else %}loading="lazy"{% endif %}
 				decoding="async"
 			>
 		</div>

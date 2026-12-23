@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Repository\ProductRepository;
 use App\Seo\SeoResolver;
+use App\Storefront\HomeHeroImageLocator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -13,12 +14,15 @@ use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Page d'accueil : le catalogue complet, paginé comme les catégories.
+ * Page d'accueil : le catalogue complet, paginé comme les catégories. La page 1 porte en plus
+ * le haut de page (image plein écran si elle est déposée), les rappels et « À propos ».
  */
 final class HomeController extends AbstractController
 {
-    public function __construct(private ProductRepository $product)
-    {}
+    public function __construct(
+        private ProductRepository $product,
+        private HomeHeroImageLocator $heroImage,
+    ) {}
 
     /**
      * Page 1 sans paramètre, pages suivantes en ?page=N.
@@ -49,6 +53,7 @@ final class HomeController extends AbstractController
 
         return $this->render('home/index.html.twig', [
             'pagination' => $pagination,
+            'hero_image' => $pagination->page === 1 ? $this->heroImage->find() : null,
             'seo'        => $seoResolver->forHome($request, $pagination->page),
         ]);
     }

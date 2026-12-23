@@ -16,7 +16,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * En-tête et pied de page du storefront (phase 2.1) : catégories par ordre de création, liens
  * /page/{slug} du pied de page affichés seulement si la page existe (cache taggé « pages », invalidé
  * par l'admin), lien d'évitement vers <main id="contenu">, aria-current, mini-panier (balisage ;
- * comportement vérifié en navigateur).
+ * comportement vérifié en navigateur). Même règle pour le lien « À propos » de l'accueil (2.2 PR 2b).
  *
  * Base SQLite et client de AdminWebTestCase, réutilisés hors de l'admin ; Setting de base créé par
  * app:setting:init, comme sur une base neuve. Le cache du storefront n'est jamais vidé à la main.
@@ -88,6 +88,29 @@ final class HeaderFooterTest extends AdminWebTestCase
         self::assertResponseRedirects(null, 302);
         self::assertSame(0, (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM page'));
         self::assertSame([], $this->footerPageLinks());
+    }
+
+    public function testHomeAboutLinkFollowsPageLifecycleInTheAdmin(): void
+    {
+        $this->client->loginUser($this->createUser('ROLE_ADMIN'));
+
+        // Sans page : bloc affiché, sans lien (et l'absence est mise en cache).
+        self::assertSame([], $this->homeAboutLinks());
+
+        $this->submitPageForm($this->url(PageCrudController::class, Action::NEW), 'À propos', 'a-propos');
+        self::assertResponseRedirects(null, 302);
+        self::assertSame(['/page/a-propos' => 'En savoir plus'], $this->homeAboutLinks());
+        self::assertSame([], $this->footerPageLinks(), 'Le pied de page ne la liste pas.');
+
+        $id = (int) $this->em->getConnection()->fetchOne("SELECT id FROM page WHERE slug = 'a-propos'");
+        $this->client->request('GET', $this->url(PageCrudController::class, Action::INDEX));
+        self::assertResponseIsSuccessful();
+        $this->client->request('POST', $this->url(PageCrudController::class, Action::DELETE, $id), [
+            'token' => $this->sessionCsrfToken('ea-delete'),
+        ]);
+        self::assertResponseRedirects(null, 302);
+        self::assertSame(0, (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM page'));
+        self::assertSame([], $this->homeAboutLinks());
     }
 
     public function testFooterShowsDefaultCopyrightAndCookieButton(): void
@@ -204,6 +227,16 @@ final class HeaderFooterTest extends AdminWebTestCase
         self::assertResponseIsSuccessful();
 
         return $this->links($crawler, 'footer.zy-footer a[href^="/page/"]');
+    }
+
+    /** @return array<string, string> href => texte des liens du bloc « À propos » de l'accueil */
+    private function homeAboutLinks(): array
+    {
+        $crawler = $this->client->request('GET', '/');
+        self::assertResponseIsSuccessful();
+        self::assertCount(1, $crawler->filter('section.zy-about'), 'Bloc affiché même sans la page.');
+
+        return $this->links($crawler, 'section.zy-about a');
     }
 
     /** @return array<string, string> href => texte */

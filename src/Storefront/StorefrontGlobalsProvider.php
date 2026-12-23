@@ -9,7 +9,8 @@ use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 /**
- * Fournit les données globales du storefront (réglages, catégories du menu, pages du pied de page)
+ * Fournit les données globales du storefront (réglages, catégories du menu, pages liées par le
+ * pied de page et par l'accueil)
  * sous forme de tableaux scalaires, avec cache taggable.
  *
  * Objectifs :
@@ -26,7 +27,7 @@ final class StorefrontGlobalsProvider
     public const TAG_CATEGORIES = 'storefront.categories';
 
     // Clé versionnée : incrémenter la version si la structure change
-    private const CACHE_KEY = 'storefront.globals.v10';
+    private const CACHE_KEY = 'storefront.globals.v11';
 
     /**
      * Pages liées par le pied de page, chacune affichée seulement si elle existe (décision du 2026-12-22).
@@ -37,6 +38,11 @@ final class StorefrontGlobalsProvider
         'mentions-legales',
         'politique-de-confidentialite',
     ];
+
+    /**
+     * Page liée par le bloc « À propos de Ziyada » de l'accueil, seulement si elle existe (décision du 2026-12-23).
+     */
+    public const ABOUT_PAGE_SLUG = 'a-propos';
 
     public function __construct(
         private readonly SettingRepository $settings,
@@ -50,6 +56,7 @@ final class StorefrontGlobalsProvider
      *     globalSetting: array<string, mixed>,
      *     globalCategories: list<array{title: string, slug: string}>,
      *     globalFooterPageSlugs: list<string>,
+     *     globalAboutPageExists: bool,
      * }
      */
     public function getGlobals(): array
@@ -64,10 +71,14 @@ final class StorefrontGlobalsProvider
                 self::TAG_CATEGORIES,
             ]);
 
+            // Une seule requête pour toutes les pages liées.
+            $pageSlugs = $this->pages->findExistingSlugs([...self::FOOTER_PAGE_SLUGS, self::ABOUT_PAGE_SLUG]);
+
             return [
                 'globalSetting'         => $this->settings->findOneForLayout() ?? $this->defaultSetting(),
                 'globalCategories'      => $this->categories->findForLayout(),
-                'globalFooterPageSlugs' => $this->pages->findExistingSlugs(self::FOOTER_PAGE_SLUGS),
+                'globalFooterPageSlugs' => array_values(array_intersect($pageSlugs, self::FOOTER_PAGE_SLUGS)),
+                'globalAboutPageExists' => \in_array(self::ABOUT_PAGE_SLUG, $pageSlugs, true),
             ];
         });
     }

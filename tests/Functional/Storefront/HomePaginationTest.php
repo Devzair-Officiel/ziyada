@@ -79,7 +79,7 @@ final class HomePaginationTest extends AdminWebTestCase
         $crawler = $this->client->request('GET', '/');
 
         self::assertSame('zy-page-cream', $crawler->filter('body')->attr('class'));
-        self::assertCount(0, $crawler->filter('.zy-header--overlay'), 'En-tête transparent : PR 2b.');
+        self::assertCount(0, $crawler->filter('.zy-header--overlay'), 'Sans image d\'accueil déposée (dossier des tests vide) : en-tête opaque.');
         foreach (['.banner_section', '.carousel', '.nide-reassurance', '.nide-selection-intro', '.nide-tabs', '.nide-trust', '.nide-faq', 'video'] as $selector) {
             self::assertCount(0, $crawler->filter($selector), $selector);
         }
