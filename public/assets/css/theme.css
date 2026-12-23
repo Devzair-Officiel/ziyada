@@ -1289,6 +1289,58 @@ body.zy-page-cream {
 	padding-bottom: var(--zy-space-8);
 }
 
+/* ── Accueil : catalogue paginé (home/index.html.twig) ── */
+
+.zy-home__catalogue {
+	padding-top: var(--zy-space-6);
+	padding-bottom: var(--zy-space-8);
+}
+
+.zy-home__head {
+	text-align: center;
+}
+
+.zy-home__intro {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.zy-home__ornament {
+	display: block;
+}
+
+.zy-home__title {
+	margin: var(--zy-space-4) 0;
+	font-family: var(--zy-font-title);
+	font-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);
+	font-weight: var(--zy-weight-light);
+	line-height: 1.15;
+	letter-spacing: var(--zy-letter-spacing-caps);
+	text-transform: uppercase;
+	color: var(--zy-color-ink);
+}
+
+.zy-home__lead {
+	max-width: 60ch;
+	margin: 0;
+	font-family: var(--zy-font-text);
+	color: var(--zy-color-text);
+}
+
+.zy-home__count {
+	margin: var(--zy-space-4) 0 var(--zy-space-6);
+	font-family: var(--zy-font-text);
+	font-size: .875rem;
+	color: var(--zy-color-text);
+}
+
+.zy-home__empty {
+	margin: var(--zy-space-6) 0;
+	text-align: center;
+	color: var(--zy-color-ink);
+}
+
 /* Texte riche saisi dans l'admin : liens en noir chaud souligné (l'or hérité #c8963e fait 2,33:1 sur crème) */
 .zy-richtext a,
 .zy-richtext a:hover {
@@ -1545,7 +1597,8 @@ body.zy-page-cream {
 .zy-header :focus-visible,
 .zy-drawer :focus-visible,
 .zy-pagination :focus-visible,
-.zy-category :focus-visible {
+.zy-category :focus-visible,
+.zy-home :focus-visible {
 	outline: var(--zy-focus-ring);
 	outline-offset: var(--zy-focus-offset);
 }

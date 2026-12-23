@@ -119,25 +119,6 @@
 .banner_half_content {
 	padding: 100px 0 80px;
 }
-.banner_section:not(.full_screen), 
-.banner_section:not(.full_screen) .carousel-item, 
-.banner_section:not(.full_screen) .banner_content_wrap, 
-.banner_section:not(.full_screen) .banner_content_wrap .carousel-item {
-	height: 600px;
-}
-.banner_section.slide_medium, 
-.banner_section.slide_medium .carousel-item, 
-.banner_section.slide_medium .banner_content_wrap, 
-.banner_section.slide_medium .banner_content_wrap .carousel-item, 
-.banner_section.shop_el_slider, 
-.banner_section.shop_el_slider .carousel-item, 
-.banner_section.shop_el_slider .banner_content_wrap, 
-.banner_section.shop_el_slider .banner_content_wrap .carousel-item {
-	height: 400px;
-}
-.banner_content h2 {
-	font-size: 52px;
-}
 .banner_content1 h2 {
 	font-size: 64px;
 }
@@ -318,32 +299,6 @@
 }
 .dropdown-toggle::after {
 	float: right;
-}
-.banner_section:not(.full_screen), 
-.banner_section:not(.full_screen) .carousel-item, 
-.banner_section:not(.full_screen) .banner_content_wrap, 
-.banner_section:not(.full_screen) .banner_content_wrap .carousel-item {
-	height: 600px;
-}
-.banner_section:not(.full_screen), 
-.banner_section:not(.full_screen) .carousel-item, 
-.banner_section:not(.full_screen) .banner_content_wrap, 
-.banner_section:not(.full_screen) .banner_content_wrap .carousel-item {
-	height: 500px;
-}
-.banner_section.full_screen.banner_half_content,
-.banner_section:not(.full_screen).banner_half_content,
-.banner_section:not(.full_screen).banner_half_content .banner_content_wrap {
-	height: auto;
-}
-.banner_section.slide_medium, 
-.banner_section.slide_medium .carousel-item, 
-.banner_section.slide_medium .banner_content_wrap, 
-.banner_section.slide_medium .banner_content_wrap .carousel-item {
-	height: 350px;
-}
-.banner_content h2 {
-	font-size: 44px;
 }
 .banner_content1 h2 {
 	font-size: 54px;
@@ -592,9 +547,6 @@ div.banner_large_pad {
 .sm-height-300 {
 	height: 300px !important;
 }
-.banner_content h2 {
-	font-size: 36px;
-}
 .full_screen, .full_screen .carousel-item {
 	min-height: 100%;
 }
@@ -616,24 +568,6 @@ div.banner_large_pad {
 }
 .banner_half_content {
 	padding: 100px 0 50px;
-}
-.banner_section:not(.full_screen), 
-.banner_section:not(.full_screen) .carousel-item, 
-.banner_section:not(.full_screen) .banner_content_wrap, 
-.banner_section:not(.full_screen) .banner_content_wrap .carousel-item {
-	height: 500px;
-}
-.banner_section:not(.full_screen), 
-.banner_section:not(.full_screen) .carousel-item, 
-.banner_section:not(.full_screen) .banner_content_wrap, 
-.banner_section:not(.full_screen) .banner_content_wrap .carousel-item {
-	height: 400px;
-}
-.banner_section.slide_medium, 
-.banner_section.slide_medium .carousel-item, 
-.banner_section.slide_medium .banner_content_wrap, 
-.banner_section.slide_medium .banner_content_wrap .carousel-item {
-	height: 350px;
 }
 .banner_content1 h2 {
 	font-size: 44px;
@@ -931,15 +865,6 @@ p {
 .heading_s1 {
 	margin-bottom: 15px;
 }
-.banner_section.slide_medium, .banner_section.slide_medium .carousel-item, .banner_section.slide_medium .banner_content_wrap, .banner_section.slide_medium .banner_content_wrap .carousel-item {
-	height: 250px;
-}
-.banner_section:not(.full_screen), .banner_section:not(.full_screen) .carousel-item, .banner_section:not(.full_screen) .banner_content_wrap, .banner_section:not(.full_screen) .banner_content_wrap .carousel-item {
-	height: 350px;
-}
-.banner_content h2 {
-	font-size: 28px;
-}
 .banner_content1 h2 {
 	font-size: 34px;
 }
@@ -1165,9 +1090,6 @@ p {
 }
 .banner_content1 h2 {
 	font-size: 30px;
-}
-.banner_content p {
-	margin-bottom: 5px;
 }
 .banner_content2 h2 {
 	font-size: 26px;
@@ -1474,12 +1396,6 @@ footer .widget_title,
 .fb_style1::before {
 	width: 220px;
 }
-.banner_content h2 {
-	margin-bottom: 15px;
-}
-.banner_content p {
-	margin-bottom: 20px;
-}
 .newsletter_form input, .newsletter_form input:focus {
 	height: 44px;
 }
@@ -1585,18 +1501,6 @@ footer .widget_title,
 /* ---- ≤ 991px — tablette ---- */
 @media only screen and (max-width: 991px) {
 
-    .nide-reassurance { padding: 2.5rem 0; }
-
-    /* 2 colonnes : piliers 1 et 2 côte à côte, pilier 3 pleine largeur */
-    .nide-reassurance__list { flex-wrap: wrap; }
-    .nide-reassurance__item { flex: 1 1 50%; max-width: 50%; }
-    .nide-reassurance__item:nth-child(3) {
-        flex: 1 1 100%;
-        max-width: 100%;
-        border-top: 1px solid #ede8e0;
-    }
-    .nide-reassurance__item:nth-child(3)::before { display: none; }
-
     /* Trust : colonne unique */
     .nide-trust__inner { flex-direction: column; gap: 2.5rem; }
     .nide-trust__deco-col { order: -1; flex: 0 0 auto; }
@@ -1606,44 +1510,6 @@ footer .widget_title,
 
 /* ---- ≤ 767px — mobile ---- */
 @media only screen and (max-width: 767px) {
-
-    /* Reassurance : 1 colonne, layout colonne centré */
-    .nide-reassurance__item {
-        flex: 1 1 100%;
-        max-width: 100%;
-        padding: 1.5rem 1.5rem;
-        border-top: 1px solid #ede8e0;
-    }
-    .nide-reassurance__item:first-child { border-top: none; }
-    .nide-reassurance__item:nth-child(3) { border-top: 1px solid #ede8e0; }
-    .nide-reassurance__item + .nide-reassurance__item::before { display: none; }
-    .nide-reassurance__icon { width: 56px; height: 56px; margin-bottom: 1rem; }
-
-    /* Intro sélection */
-    .nide-selection-intro { margin-bottom: 2rem; }
-    .nide-selection-intro__title { font-size: 1.4rem; }
-    .nide-selection-intro__body p { font-size: .85rem; }
-
-    /* Tabs : largeur égale, pleine ligne */
-    .nide-tabs .nav-tabs,
-    .nide-tabs .nide-tabs__list {
-        flex-wrap: nowrap;
-        justify-content: stretch;
-    }
-    .nide-tabs .nav-item {
-        flex: 1;
-        text-align: center;
-    }
-    .nide-tabs .nav-tabs .nav-link,
-    .nide-tabs .nide-tabs__link {
-        display: block !important;
-        width: 100%;
-        padding: .65rem .5rem !important;
-        font-size: .68rem !important;
-        letter-spacing: .08em !important;
-        white-space: nowrap;
-        text-align: center;
-    }
 
     /* Cards */
     .nide-card { margin-bottom: 14px; }
@@ -1678,25 +1544,12 @@ footer .widget_title,
 /* ---- ≤ 480px — petit mobile ---- */
 @media only screen and (max-width: 480px) {
 
-    .nide-reassurance { padding: 1.5rem 0; }
-    .nide-reassurance__item { padding: 1.1rem 1rem; }
-    .nide-reassurance__icon { width: 48px; height: 48px; }
-    .nide-reassurance__title { font-size: 1.05rem; }
-    .nide-reassurance__text { font-size: .8rem; }
-
     /* Sur très petit écran, masquer origin/tasting dans les demi-colonnes */
     .col-6 .nide-card .nide-card__origin,
     .col-6 .nide-card .nide-card__tasting { display: none; }
 
     .nide-trust__link { font-size: .75rem; }
     .nide-faq__question { font-size: .825rem; }
-}
-
-/* ---- Slider : image mobile ---- */
-@media only screen and (max-width: 767px) {
-    .carousel-item.background_bg {
-        background-image: var(--slide-bg-mobile) !important;
-    }
 }
 
 /* ---- Hero slider — supprimé, géré dans style.refactor.css ---- */
@@ -1897,29 +1750,8 @@ footer .widget_title,
    HERO BANNER — Responsive
    ========================================================== */
 
-/* ── ≤ 1199px : grande tablette ── */
-@media only screen and (max-width: 1199px) {
-    .banner_section .banner_content h1,
-    .slider-video-item .banner_content h1 {
-        font-size: clamp(1.6rem, 3.5vw, 2.4rem) !important;
-    }
-}
-
 /* ── ≤ 991px : tablette ── */
 @media only screen and (max-width: 991px) {
-
-    /* Contrôles carousel toujours visibles sur tablette (pas de hover) */
-    .banner_section.slide_medium .carousel-control-prev,
-    .banner_section.slide_medium .carousel-control-next {
-        opacity: .7 !important;
-        width: 38px !important;
-        height: 38px !important;
-    }
-
-    /* Gradient de sortie plus petit */
-    .banner_section.shop_banner_slider::before {
-        height: 60px;
-    }
 
     /* Kicker plus compact */
     .banner-kicker {
@@ -1932,19 +1764,6 @@ footer .widget_title,
 /* ── ≤ 767px : mobile paysage ── */
 @media only screen and (max-width: 767px) {
 
-    /* Contenu pleine largeur */
-    .banner_section .col-lg-7.col-9,
-    .slider-video-item .col-lg-7.col-9 {
-        flex: 0 0 100%;
-        max-width: 100%;
-        padding: 0 1.25rem;
-    }
-
-    .banner_section .banner_content,
-    .slider-video-item .banner_content {
-        text-align: center;
-    }
-
     /* Kicker centré */
     .banner-kicker {
         display: block;
@@ -1954,28 +1773,6 @@ footer .widget_title,
         margin-right: auto;
     }
 
-    /* Titre plus resserré */
-    .banner_section .banner_content h1,
-    .slider-video-item .banner_content h1 {
-        font-size: clamp(1.4rem, 5vw, 2rem) !important;
-        margin-bottom: 1rem !important;
-    }
-
-    /* Bouton centré */
-    .banner_section .banner_content .btn,
-    .slider-video-item .banner_content .btn {
-        display: inline-block;
-    }
-
-    /* Contrôles : plus petits, toujours visibles */
-    .banner_section.slide_medium .carousel-control-prev,
-    .banner_section.slide_medium .carousel-control-next {
-        width: 34px !important;
-        height: 34px !important;
-        opacity: .8 !important;
-    }
-    .banner_section.slide_medium .carousel-control-prev { left: 10px !important; }
-    .banner_section.slide_medium .carousel-control-next { right: 10px !important; }
 }
 
 /* ── ≤ 575px : petit mobile portrait ── */
@@ -1984,32 +1781,6 @@ footer .widget_title,
     /* Kicker masqué sur très petit écran pour aérer */
     .banner-kicker { display: none; }
 
-    /* Titre lisible */
-    .banner_section .banner_content h1,
-    .slider-video-item .banner_content h1 {
-        font-size: clamp(1.3rem, 6vw, 1.7rem) !important;
-        text-shadow: 0 1px 10px rgba(0,0,0,.5) !important;
-    }
-
-    /* Overlay légèrement renforcé sur mobile pour le contraste */
-    .slider-video-item::after,
-    .banner_section.slide_medium .carousel-item.background_bg::after {
-        background: linear-gradient(
-            105deg,
-            rgb(10 6 2 / 55%) 0%,
-            rgb(10 6 2 / 28%) 50%,
-            rgb(10 6 2 / 06%) 100%
-        ) !important;
-    }
-
-    /* Gradient de sortie réduit */
-    .banner_section.shop_banner_slider::before { height: 40px; }
-
-    /* Contrôles masqués (swipe natif) */
-    .banner_section.slide_medium .carousel-control-prev,
-    .banner_section.slide_medium .carousel-control-next {
-        display: none !important;
-    }
 }
 
 /* ==========================================================

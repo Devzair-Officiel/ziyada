@@ -1,0 +1,25 @@
+{#
+	Grille de cartes produit (zy-grid) : catégorie et accueil.
+	Paramètres :
+	  - products (requis) : produits de la page ;
+	  - empty_message (requis) : texte affiché quand la liste est vide ;
+	  - empty_class (facultatif) : classe de ce paragraphe.
+	Titres des cartes en <h2> : la grille suit directement le <h1> de la page.
+#}
+{% if products|length > 0 %}
+	{% set _wishlistIds = wishlist_product_ids() %}
+	<ul class="zy-grid" role="list">
+		{% for product in products %}
+			<li class="zy-grid__item">
+				{% include 'components/_product_card.html.twig' with {
+					product: product,
+					position: loop.index0,
+					heading_level: 2,
+					wishlist_ids: _wishlistIds
+				} only %}
+			</li>
+		{% endfor %}
+	</ul>
+{% else %}
+	<p{% if empty_class|default('') %} class="{{ empty_class }}"{% endif %}>{{ empty_message }}</p>
+{% endif %}

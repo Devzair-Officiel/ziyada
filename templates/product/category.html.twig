@@ -46,23 +46,11 @@
 		</section>
 
 		<section class="container zy-category__products" aria-label="Produits">
-			{% if pagination.items|length > 0 %}
-				{% set _wishlistIds = wishlist_product_ids() %}
-				<ul class="zy-grid" role="list">
-					{% for product in pagination.items %}
-						<li class="zy-grid__item">
-							{% include 'components/_product_card.html.twig' with {
-								product: product,
-								position: loop.index0,
-								heading_level: 2,
-								wishlist_ids: _wishlistIds
-							} only %}
-						</li>
-					{% endfor %}
-				</ul>
-			{% else %}
-				<p class="zy-category__empty">Aucun produit disponible dans cette catégorie pour le moment.</p>
-			{% endif %}
+			{% include 'components/_product_grid.html.twig' with {
+				products: pagination.items,
+				empty_message: 'Aucun produit disponible dans cette catégorie pour le moment.',
+				empty_class: 'zy-category__empty'
+			} only %}
 
 			{% include 'components/_pagination.html.twig' with {
 				pagination: pagination,
