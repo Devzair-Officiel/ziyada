@@ -206,10 +206,12 @@ final class DemoCatalogCommandTest extends AdminWebTestCase
         self::assertSame('Huiles (démo)', trim($page1->filter('h1')->text()));
         self::assertCount(16, $page1->filter('.zy-card'));
         self::assertCount(1, $page1->filter('nav.zy-pagination'));
+        self::assertSame('17 produits', trim($page1->filter('.zy-category__count')->text()), 'Iris, non disponible, n\'est pas compté.');
 
         $page2 = $this->client->request('GET', '/categorie/demo-huiles?page=2');
         self::assertResponseIsSuccessful();
-        self::assertGreaterThan(0, $page2->filter('.zy-card')->count());
+        self::assertCount(1, $page2->filter('.zy-card'));
+        self::assertStringNotContainsString('demo-huile-iris', $page1->html().$page2->html());
 
         $savons = $this->client->request('GET', '/categorie/demo-savons');
         self::assertResponseIsSuccessful();

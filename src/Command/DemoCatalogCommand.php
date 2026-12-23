@@ -26,9 +26,10 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
  * Catalogue de démonstration, réservé au développement : 2 catégories et 22 produits fictifs
  * avec images de test, pour regarder la page catégorie et sa pagination avec des données réalistes.
  *
- *   - « Huiles (démo) » (demo-huiles) : 18 produits, soit 2 pages de 16, avec les cas d'affichage
- *     (nouveautés, ruptures, pause qualité, promo, sans accroche, sans contenance, titres longs,
- *     sans image, vidéo YouTube en premier média, produit non disponible) ;
+ *   - « Huiles (démo) » (demo-huiles) : 18 produits dont 17 listés, soit 2 pages de 16, avec les
+ *     cas d'affichage (nouveautés, ruptures, pause qualité, promo, sans accroche, sans contenance,
+ *     titres longs, sans image, vidéo YouTube en premier média) et un produit non disponible,
+ *     absent de la page ;
  *   - « Savons (démo) » (demo-savons) : 4 produits.
  *
  * Garde-fous :
@@ -373,8 +374,8 @@ final class DemoCatalogCommand extends Command
     }
 
     /**
-     * Données fictives. Les cas d'affichage sont dans la 1re catégorie, triée par id comme la page :
-     * page 1 = 16 premiers produits, page 2 = les 2 derniers.
+     * Données fictives. Les cas d'affichage sont dans la 1re catégorie, triée par id comme la page,
+     * qui ne liste pas le produit non disponible (Iris) : page 1 = 16 produits, page 2 = le dernier.
      *
      * @return list<array{slug: string, title: string, intro: string, description: string, shape: string, products: list<array{slug: string, title: string, price: int, solde?: int, stock?: int, accroche?: string, quantity?: int, new?: bool, unavailable?: bool, hold?: bool, images?: int, video?: bool}>}>
      */
@@ -404,7 +405,7 @@ final class DemoCatalogCommand extends Command
                     ['slug' => 'demo-huile-nacre', 'title' => 'Huile démo Nacre', 'price' => 2290, 'accroche' => 'Produit fictif pour tester l\'affichage.', 'quantity' => 100],
                     ['slug' => 'demo-huile-opale', 'title' => 'Huile démo Opale', 'price' => 1890, 'accroche' => 'Produit fictif pour tester l\'affichage.', 'quantity' => 50],
                     ['slug' => 'demo-huile-perle', 'title' => 'Huile démo Perle', 'price' => 1390, 'accroche' => 'Produit fictif pour tester l\'affichage.', 'quantity' => 100],
-                    ['slug' => 'demo-huile-quartz', 'title' => 'Huile démo Quartz', 'price' => 1590, 'accroche' => 'Produit fictif en rupture, en page 2.', 'quantity' => 100, 'stock' => 0],
+                    ['slug' => 'demo-huile-quartz', 'title' => 'Huile démo Quartz', 'price' => 1590, 'accroche' => 'Produit fictif en rupture, en fin de page 1.', 'quantity' => 100, 'stock' => 0],
                     ['slug' => 'demo-huile-rivage', 'title' => 'Huile démo Rivage au nom volontairement allongé', 'price' => 2490, 'accroche' => 'Nouveauté fictive au titre long, en page 2.', 'quantity' => 100, 'new' => true],
                 ],
             ],

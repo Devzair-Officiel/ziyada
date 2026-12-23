@@ -17,6 +17,8 @@ use Symfony\Component\DomCrawler\Crawler;
  * Page catégorie paginée (phase 2.2) : 16 produits par page, page 1 sans paramètre,
  * pages suivantes en ?page=N ; ?page=1 redirige (301), un numéro invalide ou hors
  * limites répond 404 ; chaque page a son titre, sa description et sa canonique.
+ * Seuls les produits disponibles (isAvailable) sont listés et comptés, comme sur l'accueil ;
+ * un produit en rupture de stock reste listé.
  *
  * Base SQLite et client de AdminWebTestCase ; Setting de base créé par app:setting:init.
  */
@@ -64,6 +66,93 @@ final class CategoryPaginationTest extends AdminWebTestCase
         $slugs = $this->productSlugs($this->client->request('GET', '/categorie/huiles'));
 
         self::assertSame(['produit-01', 'produit-02'], $slugs);
+    }
+
+    public function testUnavailableProductIsNeitherListedNorCounted(): void
+    {
+        $category = $this->createCategory();
+        $this->createProducts($category, 1, 'retire', available: false);
+        $this->createProducts($category, 2);
+
+        $crawler = $this->client->request('GET', '/categorie/huiles');
+        self::assertResponseIsSuccessful();
+
+        self::assertSame(['produit-01', 'produit-02'], $this->productSlugs($crawler));
+        self::assertSame('2 produits', trim($crawler->filter('.zy-category__count')->text()));
+        self::assertStringNotContainsString('retire-01', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testSixteenAvailableAndOneUnavailableFitOnASinglePage(): void
+    {
+        $category = $this->createCategory();
+        $expected = $this->createProducts($category, 8);
+        $this->createProducts($category, 1, 'retire', available: false);
+        $expected = [...$expected, ...$this->createProducts($category, 8, 'suite')];
+
+        $crawler = $this->client->request('GET', '/categorie/huiles');
+        self::assertResponseIsSuccessful();
+
+        self::assertSame($expected, $this->productSlugs($crawler));
+        self::assertSame('16 produits', trim($crawler->filter('.zy-category__count')->text()));
+        self::assertCount(0, $crawler->filter('nav[aria-label="Pagination"]'));
+
+        $this->client->request('GET', '/categorie/huiles?page=2');
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testSeventeenAvailableAndOneUnavailableSpreadOverTwoPages(): void
+    {
+        $category = $this->createCategory();
+        $expected = $this->createProducts($category, 8);
+        $this->createProducts($category, 1, 'retire', available: false);
+        $expected = [...$expected, ...$this->createProducts($category, 9, 'suite')];
+
+        $first = $this->client->request('GET', '/categorie/huiles');
+        self::assertResponseIsSuccessful();
+        $second = $this->client->request('GET', '/categorie/huiles?page=2');
+        self::assertResponseIsSuccessful();
+
+        self::assertSame($expected, [...$this->productSlugs($first), ...$this->productSlugs($second)]);
+        self::assertCount(1, $this->productSlugs($second));
+        foreach ([$first, $second] as $crawler) {
+            self::assertSame('17 produits', trim($crawler->filter('.zy-category__count')->text()));
+        }
+        self::assertSame('/categorie/huiles?page=2', $first->filter('nav[aria-label="Pagination"] a[rel="next"]')->attr('href'));
+        self::assertCount(0, $second->filter('nav[aria-label="Pagination"] a[rel="next"]'), 'Page 2 = dernière page.');
+
+        $this->client->request('GET', '/categorie/huiles?page=3');
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testCategoryWithOnlyUnavailableProductsShowsTheEmptyState(): void
+    {
+        $category = $this->createCategory();
+        $this->createProducts($category, 3, 'retire', available: false);
+
+        $crawler = $this->client->request('GET', '/categorie/huiles');
+        self::assertResponseIsSuccessful();
+
+        self::assertSame([], $this->productSlugs($crawler));
+        self::assertStringContainsString('Aucun produit disponible', $crawler->filter('.category-page')->text());
+        self::assertCount(0, $crawler->filter('.zy-category__count'));
+        self::assertCount(0, $crawler->filter('nav[aria-label="Pagination"]'));
+        self::assertCount(0, $crawler->filter('head link[rel="preload"][as="image"]'));
+
+        $this->client->request('GET', '/categorie/huiles?page=2');
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testOutOfStockAvailableProductIsStillListed(): void
+    {
+        $category = $this->createCategory();
+        $this->createProducts($category, 1, 'rupture', stock: 0);
+
+        $crawler = $this->client->request('GET', '/categorie/huiles');
+        self::assertResponseIsSuccessful();
+
+        self::assertSame(['rupture-01'], $this->productSlugs($crawler));
+        self::assertSame('1 produit', trim($crawler->filter('.zy-category__count')->text()));
+        self::assertSame('Rupture de stock', trim($crawler->filter('.zy-card__status')->text()));
     }
 
     public function testPageOneParameterRedirectsPermanentlyToTheUrlWithoutParameter(): void
@@ -256,7 +345,7 @@ final class CategoryPaginationTest extends AdminWebTestCase
     /**
      * @return list<string> slugs dans l'ordre de création (ids croissants)
      */
-    private function createProducts(Category $category, int $count, string $prefix = 'produit'): array
+    private function createProducts(Category $category, int $count, string $prefix = 'produit', bool $available = true, int $stock = 10): array
     {
         $slugs = [];
         for ($i = 1; $i <= $count; ++$i) {
@@ -266,8 +355,8 @@ final class CategoryPaginationTest extends AdminWebTestCase
                 ->setSlug($slug)
                 ->setDescription('Description de test.')
                 ->setRegularPrice(1290)
-                ->setStock(10)
-                ->setIsAvailable(true);
+                ->setStock($stock)
+                ->setIsAvailable($available);
             $product->addCategory($category);
             $this->em->persist($product);
             $slugs[] = $slug;
