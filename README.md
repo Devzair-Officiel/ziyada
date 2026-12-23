@@ -147,7 +147,7 @@ docker compose exec php php bin/console app:demo:catalog           # crée 2 cat
 docker compose exec php php bin/console app:demo:catalog --purge   # les supprime, avec leurs images (confirmation demandée)
 ```
 
-- Pages à regarder : `/categorie/demo-huiles` (18 produits, donc `?page=2`) et `/categorie/demo-savons` (4 produits). La 1re catégorie réunit les cas d'affichage : nouveautés, ruptures, pause qualité, promo, sans accroche, sans contenance, titres longs, sans image, vidéo YouTube en premier média, produit non disponible.
+- Pages à regarder : `/categorie/demo-huiles` (17 produits listés, donc `?page=2`) et `/categorie/demo-savons` (4 produits). La 1re catégorie réunit les cas d'affichage : nouveautés, ruptures, pause qualité, promo, sans accroche, sans contenance, titres longs, sans image, vidéo YouTube en premier média ; elle contient aussi un produit non disponible (« Huile démo Iris »), absent de la page et visible dans l'admin.
 - Commande enregistrée en `dev` et `test` seulement, et refusée ailleurs. Elle ne modifie aucune donnée existante : slugs `demo-…`, produits et catégories en noindex, images `demo-…` (WebP et variantes) dans `public/assets/images/products/`.
 - Un seul lancement : si le catalogue existe déjà, elle s'arrête et renvoie vers `--purge`. `--purge` ne supprime que les catégories et produits créés par la commande (liste fixe de slugs) et leurs fichiers ; un produit `demo-…` créé à la main reste.
 - Aucune donnée de démonstration dans les migrations.

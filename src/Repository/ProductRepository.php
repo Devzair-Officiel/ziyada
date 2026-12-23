@@ -45,6 +45,9 @@ class ProductRepository extends ServiceEntityRepository
     /**
      * Une page des produits d'une catégorie, médias pré-chargés.
      *
+     * Seuls les produits disponibles (isAvailable) sont listés et comptés, comme
+     * sur l'accueil ; un produit en rupture de stock reste listé.
+     *
      * Ordre stable par id : une page donnée montre toujours les mêmes produits,
      * sans doublon ni oubli d'une page à l'autre. Hors limites, la page est
      * renvoyée vide sans charger de produits (le contrôleur répond 404).
@@ -57,6 +60,7 @@ class ProductRepository extends ServiceEntityRepository
             ->innerJoin('p.categories', 'c')
             ->leftJoin('p.medias', 'm')->addSelect('m')
             ->where('c = :category')
+            ->andWhere('p.isAvailable = true')
             ->setParameter('category', $category);
 
         return $this->paginate($qb, $page, $perPage);
@@ -66,8 +70,8 @@ class ProductRepository extends ServiceEntityRepository
      * Une page du catalogue complet (accueil), médias pré-chargés.
      *
      * Seuls les produits disponibles (isAvailable) sont listés, comme sur
-     * l'accueil avant la pagination ; même ordre et mêmes règles que
-     * findCategoryPage.
+     * l'accueil avant la pagination ; même filtre, même ordre et mêmes règles
+     * que findCategoryPage.
      *
      * @return Pagination<Product>
      */
