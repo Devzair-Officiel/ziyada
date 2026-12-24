@@ -46,6 +46,9 @@ jobs:
     env:
       # Même nom d'image pour bake et pour compose (ziyada-app-php)
       IMAGES_PREFIX: ziyada-
+      # Les trois fichiers, pour toutes les commandes compose du job : la surcharge de CI
+      # retire les ports publiés sur l'hôte (le 443 du runner peut être déjà pris).
+      COMPOSE_FILE: compose.yaml:compose.override.yaml:.github/compose.ci.yaml
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -92,6 +95,14 @@ jobs:
           APP_SECRET=${app_secret}
           MAILER_DSN=smtp://mailer:1025
           EOF
+      # Diagnostic seul, jamais bloquant : image du runner et ce qui écoute déjà sur le 80 et le 443.
+      - name: Diagnostics before start
+        continue-on-error: true
+        run: |
+          echo "ImageOS=${ImageOS:-inconnu} ImageVersion=${ImageVersion:-inconnu}"
+          docker compose version || true
+          sudo ss -ltnup 'sport = :80 or sport = :443' || true
+          docker ps -a || true
       - name: Start services
         run: docker compose up -d --wait --no-build
       - name: Doctrine Schema Validator
@@ -107,17 +118,23 @@ jobs:
           grep -q 'déjà présent' <<< "${second}"
       - name: Check HTTP reachability
         run: |
-          # Depuis http:// en suivant les redirections (HTTPS, certificat interne de Caddy)
+          # Dans le conteneur php (aucun port publié sur l'hôte en CI), depuis http:// en suivant
+          # les redirections (HTTPS, certificat interne de Caddy) : 200 et URL finale en https://
           for path in / /robots.txt; do
-            result="$(curl --silent --show-error --insecure --location --fail \
+            result="$(docker compose exec -T php curl --silent --show-error --insecure --location --fail \
               --retry 5 --retry-delay 3 --retry-all-errors \
               --output /dev/null --write-out '%{http_code} %{num_redirects} %{url_effective}' \
               "http://localhost${path}")"
             echo "${path} -> ${result}"
             [ "${result%% *}" = 200 ]
+            [[ "${result##* }" == https://* ]]
           done
       - name: Diagnostics on failure
         if: failure()
         run: |
+          echo "ImageOS=${ImageOS:-inconnu} ImageVersion=${ImageVersion:-inconnu}"
+          docker compose version || true
+          sudo ss -ltnup 'sport = :80 or sport = :443' || true
+          docker ps -a || true
           docker compose ps -a
           docker compose logs --no-color --timestamps
