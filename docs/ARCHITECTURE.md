@@ -104,7 +104,7 @@ Colissimo (`Service/Carrier/ColissimoClient`) : génération d'étiquettes (domi
 
 - `compose.yaml` : `php` (FrankenPHP), `messenger-worker`, `database` (PostgreSQL 16 Alpine). `compose.override.yaml` (dev) ajoute Mailpit et des cibles de développement ; `compose.prod.yaml` (prod) ajoute Netdata et les volumes d'uploads. Dockerfile en plusieurs cibles (`frankenphp_dev`, `frankenphp_prod`).
 - Configuration par variables d'environnement (`.env` ne contient aucun secret). Sauvegardes vers un stockage objet via rclone (`scripts/backup.sh`, `docs/backup-strategy.md`).
-- CI : `.github/workflows/ci.yaml`, deux jobs. « PHPUnit & PHPStan » : sous PHP 8.4, sans base. « Tests » : construit les images de dev (bake), démarre la stack sur base neuve (`up -d --wait`, `.env.dev.local` généré avec des valeurs aléatoires), puis `doctrine:schema:validate`, `app:setting:init` et un contrôle HTTP de quelques pages (200 après redirections).
+- CI : `.github/workflows/ci.yaml`, deux jobs. « PHPUnit & PHPStan » : sous PHP 8.4, sans base. « Tests » : construit les images de dev (bake), démarre la stack sur base neuve (`up -d --wait`, `.env.dev.local` généré avec des valeurs aléatoires, aucun port publié sur l'hôte par la surcharge `.github/compose.ci.yaml`), puis `doctrine:schema:validate`, `app:setting:init` et un contrôle HTTP de quelques pages depuis le conteneur `php` (200 après redirection vers HTTPS).
 - Tâches planifiées : `docs/cron-tasks.md`. Mise en production : `docs/mise-en-production.md`. Supervision : `docs/monitoring.md`.
 
 ## 10. Tests
