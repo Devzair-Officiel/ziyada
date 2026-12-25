@@ -1795,6 +1795,54 @@ body.zy-page-cream {
 	color: var(--zy-color-text);
 }
 
+/* Survol et focus clavier : la carte monte de 3 px, le filet or se rapproche de l'arche (10 → 5 px),
+   l'image zoome dans l'arche (qui la découpe ; badge, « + » et cœur sont hors de l'arche), le « + » grossit.
+   Transformations seulement : rien ne bouge dans le flux. Survol à la souris seulement ; focus clavier
+   par :has(:focus-visible), pas au clic. Aucun mouvement avec prefers-reduced-motion. */
+.zy-card,
+.zy-card__frame,
+.zy-card__img {
+	transition: transform .3s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.zy-card:has(:focus-visible) {
+		transform: translateY(-3px);
+	}
+
+	.zy-card:has(:focus-visible) .zy-card__frame {
+		transform: translate(-5px, -5px);
+	}
+
+	.zy-card:has(:focus-visible) .zy-card__img {
+		transform: scale(1.04);
+	}
+
+	.zy-card:has(:focus-visible) .zy-card__add {
+		transform: translate(-50%, 50%) scale(1.08);
+		transition-duration: .3s;
+	}
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+	.zy-card:hover {
+		transform: translateY(-3px);
+	}
+
+	.zy-card:hover .zy-card__frame {
+		transform: translate(-5px, -5px);
+	}
+
+	.zy-card:hover .zy-card__img {
+		transform: scale(1.04);
+	}
+
+	.zy-card:hover .zy-card__add {
+		transform: translate(-50%, 50%) scale(1.08);
+		transition-duration: .3s;
+	}
+}
+
 /* ── Focus visible : noir chaud sur fond clair, crème sur noir chaud ── */
 
 .zy-header :focus-visible,
@@ -1820,6 +1868,9 @@ body.zy-page-cream {
 	.zy-drawer *,
 	.zy-drawer::backdrop,
 	.zy-pagination__item,
+	.zy-card,
+	.zy-card__frame,
+	.zy-card__img,
 	.zy-card__add {
 		transition: none !important;
 		animation: none !important;
