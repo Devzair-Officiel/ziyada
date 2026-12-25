@@ -50,6 +50,10 @@ class SettingRepository extends ServiceEntityRepository
                 's.heroTitle AS heroTitle',
                 's.heroButtonText AS heroButtonText',
                 's.heroButtonUrl AS heroButtonUrl',
+                's.homeHeroImageKey AS home_hero_image_key',
+                's.homeHeroImageWidth AS home_hero_image_width',
+                's.homeHeroImageHeight AS home_hero_image_height',
+                's.homeHeroPortraitKey AS home_hero_portrait_key',
             ])
             ->orderBy('s.id', 'ASC')
             ->setMaxResults(1);

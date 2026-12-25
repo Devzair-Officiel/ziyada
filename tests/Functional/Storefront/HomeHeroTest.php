@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Storefront;
 use App\Entity\Media;
 use App\Entity\Product;
 use App\Enum\MediaType;
+use App\Storefront\StorefrontGlobalsProvider;
 use App\Tests\Functional\Admin\AdminWebTestCase;
 use App\Tests\HomeHeroImageFixture;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -19,14 +20,12 @@ use Symfony\Component\DomCrawler\Crawler;
  * cartes toutes en différé), fond kraft sans image, sans aucune URL d'image absente.
  * Les pages suivantes gardent le comportement de la catégorie.
  *
- * Le dossier de l'image est celui des tests (app.home_hero_dir, vide par défaut) ; la fausse
- * image est déposée avant la 1re requête, le noyau gardant le résultat comme un worker.
+ * L'image est décrite par le Setting (HomeHeroImageFixture, clés aléatoires) : le gabarit ne lit
+ * aucun fichier. Envoi, remplacement et suppression par l'admin : HomeHeroAdminTest.
  * Lien « À propos » selon la page a-propos : HeaderFooterTest (cycle de vie dans l'admin).
  */
 final class HomeHeroTest extends AdminWebTestCase
 {
-    private string $heroDirectory;
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -34,11 +33,6 @@ final class HomeHeroTest extends AdminWebTestCase
         $command = new CommandTester((new Application($this->client->getKernel()))->find('app:setting:init'));
         $command->execute([]);
         $command->assertCommandIsSuccessful();
-
-        $directory = self::getContainer()->getParameter('app.home_hero_dir');
-        self::assertIsString($directory);
-        $this->heroDirectory = $directory;
-        HomeHeroImageFixture::remove($this->heroDirectory);
 
         // 17 produits avec image : une page 2, et une 1re carte à précharger.
         for ($i = 1; $i <= 17; ++$i) {
@@ -55,16 +49,9 @@ final class HomeHeroTest extends AdminWebTestCase
         $this->em->flush();
     }
 
-    protected function tearDown(): void
-    {
-        HomeHeroImageFixture::remove($this->heroDirectory);
-
-        parent::tearDown();
-    }
-
     public function testFirstPageWithImageShowsItUnderTheTransparentHeader(): void
     {
-        HomeHeroImageFixture::install($this->heroDirectory);
+        [$key, $portraitKey] = HomeHeroImageFixture::apply($this->em);
 
         $crawler = $this->home();
 
@@ -74,14 +61,14 @@ final class HomeHeroTest extends AdminWebTestCase
         $source = $crawler->filter('.zy-hero__media picture source');
         self::assertCount(1, $source);
         self::assertSame('(orientation: portrait)', $source->attr('media'));
-        self::assertSame('/assets/images/home/accueil-portrait-720.webp 720w, /assets/images/home/accueil-portrait-1080.webp 1080w', $source->attr('srcset'));
+        self::assertSame(self::portraitSrcset($portraitKey), $source->attr('srcset'));
         self::assertSame('100vw', $source->attr('sizes'));
         self::assertSame(['1080', '1920'], [$source->attr('width'), $source->attr('height')]);
 
         $img = $crawler->filter('.zy-hero__media picture img.zy-hero__img');
         self::assertCount(1, $img);
-        self::assertSame('/assets/images/home/accueil-2560.webp', $img->attr('src'));
-        self::assertSame(self::landscapeSrcset(), $img->attr('srcset'));
+        self::assertSame("/assets/images/home/accueil-{$key}-2560.webp", $img->attr('src'));
+        self::assertSame(self::landscapeSrcset($key), $img->attr('srcset'));
         self::assertSame('100vw', $img->attr('sizes'));
         self::assertSame(['2560', '1707'], [$img->attr('width'), $img->attr('height')]);
         self::assertSame('', $img->attr('alt'), 'Image décorative.');
@@ -92,8 +79,8 @@ final class HomeHeroTest extends AdminWebTestCase
         $preloads = $crawler->filter('head link[rel="preload"][as="image"]');
         self::assertSame(
             [
-                ['(orientation: portrait)', '/assets/images/home/accueil-portrait-720.webp 720w, /assets/images/home/accueil-portrait-1080.webp 1080w', '100vw', 'high'],
-                ['(orientation: landscape)', self::landscapeSrcset(), '100vw', 'high'],
+                ['(orientation: portrait)', self::portraitSrcset($portraitKey), '100vw', 'high'],
+                ['(orientation: landscape)', self::landscapeSrcset($key), '100vw', 'high'],
             ],
             $preloads->each(static fn (Crawler $link): array => [
                 $link->attr('media'), $link->attr('imagesrcset'), $link->attr('imagesizes'), $link->attr('fetchpriority'),
@@ -116,9 +103,14 @@ final class HomeHeroTest extends AdminWebTestCase
         $this->assertAllCardsAreLazy($crawler);
     }
 
-    public function testIncompleteImageSetIsTreatedAsNoImage(): void
+    public function testIncompleteImageInTheDatabaseIsTreatedAsNoImage(): void
     {
-        HomeHeroImageFixture::install($this->heroDirectory, ['accueil-portrait-720.webp']);
+        HomeHeroImageFixture::apply($this->em);
+        // Donnée incomplète (modifiée à la main en base) : pas de portrait.
+        $this->em->getConnection()->executeStatement('UPDATE setting SET home_hero_portrait_key = NULL');
+        $globals = self::getContainer()->get(StorefrontGlobalsProvider::class);
+        self::assertInstanceOf(StorefrontGlobalsProvider::class, $globals);
+        $globals->invalidateSetting();
 
         $crawler = $this->home();
 
@@ -129,7 +121,7 @@ final class HomeHeroTest extends AdminWebTestCase
 
     public function testArrowLeadsToTheStartOfTheCatalogue(): void
     {
-        HomeHeroImageFixture::install($this->heroDirectory);
+        HomeHeroImageFixture::apply($this->em);
 
         $crawler = $this->home();
 
@@ -143,7 +135,7 @@ final class HomeHeroTest extends AdminWebTestCase
 
     public function testFirstPageHasASingleH1AndTheSiteJsonLd(): void
     {
-        HomeHeroImageFixture::install($this->heroDirectory);
+        HomeHeroImageFixture::apply($this->em);
 
         $crawler = $this->home();
 
@@ -191,7 +183,7 @@ final class HomeHeroTest extends AdminWebTestCase
 
     public function testFollowingPagesKeepTheCategoryBehaviour(): void
     {
-        HomeHeroImageFixture::install($this->heroDirectory);
+        HomeHeroImageFixture::apply($this->em);
 
         $crawler = $this->client->request('GET', '/?page=2');
         self::assertResponseIsSuccessful();
@@ -221,9 +213,17 @@ final class HomeHeroTest extends AdminWebTestCase
         return $crawler;
     }
 
-    private static function landscapeSrcset(): string
+    private static function landscapeSrcset(string $key): string
     {
-        return '/assets/images/home/accueil-960.webp 960w, /assets/images/home/accueil-1280.webp 1280w, /assets/images/home/accueil-1920.webp 1920w, /assets/images/home/accueil-2560.webp 2560w';
+        return implode(', ', array_map(
+            static fn (int $width): string => sprintf('/assets/images/home/accueil-%s-%d.webp %dw', $key, $width, $width),
+            [960, 1280, 1920, 2560],
+        ));
+    }
+
+    private static function portraitSrcset(string $key): string
+    {
+        return sprintf('/assets/images/home/accueil-portrait-%1$s-720.webp 720w, /assets/images/home/accueil-portrait-%1$s-1080.webp 1080w', $key);
     }
 
     private function assertAllCardsAreLazy(Crawler $crawler): void

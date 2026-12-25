@@ -15,7 +15,7 @@ parameters:
     upload_dir_PaymentMethod: '%kernel.project_dir%/public/assets/images/payment_methods_logos'
     upload_dir_videos_products: '%kernel.project_dir%/public/assets/videos/products'
     upload_dir_hero: '%kernel.project_dir%/public/assets/images/hero'
-    # Image du haut de l'accueil (fichiers versionnés, App\Storefront\HomeHeroImageLocator)
+    # Image du haut de l'accueil (variantes générées par App\Service\HomeHeroImageGenerator, sous le volume uploads_data en prod)
     app.home_hero_dir: '%kernel.project_dir%/public/assets/images/home'
 
     stripe.webhook_secret: '%env(STRIPE_WEBHOOK_SECRET)%'

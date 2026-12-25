@@ -108,33 +108,17 @@ Variables CSS pour couleurs, typographies, espacements et rayons ; boutons, cart
 
 ### Image d'accueil
 
-Image plein écran du haut de l'accueil, en page 1 seulement, sous l'en-tête transparent (phase 2.2, PR 2b). Tant qu'elle n'est pas déposée, l'accueil garde un haut de page kraft et un en-tête opaque, sans aucune requête vers un fichier absent.
+Image plein écran du haut de l'accueil, en page 1 seulement, sous l'en-tête transparent (phase 2.2, PR 2b). Elle se gère dans l'admin, page **« Haut de l'accueil »** (section « Contenu », rôle administrateur), depuis le 2026-12-26. Sans image, l'accueil garde un haut de page kraft et un en-tête opaque, sans aucune requête vers un fichier absent.
 
-- **Original** : `docs/image/accueil.jpg`, **jamais commité**. **2560 px de large au minimum** (idéalement 3000 × 2000, paysage 3:2). Le **sujet dans le tiers central** : le recadrage portrait 9:16 n'en garde qu'environ 37 % de la largeur. Le haut de l'image passe sous l'en-tête, assombri par un voile.
-- **Variantes** : 6 fichiers WebP, **qualité ~75**, métadonnées retirées, déposés dans `public/assets/images/home/` :
-  - paysage, largeur imposée et proportions gardées : `accueil-960.webp`, `accueil-1280.webp`, `accueil-1920.webp`, `accueil-2560.webp` ;
-  - portrait, recadré au centre : `accueil-portrait-720.webp` (720 × 1280), `accueil-portrait-1080.webp` (1080 × 1920).
-- **Génération** : avec Intervention Image (déjà dans le projet), dans un **projet Docker Compose jetable**, jamais dans la stack de travail. Les 6 fichiers sont exigés : s'il en manque un, ou si l'un n'est pas un WebP lisible, l'accueil fait comme s'il n'y avait pas d'image.
+- **Image à envoyer** : JPEG, PNG ou WebP, **15 Mo au plus**, **2560 px de large au minimum** (idéalement 3000 × 2000, paysage 3:2), plus large que haute **une fois tournée** selon son drapeau EXIF (une photo de téléphone tenue en portrait est refusée). Le **sujet dans le tiers central** : le recadrage portrait 9:16 n'en garde qu'environ 37 % de la largeur. Le haut de l'image passe sous l'en-tête, assombri par un voile.
+- **Plafond de taille** : environ **12 mégapixels en JPEG ou WebP** (une photo de téléphone de 12 MP, 4032 × 3024, passe) et **6 en PNG**. Il est calculé sur la mémoire de décodage, lue dans l'en-tête du fichier avant tout décodage, pour que la génération tienne sous la limite mémoire de 128 Mo de la production avec 25 % de marge (mesures : `docs/PLAN.md`, journal du 2026-12-26). Une image plus grande est refusée avec ses dimensions : la réduire avant l'envoi.
+- **Portrait facultatif** : sans portrait envoyé, il est recadré au centre de l'image paysage ; il peut être flou si l'image fait moins de 1920 px de haut. Un portrait envoyé à part (1080 × 1920 px au moins, plus haut que large) donne le cadrage mobile voulu ; une case permet de revenir au recadrage automatique. Envoyer une nouvelle image paysage remplace aussi le portrait, sauf si un portrait est envoyé en même temps.
+- **L'original n'est pas conservé** sur le serveur : seules les variantes le sont. **Gardez votre original de votre côté** (jamais dans le dépôt : `docs/image/` n'est pas commité).
+- **Variantes** : 6 fichiers WebP générés à l'envoi (GD, qualité 75, sans métadonnées), dans `public/assets/images/home/` (volume `uploads_data` en production, sauvegardé par `scripts/backup.sh`, ignoré par git) :
+  - paysage, largeur imposée et proportions gardées : `accueil-{clé}-960.webp`, `-1280`, `-1920`, `-2560` ;
+  - portrait, recadré au centre : `accueil-portrait-{clé}-720.webp` (720 × 1280), `-1080.webp` (1080 × 1920).
 
-    ```php
-    use Intervention\Image\Drivers\Gd\Driver;
-    use Intervention\Image\Encoders\WebpEncoder;
-    use Intervention\Image\ImageManager;
-
-    $manager = new ImageManager(new Driver());
-    $source = '/app/docs/image/accueil.jpg';
-    $target = '/app/public/assets/images/home';
-    foreach ([960, 1280, 1920, 2560] as $width) {
-        $manager->decode($source)->scale(width: $width)
-            ->encode(new WebpEncoder(quality: 75, strip: true))->save("$target/accueil-$width.webp");
-    }
-    foreach ([[720, 1280], [1080, 1920]] as [$width, $height]) {
-        $manager->decode($source)->cover($width, $height)
-            ->encode(new WebpEncoder(quality: 75, strip: true))->save("$target/accueil-portrait-$width.webp");
-    }
-    ```
-
-- **Mise en ligne** : les variantes sont commitées avec le code et arrivent par un déploiement, qui redémarre les workers. Le site lit le dossier **une fois par worker** (`HomeHeroImageLocator`) : en local, redémarrer le worker après un dépôt ou un retrait (le mode watch ne suit pas les images).
+  La clé est tirée au hasard à chaque envoi : une nouvelle image a de nouvelles URL, sans conflit avec le cache immuable d'un an des images. Les anciens fichiers sont supprimés une fois le réglage enregistré. Le site lit les clés et dimensions dans le réglage (cache des « globals » invalidé à l'enregistrement) : le changement est visible tout de suite, sans redémarrage.
 - **Point focal** : centré par défaut ; à régler par la variable CSS `--zy-hero-focus` (ex. `50% 30%`) si le sujet sort du cadre en portrait.
 - **Vidéo** : le conteneur `.zy-hero__media` est prévu pour accueillir une vidéo plus tard ; c'est un chantier à part (`docs/PLAN.md`).
 - **Mesure du LCP** : l'image couvre tout l'écran, et Chrome ne la retient pas comme élément LCP (constaté en mesure le 2026-12-23 : il retient alors le logo de l'en-tête). Elle reste préchargée et prioritaire ; ne pas réduire sa hauteur pour cette seule raison (décision du 2026-12-23).

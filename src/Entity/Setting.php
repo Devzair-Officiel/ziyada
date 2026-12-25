@@ -99,6 +99,29 @@ class Setting
     #[ORM\Column(length: 512, nullable: true)]
     private ?string $heroButtonUrl = null;
 
+    /**
+     * Image du haut de l'accueil (page d'admin « Haut de l'accueil ») : clé aléatoire qui nomme
+     * les variantes WebP paysage (accueil-{clé}-{largeur}.webp), changée à chaque envoi.
+     * Null : pas d'image, l'accueil garde son haut de page sans image.
+     */
+    #[ORM\Column(length: 32, nullable: true)]
+    private ?string $homeHeroImageKey = null;
+
+    /** Dimensions de la plus grande variante paysage, d'où se déduisent celles des autres. */
+    #[ORM\Column(nullable: true)]
+    private ?int $homeHeroImageWidth = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $homeHeroImageHeight = null;
+
+    /** Clé des variantes portrait (accueil-portrait-{clé}-{largeur}.webp), 1080 × 1920 et 720 × 1280. */
+    #[ORM\Column(length: 32, nullable: true)]
+    private ?string $homeHeroPortraitKey = null;
+
+    /** Vrai si le portrait vient d'une image envoyée à part, faux s'il est recadré depuis le paysage. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $homeHeroPortraitCustom = false;
+
     #[ORM\OneToOne(mappedBy: 'setting', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private ?Media $logoMedia = null;
 
@@ -441,4 +464,63 @@ class Setting
         return $this;
     }
 
+    public function getHomeHeroImageKey(): ?string
+    {
+        return $this->homeHeroImageKey;
+    }
+
+    public function getHomeHeroImageWidth(): ?int
+    {
+        return $this->homeHeroImageWidth;
+    }
+
+    public function getHomeHeroImageHeight(): ?int
+    {
+        return $this->homeHeroImageHeight;
+    }
+
+    public function getHomeHeroPortraitKey(): ?string
+    {
+        return $this->homeHeroPortraitKey;
+    }
+
+    public function isHomeHeroPortraitCustom(): bool
+    {
+        return $this->homeHeroPortraitCustom;
+    }
+
+    public function hasHomeHeroImage(): bool
+    {
+        return $this->homeHeroImageKey !== null && $this->homeHeroPortraitKey !== null;
+    }
+
+    /** Nouvelle image paysage, avec son portrait (recadré ou envoyé à part). */
+    public function replaceHomeHeroImage(string $key, int $width, int $height, string $portraitKey, bool $portraitCustom): static
+    {
+        $this->homeHeroImageKey = $key;
+        $this->homeHeroImageWidth = $width;
+        $this->homeHeroImageHeight = $height;
+
+        return $this->replaceHomeHeroPortrait($portraitKey, $portraitCustom);
+    }
+
+    /** Nouveau portrait seul, l'image paysage restant la même. */
+    public function replaceHomeHeroPortrait(string $portraitKey, bool $portraitCustom): static
+    {
+        $this->homeHeroPortraitKey = $portraitKey;
+        $this->homeHeroPortraitCustom = $portraitCustom;
+
+        return $this;
+    }
+
+    public function removeHomeHeroImage(): static
+    {
+        $this->homeHeroImageKey = null;
+        $this->homeHeroImageWidth = null;
+        $this->homeHeroImageHeight = null;
+        $this->homeHeroPortraitKey = null;
+        $this->homeHeroPortraitCustom = false;
+
+        return $this;
+    }
 }

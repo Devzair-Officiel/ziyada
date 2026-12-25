@@ -22,14 +22,15 @@ Navigateur ──HTTPS──> FrankenPHP/Caddy ──> Symfony (php)
 | Dossier | Rôle |
 |---|---|
 | `Controller/` | Pages publiques (accueil, catégorie, produit, panier, checkout, compte, blog, FAQ, contact, pages, comparateur, liste de souhaits, alertes stock, sitemap/robots) |
-| `Controller/Admin/` | Tableau de bord et CRUD EasyAdmin (produits, catégories, commandes, expéditions, factures, avis, médias, pages, blog, FAQ, sliders, transporteurs, moyens de paiement, paramètres, utilisateurs, journal d'audit…) |
+| `Controller/Admin/` | Tableau de bord et CRUD EasyAdmin (produits, catégories, commandes, expéditions, factures, avis, médias, pages, blog, FAQ, sliders, transporteurs, moyens de paiement, paramètres, utilisateurs, journal d'audit…) ; page « Haut de l'accueil » (`HomeHeroController`, formulaire `HomeHeroType`, rôle administrateur) |
 | `Controller/Api/` | Endpoints JSON : adresses, commande, points relais, création du PaymentIntent Stripe |
 | `Controller/Webhook/` | `StripeWebhookController` (`/webhooks/stripe`) |
 | `Controller/Security/` | Connexion Google (OAuth) |
-| `Service/` | Logique métier : `CartService`, `StockAllocator`, `RefundService`, `StripeService`, `PaymentConfigResolver`, `CompareService`, `WishlistService`, `MediaFileManager`, `EditorHtmlNormalizer` ; sous-dossiers `Carrier/` (Colissimo) et `Invoice/` |
+| `Service/` | Logique métier : `CartService`, `StockAllocator`, `RefundService`, `StripeService`, `PaymentConfigResolver`, `CompareService`, `WishlistService`, `MediaFileManager`, `EditorHtmlNormalizer`, `HomeHeroImageGenerator` et `HomeHeroImageUpdater` (image du haut de l'accueil) ; sous-dossiers `Carrier/` (Colissimo), `Invoice/` et `Image/` (`ImageHeader`, `JpegOrientationReader` : dimensions et orientation EXIF lues dans l'en-tête, sans décoder ni dépendre de l'extension exif) |
 | `Seo/` | `SeoResolver` (title, meta, Open Graph, JSON-LD), `SeoPayload`, `IndexabilityPolicy` |
 | `Pagination/` | `Pagination` : une page d'une liste paginée (éléments, numéro, total, liens) ; page catégorie : 16 produits par page, `?page=N`, rendue par `templates/components/_pagination.html.twig` |
-| `Storefront/` | `StorefrontGlobalsProvider` : données communes du layout, mises en cache |
+| `Storefront/` | `StorefrontGlobalsProvider` : données communes du layout, mises en cache ; `HomeHeroImageLocator` : image du haut de l'accueil, lue dans ces globals |
+| `Validator/` | Contraintes maison : `HomeHeroUpload` (dimensions, sens après rotation EXIF, plafond de mémoire de décodage) |
 | `Twig/` | Extensions Twig (globals du storefront, contenu éditorial, notes des produits, identifiants des favoris du client pour les cartes : `wishlist_product_ids()`, vidé entre deux requêtes du worker) |
 | `Entity/`, `Repository/`, `Enum/` | Modèle de données (Doctrine), requêtes, états métier |
 | `Message/`, `MessageHandler/` | Tâches asynchrones (e-mails transactionnels, notifications admin, alertes) |
@@ -46,7 +47,7 @@ Entités principales (`src/Entity/`) :
 
 - **Catalogue** : `Product`, `Category`, `Media` (images/vidéos), `Review`, `Wishlist`, `StockAlert`, `Sliders`.
 - **Commande** : `Order`, `OrderDetails` (lignes), `Address`, `Carrier`, `PaymentMethod`, `Shipment`, `ShipmentStatus`, `Invoice`, `StripeWebhookEvent`.
-- **Contenu** : `Blog`, `Page`, `Faq`, `FaqLink`, `Contact`, `Setting` (nom du site, adresse, TVA, mentions légales, seuil de livraison offerte, hero de la home, logo…).
+- **Contenu** : `Blog`, `Page`, `Faq`, `FaqLink`, `Contact`, `Setting` (nom du site, adresse, TVA, mentions légales, seuil de livraison offerte, image du haut de l'accueil, logo…). Image du haut de l'accueil : clés aléatoires des variantes et dimensions dans le `Setting` (`homeHeroImageKey`, `homeHeroImageWidth`, `homeHeroImageHeight`, `homeHeroPortraitKey`, `homeHeroPortraitCustom`), fichiers WebP dans `public/assets/images/home/` ; l'original n'est pas conservé. Les colonnes « Vidéo hero » (`heroVideoFilename`, `heroPosterFilename`) restent en base sans écran d'envoi.
 - **Comptes et traçabilité** : `User`, `ResetPasswordRequest`, `AuditLog`.
 - **Modèle produit bien-être** (phase 1) : `Product` porte une accroche (`accroche`, reprise sur les cartes), l'origine (`originCountry`), les ingrédients (`ingredients`), les conseils d'utilisation (`usageInstructions`), les précautions d'emploi (`precautions`), la contenance (`netQuantity` et l'enum `NetQuantityUnit`, affichée en vitrine), le poids d'expédition (`weightGrams`, non affiché) et le « quality hold » ; `Category` a un `slug` unique (`[a-z0-9-]+`), servi en `/categorie/{slug}`.
 
@@ -89,6 +90,7 @@ Colissimo (`Service/Carrier/ColissimoClient`) : génération d'étiquettes (domi
 ## 7. Cache et performance
 
 - **Globals du storefront** (`globalSetting`, `globalCategories`, `globalFooterPageSlugs`) : fournis par `StorefrontGlobalsProvider`, cache **taggé**, clés versionnées, invalidation automatique par `StorefrontGlobalsCacheInvalidationListener`. Aucune donnée publique en session, aucune entité Doctrine en cache.
+- Image du haut de l'accueil : 6 variantes WebP générées à l'envoi par l'admin (`HomeHeroImageGenerator`, GD), noms à clé aléatoire servis en cache immuable ; ordre d'écriture : nouveaux fichiers, réglage enregistré, puis suppression des anciens (ou des nouveaux si l'enregistrement échoue). Plafond fixé sur la mémoire de décodage lue dans l'en-tête (`HomeHeroUpload::MAX_DECODING_BYTES`), pour tenir sous les 128 Mo de la production.
 - Images : variantes générées (`app:regenerate-image-variants`, `app:optimize-images`), nettoyage des orphelines (`app:clean-orphan-images`), en-têtes de cache longs sur les assets statiques dans le Caddyfile.
 
 ## 8. Sécurité en place

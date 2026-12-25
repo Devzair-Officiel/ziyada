@@ -41,6 +41,7 @@ final class AdminMenuRoleTest extends AdminWebTestCase
         ]],
         ['Contenu', [
             ['Pages', '/admin/page', 'ROLE_ADMIN'],
+            ['Haut de l\'accueil', '/admin/home-hero', 'ROLE_ADMIN'],
             ['Sliders', '/admin/sliders', 'ROLE_ADMIN'],
             ['Blog', '/admin/blog', 'ROLE_ADMIN'],
             ['FAQ', '/admin/faq', 'ROLE_ADMIN'],

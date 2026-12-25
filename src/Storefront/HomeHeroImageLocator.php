@@ -4,75 +4,89 @@ declare(strict_types=1);
 
 namespace App\Storefront;
 
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
-
 /**
- * Dit si l'image du haut de l'accueil est déposée et en donne les variantes
- * (procédure : docs/PRODUIT-ET-THEME.md, « Image d'accueil »).
+ * Dit si l'image du haut de l'accueil est en place et en donne les variantes
+ * (envoi par la page d'admin « Haut de l'accueil », voir docs/PRODUIT-ET-THEME.md).
  *
- * L'image existe seulement si les 6 fichiers sont là et lisibles comme images :
- * sinon l'accueil garde son haut de page sans image, sans aucune requête vers un fichier absent.
+ * L'état vient du Setting, lu par les « globals » du storefront (cache taggé, invalidé à chaque
+ * modification du Setting) : aucun accès disque à l'affichage, et un remplacement est visible
+ * à la requête suivante, sans redémarrer les workers.
  *
- * Le disque est lu une fois par processus : le résultat est gardé dans le service, que le
- * worker FrankenPHP conserve d'une requête à l'autre. Les fichiers sont versionnés avec le code
- * et arrivent par un déploiement, qui redémarre les workers ; en local, après un dépôt ou un
- * retrait de fichier, redémarrer le worker (le mode watch ne suit pas les images).
+ * Les noms de fichiers portent une clé aléatoire changée à chaque envoi : les images sont servies
+ * avec un cache « immutable » d'un an, une nouvelle image doit donc avoir une nouvelle URL.
  */
 final class HomeHeroImageLocator
 {
     public const URL_PREFIX = '/assets/images/home/';
     public const LANDSCAPE_WIDTHS = [960, 1280, 1920, 2560];
-    public const PORTRAIT_WIDTHS = [720, 1080];
+    /** Largeur => hauteur des variantes portrait (9:16). */
+    public const PORTRAIT_SIZES = [720 => 1280, 1080 => 1920];
 
-    private bool $resolved = false;
-    private ?HomeHeroImage $image = null;
+    private const KEY_PATTERN = '/^[a-f0-9]{16}$/';
 
     public function __construct(
-        #[Autowire('%app.home_hero_dir%')]
-        private readonly string $directory,
+        private readonly StorefrontGlobalsProvider $globals,
     ) {}
 
     public function find(): ?HomeHeroImage
     {
-        if (!$this->resolved) {
-            $this->image = $this->read();
-            $this->resolved = true;
+        $setting = $this->globals->getGlobals()['globalSetting'];
+
+        $key = $setting['home_hero_image_key'] ?? null;
+        $portraitKey = $setting['home_hero_portrait_key'] ?? null;
+        $width = $setting['home_hero_image_width'] ?? null;
+        $height = $setting['home_hero_image_height'] ?? null;
+
+        if (!self::isKey($key) || !self::isKey($portraitKey) || !\is_int($width) || !\is_int($height) || $width <= 0 || $height <= 0) {
+            return null;
         }
 
-        return $this->image;
-    }
+        $landscape = [];
+        foreach (self::LANDSCAPE_WIDTHS as $variantWidth) {
+            $landscape[] = [
+                'url' => self::URL_PREFIX . self::landscapeFilename($key, $variantWidth),
+                'width' => $variantWidth,
+                'height' => self::scaledHeight($variantWidth, $width, $height),
+            ];
+        }
 
-    private function read(): ?HomeHeroImage
-    {
-        $landscape = $this->variants('accueil-%d.webp', self::LANDSCAPE_WIDTHS);
-        $portrait = $this->variants('accueil-portrait-%d.webp', self::PORTRAIT_WIDTHS);
-
-        if ($landscape === null || $portrait === null) {
-            return null;
+        $portrait = [];
+        foreach (self::PORTRAIT_SIZES as $variantWidth => $variantHeight) {
+            $portrait[] = [
+                'url' => self::URL_PREFIX . self::portraitFilename($portraitKey, $variantWidth),
+                'width' => $variantWidth,
+                'height' => $variantHeight,
+            ];
         }
 
         return new HomeHeroImage($landscape, $portrait);
     }
 
-    /**
-     * @param non-empty-list<int> $widths
-     *
-     * @return non-empty-list<array{url: string, width: int, height: int}>|null
-     */
-    private function variants(string $pattern, array $widths): ?array
+    public static function landscapeFilename(string $key, int $width): string
     {
-        $variants = [];
-        foreach ($widths as $width) {
-            $filename = sprintf($pattern, $width);
-            $path = $this->directory . '/' . $filename;
-            $size = is_file($path) ? @getimagesize($path) : false;
-            if ($size === false || $size[2] !== \IMAGETYPE_WEBP) {
-                return null;
-            }
+        return sprintf('accueil-%s-%d.webp', $key, $width);
+    }
 
-            $variants[] = ['url' => self::URL_PREFIX . $filename, 'width' => $size[0], 'height' => $size[1]];
-        }
+    public static function portraitFilename(string $key, int $width): string
+    {
+        return sprintf('accueil-portrait-%s-%d.webp', $key, $width);
+    }
 
-        return $variants;
+    /**
+     * Hauteur d'une variante paysage, déduite des dimensions de la plus grande : le générateur
+     * produit chaque variante à exactement cette taille, les attributs width et height du
+     * gabarit sont donc justes sans lire les fichiers.
+     */
+    public static function scaledHeight(int $width, int $referenceWidth, int $referenceHeight): int
+    {
+        return max(1, (int) round($width * $referenceHeight / $referenceWidth));
+    }
+
+    /**
+     * @phpstan-assert-if-true string $key
+     */
+    private static function isKey(mixed $key): bool
+    {
+        return \is_string($key) && preg_match(self::KEY_PATTERN, $key) === 1;
     }
 }

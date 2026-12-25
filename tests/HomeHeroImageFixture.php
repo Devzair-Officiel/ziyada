@@ -4,79 +4,31 @@ declare(strict_types=1);
 
 namespace App\Tests;
 
-use App\Storefront\HomeHeroImageLocator;
+use App\Entity\Setting;
+use Doctrine\ORM\EntityManagerInterface;
 
 /**
- * Fausse image d'accueil pour les tests : les 6 variantes WebP aux dimensions attendues
- * (paysage 3:2, portrait 9:16), dessinées par GD, sans aucun fichier du dépôt.
- * Dessinées une fois par processus (≈ 0,5 s), puis copiées dans le dossier demandé.
+ * Image d'accueil « en place » pour les tests du storefront : renseigne le Setting comme après
+ * un envoi par l'admin (clés aléatoires, proportion 3:2). Le gabarit ne lit pas les fichiers :
+ * aucun n'est écrit. Le flux complet avec génération est dans HomeHeroAdminTest.
  */
 final class HomeHeroImageFixture
 {
-    /** @var array<string, array{int, int}> nom du fichier => [largeur, hauteur] */
-    public const FILES = [
-        'accueil-960.webp' => [960, 640],
-        'accueil-1280.webp' => [1280, 853],
-        'accueil-1920.webp' => [1920, 1280],
-        'accueil-2560.webp' => [2560, 1707],
-        'accueil-portrait-720.webp' => [720, 1280],
-        'accueil-portrait-1080.webp' => [1080, 1920],
-    ];
-
-    private static ?string $source = null;
-
     /**
-     * @param list<string> $except fichiers à ne pas déposer (jeu incomplet)
+     * @return array{string, string} clés de l'image paysage et du portrait
      */
-    public static function install(string $directory, array $except = []): void
+    public static function apply(EntityManagerInterface $em, int $width = 2560, int $height = 1707): array
     {
-        self::remove($directory);
-        if (!mkdir($directory, 0o775, true) && !is_dir($directory)) {
-            throw new \RuntimeException(sprintf('Dossier %s impossible à créer.', $directory));
+        $setting = $em->getRepository(Setting::class)->findOneBy([], ['id' => 'ASC']);
+        if (!$setting instanceof Setting) {
+            throw new \LogicException('Aucun Setting : lancer app:setting:init avant.');
         }
 
-        $source = self::source();
-        foreach (array_keys(self::FILES) as $filename) {
-            if (!\in_array($filename, $except, true)) {
-                copy($source . '/' . $filename, $directory . '/' . $filename);
-            }
-        }
-    }
+        $key = bin2hex(random_bytes(8));
+        $portraitKey = bin2hex(random_bytes(8));
+        $setting->replaceHomeHeroImage($key, $width, $height, $portraitKey, false);
+        $em->flush();
 
-    public static function remove(string $directory): void
-    {
-        if (!is_dir($directory)) {
-            return;
-        }
-        foreach (glob($directory . '/*') ?: [] as $file) {
-            unlink($file);
-        }
-        rmdir($directory);
-    }
-
-    private static function source(): string
-    {
-        if (self::$source !== null) {
-            return self::$source;
-        }
-
-        $directory = sys_get_temp_dir() . '/ziyada-home-hero-fixture-' . getmypid();
-        if (!is_dir($directory) && !mkdir($directory, 0o775, true) && !is_dir($directory)) {
-            throw new \RuntimeException(sprintf('Dossier %s impossible à créer.', $directory));
-        }
-
-        foreach (self::FILES as $filename => [$width, $height]) {
-            $path = $directory . '/' . $filename;
-            if (is_file($path)) {
-                continue;
-            }
-            $image = imagecreatetruecolor($width, $height);
-            imagefill($image, 0, 0, (int) imagecolorallocate($image, 233, 220, 198));
-            imagewebp($image, $path, 75);
-        }
-
-        \assert(\count(self::FILES) === \count(HomeHeroImageLocator::LANDSCAPE_WIDTHS) + \count(HomeHeroImageLocator::PORTRAIT_WIDTHS));
-
-        return self::$source = $directory;
+        return [$key, $portraitKey];
     }
 }
