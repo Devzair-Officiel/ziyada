@@ -27,7 +27,7 @@ final class StorefrontGlobalsProvider
     public const TAG_CATEGORIES = 'storefront.categories';
 
     // Clé versionnée : incrémenter la version si la structure change
-    private const CACHE_KEY = 'storefront.globals.v11';
+    private const CACHE_KEY = 'storefront.globals.v12';
 
     /**
      * Pages liées par le pied de page, chacune affichée seulement si elle existe (décision du 2026-12-22).
@@ -110,6 +110,10 @@ final class StorefrontGlobalsProvider
             'heroTitle'           => null,
             'heroButtonText'      => null,
             'heroButtonUrl'       => null,
+            'home_hero_image_key'    => null,
+            'home_hero_image_width'  => null,
+            'home_hero_image_height' => null,
+            'home_hero_portrait_key' => null,
         ];
     }
 

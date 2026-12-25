@@ -4,82 +4,108 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Storefront;
 
+use App\Repository\CategoryRepository;
+use App\Repository\PageRepository;
+use App\Repository\SettingRepository;
 use App\Storefront\HomeHeroImageLocator;
-use App\Tests\HomeHeroImageFixture;
+use App\Storefront\StorefrontGlobalsProvider;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\Adapter\TagAwareAdapter;
 
 /**
- * Image du haut de l'accueil : présente seulement si les 6 variantes WebP sont déposées,
- * dimensions lues dans les fichiers, disque lu une seule fois par instance (worker).
+ * Image du haut de l'accueil : décrite par le Setting (lu par les globals du storefront, sans
+ * accès disque), URL à clé aléatoire, hauteurs déduites de la plus grande variante.
  */
 final class HomeHeroImageLocatorTest extends TestCase
 {
-    private string $directory;
+    private const KEY = '0123456789abcdef';
+    private const PORTRAIT_KEY = 'fedcba9876543210';
 
-    protected function setUp(): void
+    public function testSettingGivesSrcsetsAndDimensions(): void
     {
-        $this->directory = sys_get_temp_dir() . '/ziyada-home-hero-' . bin2hex(random_bytes(4));
-    }
-
-    protected function tearDown(): void
-    {
-        HomeHeroImageFixture::remove($this->directory);
-    }
-
-    public function testCompleteSetGivesSrcsetsAndDimensions(): void
-    {
-        HomeHeroImageFixture::install($this->directory);
-
-        $image = (new HomeHeroImageLocator($this->directory))->find();
+        $image = $this->locator(self::setting())->find();
 
         self::assertNotNull($image);
+        $prefix = '/assets/images/home/accueil-' . self::KEY;
         self::assertSame(
-            '/assets/images/home/accueil-960.webp 960w, /assets/images/home/accueil-1280.webp 1280w, /assets/images/home/accueil-1920.webp 1920w, /assets/images/home/accueil-2560.webp 2560w',
+            "{$prefix}-960.webp 960w, {$prefix}-1280.webp 1280w, {$prefix}-1920.webp 1920w, {$prefix}-2560.webp 2560w",
             $image->landscapeSrcset(),
         );
+        $portrait = '/assets/images/home/accueil-portrait-' . self::PORTRAIT_KEY;
+        self::assertSame("{$portrait}-720.webp 720w, {$portrait}-1080.webp 1080w", $image->portraitSrcset());
+        self::assertSame(['url' => "{$prefix}-2560.webp", 'width' => 2560, 'height' => 1707], $image->landscapeFallback());
+        self::assertSame(['url' => "{$portrait}-1080.webp", 'width' => 1080, 'height' => 1920], $image->portraitFallback());
         self::assertSame(
-            '/assets/images/home/accueil-portrait-720.webp 720w, /assets/images/home/accueil-portrait-1080.webp 1080w',
-            $image->portraitSrcset(),
+            [[960, 640], [1280, 854], [1920, 1280], [2560, 1707]],
+            array_map(static fn (array $variant): array => [$variant['width'], $variant['height']], $image->landscape),
         );
-        self::assertSame(['url' => '/assets/images/home/accueil-2560.webp', 'width' => 2560, 'height' => 1707], $image->landscapeFallback());
-        self::assertSame(['url' => '/assets/images/home/accueil-portrait-1080.webp', 'width' => 1080, 'height' => 1920], $image->portraitFallback());
     }
 
-    public function testMissingDirectoryMeansNoImage(): void
+    public function testOtherProportionsKeepTheirRatio(): void
     {
-        self::assertNull((new HomeHeroImageLocator($this->directory))->find());
+        $image = $this->locator(self::setting(height: 1280))->find();
+
+        self::assertNotNull($image);
+        self::assertSame([[960, 480], [1280, 640], [1920, 960], [2560, 1280]], array_map(
+            static fn (array $variant): array => [$variant['width'], $variant['height']],
+            $image->landscape,
+        ));
     }
 
-    public function testIncompleteSetMeansNoImage(): void
+    public function testNoSettingMeansNoImage(): void
     {
-        foreach (array_keys(HomeHeroImageFixture::FILES) as $missing) {
-            HomeHeroImageFixture::install($this->directory, [$missing]);
-
-            self::assertNull((new HomeHeroImageLocator($this->directory))->find(), $missing);
-        }
+        self::assertNull($this->locator(null)->find());
     }
 
-    public function testFileThatIsNotAWebpImageMeansNoImage(): void
+    /** @return iterable<string, array{array<string, mixed>}> */
+    public static function incompleteSettings(): iterable
     {
-        HomeHeroImageFixture::install($this->directory, ['accueil-1280.webp']);
-        file_put_contents($this->directory . '/accueil-1280.webp', 'pas une image');
-
-        self::assertNull((new HomeHeroImageLocator($this->directory))->find());
-
-        $png = imagecreatetruecolor(1280, 853);
-        imagepng($png, $this->directory . '/accueil-1280.webp');
-
-        self::assertNull((new HomeHeroImageLocator($this->directory))->find(), 'PNG renommé en .webp.');
+        yield 'sans image' => [self::setting(key: null, portraitKey: null, width: null, height: null)];
+        yield 'sans portrait' => [self::setting(portraitKey: null)];
+        yield 'clé invalide' => [self::setting(key: '../../etc/passwd')];
+        yield 'clé de portrait invalide' => [self::setting(portraitKey: 'ABCDEF0123456789')];
+        yield 'largeur nulle' => [self::setting(width: 0)];
+        yield 'hauteur absente' => [self::setting(height: null)];
     }
 
-    public function testDiskIsReadOncePerInstance(): void
+    /**
+     * @param array<string, mixed> $setting
+     */
+    #[DataProvider('incompleteSettings')]
+    public function testIncompleteOrInvalidSettingMeansNoImage(array $setting): void
     {
-        $locator = new HomeHeroImageLocator($this->directory);
-        self::assertNull($locator->find());
+        self::assertNull($this->locator($setting)->find());
+    }
 
-        HomeHeroImageFixture::install($this->directory);
+    /**
+     * @return array<string, mixed>
+     */
+    private static function setting(?string $key = self::KEY, ?string $portraitKey = self::PORTRAIT_KEY, ?int $width = 2560, ?int $height = 1707): array
+    {
+        return [
+            'id' => 1,
+            'website_name' => 'Ziyada',
+            'home_hero_image_key' => $key,
+            'home_hero_image_width' => $width,
+            'home_hero_image_height' => $height,
+            'home_hero_portrait_key' => $portraitKey,
+        ];
+    }
 
-        self::assertNull($locator->find(), 'Résultat gardé : un dépôt demande de redémarrer le worker.');
-        self::assertNotNull((new HomeHeroImageLocator($this->directory))->find());
+    /**
+     * @param array<string, mixed>|null $setting
+     */
+    private function locator(?array $setting): HomeHeroImageLocator
+    {
+        $settings = $this->createStub(SettingRepository::class);
+        $settings->method('findOneForLayout')->willReturn($setting);
+        $pages = $this->createStub(PageRepository::class);
+        $pages->method('findExistingSlugs')->willReturn([]);
+        $categories = $this->createStub(CategoryRepository::class);
+        $categories->method('findForLayout')->willReturn([]);
+
+        return new HomeHeroImageLocator(new StorefrontGlobalsProvider($settings, $pages, $categories, new TagAwareAdapter(new ArrayAdapter())));
     }
 }

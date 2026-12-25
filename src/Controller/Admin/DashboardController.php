@@ -162,6 +162,8 @@ final class DashboardController extends AbstractDashboardController
 
         yield from $this->section('Contenu', [
             $this->crudLink(PageCrudController::class, 'Pages', 'fa fa-file'),
+            MenuItem::linkToRoute('Haut de l\'accueil', 'fa fa-panorama', 'admin_home_hero')
+                ->setPermission($this->requiredRole(HomeHeroController::class)),
             $this->crudLink(SlidersCrudController::class, 'Sliders', 'fa fa-image'),
             $this->crudLink(BlogCrudController::class, 'Blog', 'fas fa-code'),
             $this->crudLink(FaqCrudController::class, 'FAQ', 'fa fa-circle-question'),

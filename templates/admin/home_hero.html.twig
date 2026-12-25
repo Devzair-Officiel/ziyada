@@ -1,0 +1,55 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title 'Haut de l\'accueil' %}
+
+{% block content_title %}Haut de l'accueil{% endblock %}
+
+{% block main %}
+    {% if setting is null %}
+        <div class="alert alert-warning">
+            Aucun réglage du site n'existe encore : lancez la commande <code>app:setting:init</code>, puis revenez sur cette page.
+        </div>
+    {% else %}
+        <section class="mb-4">
+            <h2 class="h5">Image actuelle</h2>
+            {% if image %}
+                {% set landscape = image.landscape|first %}
+                {% set portrait = image.portrait|first %}
+                {% set reference = image.landscapeFallback %}
+                <div class="d-flex flex-wrap gap-4 align-items-start">
+                    <figure class="m-0">
+                        <img src="{{ landscape.url }}" width="{{ landscape.width }}" height="{{ landscape.height }}"
+                             alt="Aperçu de l'image paysage" loading="lazy"
+                             style="max-width: 480px; width: 100%; height: auto; border-radius: 4px;">
+                        <figcaption class="form-text">Paysage, {{ reference.width }} × {{ reference.height }} px pour la plus grande version.</figcaption>
+                    </figure>
+                    <figure class="m-0">
+                        <img src="{{ portrait.url }}" width="{{ portrait.width }}" height="{{ portrait.height }}"
+                             alt="Aperçu de l'image portrait" loading="lazy"
+                             style="max-width: 160px; width: 100%; height: auto; border-radius: 4px;">
+                        <figcaption class="form-text">
+                            Portrait (mobile), {{ setting.homeHeroPortraitCustom ? 'envoyé à part' : 'recadré automatiquement' }}.
+                        </figcaption>
+                    </figure>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">Aucune image : l'accueil affiche son haut de page sans image (fond uni).</p>
+            {% endif %}
+        </section>
+
+        <section>
+            <h2 class="h5">{{ image ? 'Remplacer ou supprimer' : 'Envoyer une image' }}</h2>
+            {% form_theme form '@EasyAdmin/crud/form_theme.html.twig' %}
+            {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+                {{ form_errors(form) }}
+                {{ form_rest(form) }}
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa fa-floppy-disk me-1"></i> Enregistrer
+                </button>
+            {{ form_end(form) }}
+            <p class="form-text mt-3 mb-0">
+                L'envoi peut prendre quelques secondes : les versions optimisées sont générées pendant l'enregistrement.
+            </p>
+        </section>
+    {% endif %}
+{% endblock %}

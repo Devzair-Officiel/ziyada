@@ -11,7 +11,6 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
-use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
@@ -21,8 +20,6 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TelephoneField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\UrlField;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
-use Symfony\Component\Form\Extension\Core\Type\FileType;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
@@ -34,7 +31,6 @@ final class SettingCrudController extends AbstractCrudController
 {
     public function __construct(
         private readonly StorefrontGlobalsProvider $globalsProvider,
-        private readonly RequestStack $requestStack,
         private readonly MediaFileManager $files,
     ) {}
 
@@ -237,86 +233,6 @@ final class SettingCrudController extends AbstractCrudController
                 ->setFormTypeOption('attr', ['rows' => 4])
                 ->setRequired(false),
 
-            FormField::addTab('Vidéo hero')->setIcon('fa fa-video'),
-            FormField::addFieldset('Contenu de la bannière')->setIcon('fa fa-align-left')
-                ->setHelp('Titre et bouton affichés par-dessus la vidéo (ou le carousel). Laisser vide pour utiliser les valeurs par défaut.'),
-            TextField::new('heroTitle', 'Titre')
-                ->setColumns(8)
-                ->setRequired(false)
-                ->setHelp('Ex : Acheter du miel naturel en ligne')
-                ->setFormTypeOption('attr', ['maxlength' => 255, 'placeholder' => 'Acheter du miel naturel en ligne']),
-            TextField::new('heroButtonText', 'Texte du bouton')
-                ->setColumns(4)
-                ->setRequired(false)
-                ->setHelp('Ex : Découvrir')
-                ->setFormTypeOption('attr', ['maxlength' => 100, 'placeholder' => 'Découvrir']),
-            TextField::new('heroButtonUrl', 'Lien du bouton')
-                ->setColumns(12)
-                ->setRequired(false)
-                ->setHelp('Ex : /boutique')
-                ->setFormTypeOption('attr', ['maxlength' => 512, 'placeholder' => '/boutique']),
-
-            FormField::addFieldset('Vidéo de la page d\'accueil')->setIcon('fa fa-film')
-                ->setHelp('Si une vidéo est définie, elle remplace le carousel d\'images sur la page d\'accueil.'),
-            TextField::new('heroVideoFilename', 'Vidéo actuelle')
-                ->setColumns(12)
-                ->onlyOnDetail()
-                ->formatValue(static fn(?string $v) => $v
-                    ? sprintf('<video src="/assets/videos/hero/%s" controls style="max-width:400px;max-height:200px;"></video>', htmlspecialchars($v))
-                    : 'Aucune vidéo — le carousel d\'images est affiché.'
-                )
-                ->renderAsHtml(),
-            TextField::new('heroVideoFilename', 'Vidéo actuelle')
-                ->setColumns(12)
-                ->onlyOnIndex()
-                ->formatValue(static fn(?string $v) => $v ?: '—'),
-            Field::new('_heroVideoUpload', 'Uploader une vidéo (MP4, WebM)')
-                ->setColumns(8)
-                ->onlyOnForms()
-                ->setFormType(FileType::class)
-                ->setFormTypeOptions([
-                    'mapped'   => false,
-                    'required' => false,
-                    'attr'     => ['accept' => 'video/mp4,video/webm,video/*'],
-                ])
-                ->setHelp('Laisser vide pour conserver la vidéo actuelle.'),
-            Field::new('_heroVideoDelete', 'Supprimer la vidéo')
-                ->setColumns(4)
-                ->onlyOnForms()
-                ->setFormType(\Symfony\Component\Form\Extension\Core\Type\CheckboxType::class)
-                ->setFormTypeOptions(['mapped' => false, 'required' => false])
-                ->setHelp('Cocher pour revenir au carousel.'),
-
-            FormField::addFieldset('Image poster (miniature affichée avant le chargement de la vidéo)')->setIcon('fa fa-image')
-                ->setHelp('Recommandé : image JPG ou WebP au format 16/9, même dimensions que la vidéo. Améliore le LCP Lighthouse.'),
-            TextField::new('heroPosterFilename', 'Poster actuel')
-                ->setColumns(12)
-                ->onlyOnDetail()
-                ->formatValue(static fn(?string $v) => $v
-                    ? sprintf('<img src="/assets/images/hero/%s" style="max-width:400px;max-height:200px;object-fit:cover;">', htmlspecialchars($v))
-                    : 'Aucun poster défini.'
-                )
-                ->renderAsHtml(),
-            TextField::new('heroPosterFilename', 'Poster actuel')
-                ->setColumns(12)
-                ->onlyOnIndex()
-                ->formatValue(static fn(?string $v) => $v ?: '—'),
-            Field::new('_heroPosterUpload', 'Uploader un poster (JPG, WebP, PNG)')
-                ->setColumns(8)
-                ->onlyOnForms()
-                ->setFormType(FileType::class)
-                ->setFormTypeOptions([
-                    'mapped'   => false,
-                    'required' => false,
-                    'attr'     => ['accept' => 'image/jpeg,image/webp,image/png,image/*'],
-                ])
-                ->setHelp('Laisser vide pour conserver le poster actuel.'),
-            Field::new('_heroPosterDelete', 'Supprimer le poster')
-                ->setColumns(4)
-                ->onlyOnForms()
-                ->setFormType(\Symfony\Component\Form\Extension\Core\Type\CheckboxType::class)
-                ->setFormTypeOptions(['mapped' => false, 'required' => false])
-                ->setHelp('Cocher pour supprimer le poster.'),
         ];
     }
 
@@ -332,93 +248,6 @@ final class SettingCrudController extends AbstractCrudController
         return $setting;
     }
 
-    private function handleHeroPosterUpload(Setting $setting): void
-    {
-        $request = $this->requestStack->getCurrentRequest();
-        if (!$request) {
-            return;
-        }
-
-        // Suppression demandée via la case à cocher
-        $post = $request->request->all();
-        $delete = ($post['Setting']['_heroPosterDelete'] ?? $post['setting']['_heroPosterDelete'] ?? false);
-        if ($delete) {
-            $this->deleteHeroFile($setting->getHeroPosterFilename(), 'images/hero');
-            $setting->setHeroPosterFilename(null);
-            return;
-        }
-
-        $all  = $request->files->all();
-        $file = $all['Setting']['_heroPosterUpload']
-            ?? $all['setting']['_heroPosterUpload']
-            ?? null;
-
-        if (!$file) {
-            return;
-        }
-
-        $uploadDir = \dirname(__DIR__, 3) . '/public/assets/images/hero';
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
-        }
-
-        // Supprimer l'ancien fichier avant de sauvegarder le nouveau
-        $this->deleteHeroFile($setting->getHeroPosterFilename(), 'images/hero');
-
-        $filename = 'hero-poster-' . time() . '.' . $file->getClientOriginalExtension();
-        $file->move($uploadDir, $filename);
-        $setting->setHeroPosterFilename($this->files->processUploadedImage(MediaFileManager::HERO, $filename));
-    }
-
-    private function handleHeroVideoUpload(Setting $setting): void
-    {
-        $request = $this->requestStack->getCurrentRequest();
-        if (!$request) {
-            return;
-        }
-
-        // Suppression demandée via la case à cocher
-        $post = $request->request->all();
-        $delete = ($post['Setting']['_heroVideoDelete'] ?? $post['setting']['_heroVideoDelete'] ?? false);
-        if ($delete) {
-            $this->deleteHeroFile($setting->getHeroVideoFilename(), 'videos/hero');
-            $setting->setHeroVideoFilename(null);
-            return;
-        }
-
-        $all  = $request->files->all();
-        $file = $all['Setting']['_heroVideoUpload']
-            ?? $all['setting']['_heroVideoUpload']
-            ?? null;
-
-        if (!$file) {
-            return;
-        }
-
-        $uploadDir = \dirname(__DIR__, 3) . '/public/assets/videos/hero';
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
-        }
-
-        // Supprimer l'ancien fichier avant de sauvegarder le nouveau
-        $this->deleteHeroFile($setting->getHeroVideoFilename(), 'videos/hero');
-
-        $filename = 'hero-video-' . time() . '.' . $file->getClientOriginalExtension();
-        $file->move($uploadDir, $filename);
-        $setting->setHeroVideoFilename($filename);
-    }
-
-    private function deleteHeroFile(?string $filename, string $subDir): void
-    {
-        if (!$filename) {
-            return;
-        }
-        $path = \dirname(__DIR__, 3) . '/public/assets/' . $subDir . '/' . $filename;
-        if (file_exists($path)) {
-            unlink($path);
-        }
-    }
-
     public function persistEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
         /** @var Setting $setting */
@@ -428,8 +257,6 @@ final class SettingCrudController extends AbstractCrudController
             $setting->setlogoMedia(new Media());
         }
 
-        $this->handleHeroVideoUpload($setting);
-        $this->handleHeroPosterUpload($setting);
         $this->processLogo($setting);
         parent::persistEntity($entityManager, $entityInstance);
         $this->globalsProvider->invalidateSetting();
@@ -437,8 +264,6 @@ final class SettingCrudController extends AbstractCrudController
 
     public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
-        $this->handleHeroVideoUpload($entityInstance);
-        $this->handleHeroPosterUpload($entityInstance);
         $this->processLogo($entityInstance);
         parent::updateEntity($entityManager, $entityInstance);
         $this->globalsProvider->invalidateSetting();
