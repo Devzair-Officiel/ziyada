@@ -1,0 +1,11 @@
+---
+# Surcharge propre à la CI (job « Tests » de ci.yaml), lue après compose.yaml et
+# compose.override.yaml par COMPOSE_FILE : aucun port publié sur l'hôte du runner,
+# qui peut déjà occuper le 80 ou le 443. Les étapes passent par `docker compose exec`.
+services:
+  php:
+    ports: !reset []
+  database:
+    ports: !reset []
+  mailer:
+    ports: !reset []
