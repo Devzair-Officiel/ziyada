@@ -11,13 +11,18 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Gère le panier côté client via la session (ajout/retrait d’articles, transporteur, totaux).
  * Ne réserve ni ne décrémente le stock : le stock est décrémenté uniquement au paiement confirmé (webhook).
  * Calcule les montants TTC/HT/TVA en centimes, de façon déterministe, à partir du taux TVA stocké en Setting.
+ *
+ * Le Setting est gardé le temps d'une requête. En mode worker (FrankenPHP), le service survit entre
+ * les requêtes : reset() vide ce cache (tag kernel.reset par autoconfiguration), sinon un taux de
+ * TVA changé dans l'admin ne s'appliquerait qu'au redémarrage du worker.
  */
-final class CartService
+final class CartService implements ResetInterface
 {
     private const SESSION_CART         = 'cart';
     private const SESSION_CARRIER      = 'carrier';
@@ -34,6 +39,11 @@ final class CartService
         private readonly EntityManagerInterface $em,
         private readonly int $freeShippingThresholdCents, // injecté via services.yaml
     ) {}
+
+    public function reset(): void
+    {
+        $this->cachedSetting = null;
+    }
 
     private function session(): SessionInterface
     {

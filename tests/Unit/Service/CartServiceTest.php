@@ -26,6 +26,7 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
  *  - removeToCart : retrait partiel, retrait total, retrait inexistant
  *  - splitTtcIntoHtAndTax (via getCartDetails) : calcul HT + TVA en centimes
  *  - Livraison offerte : seuil atteint vs non atteint
+ *  - reset() : le taux de TVA est relu après la remise à zéro du service (mode worker)
  */
 class CartServiceTest extends TestCase
 {
@@ -254,6 +255,26 @@ class CartServiceTest extends TestCase
         $this->assertSame(3000, $details['sub_total']);
         $this->assertSame(2500, $details['sub_total_ht']);
         $this->assertSame(500, $details['taxe']);
+    }
+
+    public function testResetRelitLeTauxDeTva(): void
+    {
+        // Le Setting est gardé le temps d'une requête ; reset() (appelé entre deux requêtes
+        // du worker) le fait relire. 1000 centimes TTC : TVA 167 à 20 %, 91 à 10 %.
+        $product = $this->makeProduct(id: 8, stock: 10, isAvailable: true);
+        $this->productRepo->method('findBy')->willReturn([$product]);
+        $this->settingRepo->method('findOneBy')->willReturn($this->makeSetting(20), $this->makeSetting(10));
+        $this->session->set('cart', [8 => 1]);
+
+        $this->assertSame(167, $this->cart->getCartDetails()['taxe']);
+        $this->assertSame(167, $this->cart->getCartDetails()['taxe'], 'Même requête : Setting gardé.');
+
+        $this->cart->reset();
+
+        $details = $this->cart->getCartDetails();
+        $this->assertSame(909, $details['sub_total_ht']);
+        $this->assertSame(91, $details['taxe']);
+        $this->assertSame(1000, $details['sub_total']);
     }
 
     // -------------------------------------------------------------------------
