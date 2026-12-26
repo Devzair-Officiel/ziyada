@@ -23,6 +23,11 @@ framework:
     serializer:
         enabled: true
 
+    # Fichiers JS versionnés par empreinte du contenu (/assets/js/*, cache immuable d'un an dans
+    # le Caddyfile) ; les autres chemins passés à asset() restent sans version.
+    assets:
+        version_strategy: App\Asset\ContentHashVersionStrategy
+
 when@test:
     framework:
         test: true

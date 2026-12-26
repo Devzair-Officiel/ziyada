@@ -3,6 +3,8 @@
 	<head>
 		<meta charset="UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		{# Import map des modules JS versionnés : avant tout <script type="module"> #}
+		{{ js_importmap() }}
 		<title>{% block title %}Checkout{% endblock %}</title>
 		{% if globalSetting is defined and globalSetting.favicon_filename is defined and globalSetting.favicon_filename %}
 			<link rel="icon" type="image/png" href="/assets/images/setting/{{ globalSetting.favicon_filename }}" sizes="32x32">
@@ -37,13 +39,13 @@
 
 		{% block body %}{% endblock %}
 
-		<script src="/assets/js/jquery-3.6.0.min.js" defer></script>
-		<script src="/assets/js/popper.min.js" defer></script>
+		<script src="{{ asset('assets/js/jquery-3.6.0.min.js') }}" defer></script>
+		<script src="{{ asset('assets/js/popper.min.js') }}" defer></script>
 		<script src="/assets/bootstrap/js/bootstrap.min.js" defer></script>
-		<script src="/assets/js/waypoints.min.js" defer></script>
-		<script src="/assets/js/scripts.js?v=1.1.4" defer></script>
+		<script src="{{ asset('assets/js/waypoints.min.js') }}" defer></script>
+		<script src="{{ asset('assets/js/scripts.js') }}" defer></script>
 		<script src="{{ asset('assets/js/utils/server-flashes.js') }}" type="module" defer></script>
-		<script type="module" src="/assets/js/main.js?v=1.1.0"></script>
+		<script type="module" src="{{ asset('assets/js/main.js') }}"></script>
 		{% block body_scripts %}{% endblock %}
 	</body>
 </html>

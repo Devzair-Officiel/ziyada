@@ -18,9 +18,9 @@
 {% endblock %}
 
 {% block page_scripts %}
-	<script src="/assets/js/slick.min.js" defer></script>
-	<script src="/assets/js/jquery.elevatezoom.js" defer></script>
-	<script src="/assets/js/magnific-popup.min.js" defer></script>
+	<script src="{{ asset('assets/js/slick.min.js') }}" defer></script>
+	<script src="{{ asset('assets/js/jquery.elevatezoom.js') }}" defer></script>
+	<script src="{{ asset('assets/js/magnific-popup.min.js') }}" defer></script>
 	<script>
 	// Bascule image ↔ vidéo dans le viewer principal quand une miniature vidéo
 	// est cliquée. Les miniatures image conservent leur handler existant (elevateZoom).
