@@ -44,10 +44,11 @@ class PaymentMethodCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
-        yield IdField::new('id')->hideOnForm();
-
         // INDEX : simple, lisible (pas de clés/API, pas de gros éditeurs)
         if (Crud::PAGE_INDEX === $pageName) {
+            // Sur la liste seulement : la fiche utilise des onglets, et EasyAdmin refuse un
+            // champ placé avant le premier onglet.
+            yield IdField::new('id');
             yield TextField::new('name', 'Nom');
             // Optionnel : afficher le logo sur l’index
             // yield ImageField::new('mediaPayment.filename', 'Logo')
